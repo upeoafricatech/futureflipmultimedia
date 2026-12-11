@@ -1,0 +1,117 @@
+"use client";
+
+import { motion, useReducedMotion } from "framer-motion";
+import { cn } from "@/lib/utils";
+import { duration, easeOutExpo } from "@/lib/motion";
+
+export type TimelineItem = {
+  id: string;
+  title: string;
+  body: string;
+  meta?: string;
+  active?: boolean;
+};
+
+type TimelineProps = {
+  items: TimelineItem[];
+  className?: string;
+  orientation?: "vertical" | "horizontal";
+};
+
+/**
+ * Animated competition / programme timeline with progressive connector.
+ * Highlight `active` only from real dates. Never invent a current stage.
+ */
+export function Timeline({
+  items,
+  className,
+  orientation = "vertical",
+}: TimelineProps) {
+  const reduce = useReducedMotion();
+
+  if (orientation === "horizontal") {
+    return (
+      <ol
+        className={cn(
+          "flex snap-x gap-4 overflow-x-auto pb-4 md:gap-6",
+          className,
+        )}
+      >
+        {items.map((item, index) => (
+          <li
+            key={item.id}
+            className="relative min-w-[240px] snap-start md:min-w-[280px]"
+          >
+            <div className="mb-4 flex items-center gap-3">
+              <span
+                className={cn(
+                  "flex h-10 w-10 items-center justify-center rounded-full border text-sm font-semibold",
+                  item.active
+                    ? "border-mic-gold bg-mic-gold text-night"
+                    : "border-paper/25 bg-studio text-muted",
+                )}
+              >
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              {index < items.length - 1 ? (
+                <span className="h-px flex-1 bg-paper/15" aria-hidden />
+              ) : null}
+            </div>
+            {item.meta ? (
+              <p className="text-sm font-medium text-mic-gold">{item.meta}</p>
+            ) : null}
+            <h3 className="mt-1 font-display text-2xl text-paper">{item.title}</h3>
+            <p className="mt-2 text-muted">{item.body}</p>
+          </li>
+        ))}
+      </ol>
+    );
+  }
+
+  return (
+    <ol className={cn("relative space-y-0", className)}>
+      {items.map((item, index) => (
+        <motion.li
+          key={item.id}
+          className="relative grid grid-cols-[40px_1fr] gap-4 pb-10 last:pb-0 md:gap-6"
+          initial={reduce ? false : { opacity: 0, x: -12 }}
+          whileInView={reduce ? undefined : { opacity: 1, x: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{
+            duration: duration.base,
+            delay: index * 0.06,
+            ease: easeOutExpo,
+          }}
+        >
+          <div className="relative flex flex-col items-center">
+            <span
+              className={cn(
+                "z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border text-sm font-semibold",
+                item.active
+                  ? "border-mic-gold bg-mic-gold text-night"
+                  : "border-paper/25 bg-studio text-muted",
+              )}
+            >
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            {index < items.length - 1 ? (
+              <span
+                className="absolute top-10 bottom-[-2.5rem] w-px bg-gradient-to-b from-paper/30 to-paper/5"
+                aria-hidden
+              />
+            ) : null}
+          </div>
+          <div>
+            {item.meta ? (
+              <p className="text-sm font-medium text-mic-gold">{item.meta}</p>
+            ) : null}
+            <h3 className="mt-1 font-display text-3xl leading-none text-paper">
+              {item.title}
+            </h3>
+            <p className="mt-3 max-w-2xl text-muted">{item.body}</p>
+          </div>
+        </motion.li>
+      ))}
+    </ol>
+  );
+}

@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+:root {
+  /* Premier League inspired plum system. Navy kept as secondary only. */
+  --night: #1e0021;
+  --pl-purple: #37003c;
+  --studio: #2c0833;
+  --stage: #140016;
+  --paper: #ffffff;
+  --muted: #c9b8d0;
+  --mic-gold: #f5b82e;
+  --dance-violet: #a78bfa;
+  --on-air: #c92a30;
+  --navy: #0b1533;
+  --join-gradient: linear-gradient(
+    57.48deg,
+    #ebff00 2.92%,
+    #00ff87 11.51%,
+    #05f0ff 28.69%,
+    #953bff 51.2%,
+    #ff2bd6 78.4%
+  );
+  --radius-control: 12px;
+  --radius-media: 16px;
+  --radius-pill: 9999px;
+  --content-max: 1200px;
+}
+
+@theme inline {
+  --color-night: var(--night);
+  --color-pl-purple: var(--pl-purple);
+  --color-studio: var(--studio);
+  --color-stage: var(--stage);
+  --color-paper: var(--paper);
+  --color-muted: var(--muted);
+  --color-mic-gold: var(--mic-gold);
+  --color-dance-violet: var(--dance-violet);
+  --color-on-air: var(--on-air);
+  --color-navy: var(--navy);
+  --font-display: var(--font-outfit);
+  --font-sans: var(--font-outfit);
+  --radius-control: 12px;
+  --radius-media: 16px;
+  --radius-pill: 9999px;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--night);
+  color: var(--paper);
+  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-outfit), system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+::selection {
+  background: color-mix(in srgb, #953bff 55%, white);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 2px solid #05f0ff;
+  outline-offset: 3px;
+}
+
+@keyframes ff-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

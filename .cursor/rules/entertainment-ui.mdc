@@ -1,0 +1,29 @@
+---
+description: Permanent FutureFlip entertainment UI/UX, motion and creative standards
+alwaysApply: true
+---
+
+# Entertainment UI (always)
+
+Full standard: `docs/DESIGN.md`. PRD remains `docs/PRD.md` for product facts.
+
+## Non-negotiables
+
+- Entertainment-first PWA (rap, dance, streaming, fans). Not corporate SaaS or generic AI template.
+- No repetitive equal card grids, side accent borders, emoji icon rows, or monotonous white-space stacks.
+- One job per section. No full CEO/biography card on home; link to `/about` or `/about/mamud-jalloh`.
+- No descriptive eyebrows ("What we do", "Behind FutureFlip", etc.). Section titles are the content.
+- Never use em dashes (`—`) or en dashes (`–`) in UI copy.
+- Section-to-section: breathing space and alternating layouts, not identical stacked blocks.
+- First-visit home hero: brand, one headline, one sentence, clear primary CTA (discover/watch), one secondary.
+- Contact uses Blackhall Road, Freetown, Sierra Leone, phone +232 79 04 51 09, and a real map embed.
+- Prefer arsenal components: timelines, rails, marquees, versus cards, vote meters, bento, sticky storytelling, MediaSlot for Lottie/images later.
+- Motion via Framer Motion (`src/components/motion`, `src/lib/motion.ts`). Animate for hierarchy/state. Respect reduced motion.
+- Brand platforms use authentic SVGs in `src/components/icons/brands`. Never text/emoji fakes.
+- UI icons: Lucide only. Public chrome: Premier League inspired plum (`#1e0021`/`#37003c`), Outfit font, Join gradient-pill + Sign in text link. Navy is secondary. Red = live only.
+- Never invent or hard-code conflicting reach figures; never fake live vote/listener stats.
+- Before new deps or new components, reuse existing system pieces.
+
+## Workflow
+
+Purpose → design system → focal point → arsenal layout → motion → brand assets → empty/loading/error → a11y/perf.
