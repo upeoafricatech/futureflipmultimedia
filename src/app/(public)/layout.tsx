@@ -1,3 +1,4 @@
+import { CookieConsent } from "@/components/public/cookie-consent";
 import { MobileTabBar } from "@/components/public/mobile-tab-bar";
 import { SiteFooter } from "@/components/public/site-footer";
 import { SiteHeader, type SiteViewer } from "@/components/public/site-header";
@@ -39,6 +40,7 @@ export default async function PublicLayout({
       <SiteHeader viewer={viewer} />
       <main className="flex-1">{children}</main>
       <SiteFooter />
+      <CookieConsent />
       <MobileTabBar />
     </div>
   );

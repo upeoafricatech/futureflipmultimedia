@@ -1,0 +1,286 @@
+"use client";
+
+import { useEffect, useId, useState } from "react";
+import Link from "next/link";
+import { Cookie, ShieldCheck } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  allOptionalChoices,
+  COOKIE_SETTINGS_EVENT,
+  emptyChoices,
+  readCookieConsent,
+  writeCookieConsent,
+  type CookieChoices,
+} from "@/lib/cookie-consent";
+import { cn } from "@/lib/utils";
+
+const categories: {
+  key: keyof CookieChoices | "necessary";
+  title: string;
+  body: string;
+  locked?: boolean;
+}[] = [
+  {
+    key: "necessary",
+    title: "Strictly necessary cookies",
+    body: "Essential for secure login, voting, payments and core application functionality.",
+    locked: true,
+  },
+  {
+    key: "functional",
+    title: "Functional cookies",
+    body: "Remember your preferences, display settings and enhanced application features.",
+  },
+  {
+    key: "analytics",
+    title: "Analytics and performance",
+    body: "Help us understand platform usage and improve performance.",
+  },
+  {
+    key: "personalisation",
+    title: "Content personalisation",
+    body: "Provide more relevant artist, music and entertainment recommendations.",
+  },
+  {
+    key: "marketing",
+    title: "Advertising and marketing",
+    body: "Measure campaigns and show relevant promotions for artists, shows, events and programmes.",
+  },
+];
+
+const choiceButton =
+  "inline-flex min-h-12 items-center justify-center rounded-xl border border-paper/30 px-4 text-sm font-medium text-paper transition-colors hover:border-paper";
+
+function Switch({
+  checked,
+  label,
+  onToggle,
+}: {
+  checked: boolean;
+  label: string;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={onToggle}
+      className={cn(
+        "relative h-7 w-7 shrink-0 rounded-full border transition-colors",
+        checked ? "border-mic-gold bg-mic-gold" : "border-paper/35 bg-transparent",
+      )}
+    >
+      <span className="sr-only">{checked ? "On" : "Off"}</span>
+    </button>
+  );
+}
+
+export function CookieSettingsButton() {
+  return (
+    <button
+      type="button"
+      className="hover:text-paper hover:underline"
+      onClick={() => window.dispatchEvent(new Event(COOKIE_SETTINGS_EVENT))}
+    >
+      Cookie settings
+    </button>
+  );
+}
+
+export function CookieConsent() {
+  const reduceMotion = useReducedMotion();
+  const titleId = useId();
+  const [ready, setReady] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [panel, setPanel] = useState(false);
+  const [choices, setChoices] = useState<CookieChoices>(emptyChoices);
+
+  useEffect(() => {
+    const stored = readCookieConsent();
+    if (stored) {
+      setChoices({
+        functional: stored.functional,
+        analytics: stored.analytics,
+        personalisation: stored.personalisation,
+        marketing: stored.marketing,
+      });
+      setOpen(false);
+    } else {
+      setOpen(true);
+    }
+    setReady(true);
+
+    function openSettings() {
+      const current = readCookieConsent();
+      setChoices(
+        current
+          ? {
+              functional: current.functional,
+              analytics: current.analytics,
+              personalisation: current.personalisation,
+              marketing: current.marketing,
+            }
+          : emptyChoices(),
+      );
+      setPanel(true);
+      setOpen(true);
+    }
+
+    window.addEventListener(COOKIE_SETTINGS_EVENT, openSettings);
+    return () => window.removeEventListener(COOKIE_SETTINGS_EVENT, openSettings);
+  }, []);
+
+  useEffect(() => {
+    if (!panel) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setPanel(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [panel]);
+
+  function save(next: CookieChoices) {
+    writeCookieConsent(next);
+    setChoices(next);
+    setPanel(false);
+    setOpen(false);
+  }
+
+  if (!ready || !open) return null;
+
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-[60] px-4 lg:bottom-6 lg:px-8">
+      <AnimatePresence mode="wait">
+        {panel ? (
+          <motion.section
+            key="preferences"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-auto mx-auto flex max-h-[min(36rem,calc(100vh-8rem))] w-full max-w-xl flex-col overflow-hidden rounded-[1.25rem] border border-paper/15 bg-stage shadow-[0_24px_70px_rgba(0,0,0,0.45)] lg:max-w-none"
+          >
+            <div className="px-5 pt-5 md:px-6 md:pt-6">
+              <div className="flex items-start gap-3">
+                <ShieldCheck className="mt-0.5 size-5 shrink-0 text-paper" aria-hidden />
+                <div>
+                  <h2 id={titleId} className="text-lg font-medium tracking-tight text-paper">
+                    Privacy preferences
+                  </h2>
+                  <p className="text-sm text-muted">Future Flip Multimedia</p>
+                </div>
+              </div>
+              <p className="mt-4 text-sm leading-6 text-paper/90">
+                Choose how we use cookies and similar technologies to enhance your experience.
+              </p>
+            </div>
+            <ul className="mt-4 min-h-0 flex-1 divide-y divide-paper/15 overflow-y-auto border-t border-paper/15">
+              {categories.map((category) => {
+                const on =
+                  category.key === "necessary" ? true : choices[category.key];
+                return (
+                  <li
+                    key={category.key}
+                    className="flex items-start justify-between gap-4 px-5 py-4 md:px-6"
+                  >
+                    <div>
+                      <p className="text-sm font-medium text-paper">{category.title}</p>
+                      <p className="mt-1 text-sm leading-6 text-muted">{category.body}</p>
+                    </div>
+                    {category.locked ? (
+                      <span className="shrink-0 pt-0.5 text-xs text-muted">Always active</span>
+                    ) : (
+                      <Switch
+                        checked={on}
+                        label={category.title}
+                        onToggle={() =>
+                          setChoices((current) => ({
+                            ...current,
+                            [category.key]: !current[category.key as keyof CookieChoices],
+                          }))
+                        }
+                      />
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="border-t border-paper/15 p-4 md:p-5">
+              <button type="button" className={`${choiceButton} w-full`} onClick={() => save(choices)}>
+                Save preferences
+              </button>
+            </div>
+          </motion.section>
+        ) : (
+          <motion.section
+            key="banner"
+            role="dialog"
+            aria-labelledby={titleId}
+            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-auto mx-auto w-full max-w-xl rounded-[1.25rem] border border-paper/15 bg-stage p-5 shadow-[0_24px_70px_rgba(0,0,0,0.45)] md:p-6 lg:max-w-none lg:p-8"
+          >
+            <div className="lg:flex lg:items-end lg:justify-between lg:gap-12">
+              <div className="lg:max-w-2xl">
+                <div className="flex items-center gap-3">
+                  <Cookie className="size-5 shrink-0 text-paper" aria-hidden />
+                  <h2 id={titleId} className="text-lg font-medium tracking-tight text-paper">
+                    Your privacy. Your choice.
+                  </h2>
+                </div>
+                <p className="mt-3 text-sm leading-6 text-muted">
+                  We use cookies and similar technologies to keep Future Flip Multimedia secure,
+                  improve your experience, personalise content and understand how our platform is
+                  used. You&apos;re in control of which optional cookies you allow.
+                </p>
+                <p className="mt-3 text-sm">
+                  <Link
+                    href="/cookies"
+                    className="text-paper underline decoration-paper/40 underline-offset-4 hover:decoration-mic-gold"
+                  >
+                    Cookie Policy
+                  </Link>
+                  <span className="text-muted"> · </span>
+                  <Link
+                    href="/privacy"
+                    className="text-paper underline decoration-paper/40 underline-offset-4 hover:decoration-mic-gold"
+                  >
+                    Privacy Policy
+                  </Link>
+                </p>
+              </div>
+              <div className="mt-5 lg:mt-0 lg:w-80 lg:shrink-0">
+                <div className="grid grid-cols-2 gap-3">
+                  <button type="button" className={choiceButton} onClick={() => save(emptyChoices())}>
+                    Reject non-essential
+                  </button>
+                  <button
+                    type="button"
+                    className={choiceButton}
+                    onClick={() => save(allOptionalChoices())}
+                  >
+                    Accept all cookies
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  className={`${choiceButton} mt-3 w-full`}
+                  onClick={() => setPanel(true)}
+                >
+                  Customise preferences
+                </button>
+              </div>
+            </div>
+          </motion.section>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

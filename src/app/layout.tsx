@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
+import { RouteScroll } from "@/components/public/route-scroll";
 import "./globals.css";
 
 /**
@@ -32,7 +33,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${outfit.variable} h-full antialiased`}>
-      <body className="min-h-full bg-night font-sans text-paper">{children}</body>
+      <body className="min-h-full bg-night font-sans text-paper">
+        <RouteScroll />
+        {children}
+      </body>
     </html>
   );
 }

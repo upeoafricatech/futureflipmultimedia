@@ -27,9 +27,11 @@ const controlClass =
 export function ContactForm({
   topic,
   onClearReason,
+  allowChange = true,
 }: {
   topic: EnquiryTopic | null;
-  onClearReason: () => void;
+  onClearReason?: () => void;
+  allowChange?: boolean;
 }) {
   const reduceMotion = useReducedMotion();
   const [state, formAction, pending] = useActionState(
@@ -76,13 +78,15 @@ export function ContactForm({
           <p className="text-xl font-semibold tracking-tight text-paper md:text-2xl">
             {reason.title}
           </p>
-          <button
-            type="button"
-            className="text-sm font-semibold text-paper underline-offset-2 hover:underline"
-            onClick={onClearReason}
-          >
-            Change
-          </button>
+          {allowChange && onClearReason ? (
+            <button
+              type="button"
+              className="text-sm font-semibold text-paper underline-offset-2 hover:underline"
+              onClick={onClearReason}
+            >
+              Change
+            </button>
+          ) : null}
         </div>
         <p className="mt-2 text-base text-muted">{reason.blurb}</p>
         <FieldError id="topic-error" message={state.fieldErrors.topic} />

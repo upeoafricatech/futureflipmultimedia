@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Watch",
   description:
-    "The latest upload from the Rap Rampage channel plays on the large screen. Choose another video and it takes that screen.",
+    "Watch the shows from FutureFlip. The latest Rap Rampage episode is ready on the large screen, and the rest of the channel sits beside it.",
   openGraph: {
     images: [
       {
@@ -34,8 +34,9 @@ export default async function WatchPage() {
           <Reveal y={36}>
             <h1 className={cn("max-w-3xl", pageTitleClass)}>Watch</h1>
             <p className={cn("mt-5 max-w-xl", bodyLeadClass)}>
-              The latest upload from the Rap Rampage channel plays on the large
-              screen. Choose another video and it takes that screen.
+              Watch the shows from FutureFlip. The latest Rap Rampage episode
+              is ready on the large screen, and the rest of the channel sits
+              beside it.
             </p>
           </Reveal>
         </div>

@@ -11,6 +11,7 @@ export type AuthBenefitSlide = {
   description: string;
   imageSrc: string;
   imageAlt: string;
+  imagePosition?: string;
   badge: string;
 };
 
@@ -20,8 +21,10 @@ const DEFAULT_SLIDES: AuthBenefitSlide[] = [
     title: "Masterclass seats for members",
     description:
       "Register for The Skills Advantage Masterclass when seats open, from your account.",
-    imageSrc: "/images/heroes/home.jpg",
-    imageAlt: "FutureFlip masterclass atmosphere",
+    imageSrc: "/images/rap-rampage/studio-desk.jpg",
+    imageAlt:
+      "Rap Rampage studio desk with monitors, a MIDI keyboard and production software",
+    imagePosition: "object-[center_38%]",
     badge: "Learn",
   },
   {
@@ -29,8 +32,10 @@ const DEFAULT_SLIDES: AuthBenefitSlide[] = [
     title: "Rap Rampage, up close",
     description:
       "Follow the cypher, catch streams, and stay ready for the next voting round.",
-    imageSrc: "/images/heroes/nav-atmosphere.jpg",
-    imageAlt: "Rap Rampage stage atmosphere",
+    imageSrc: "/images/rap-rampage/cypher-presenters.jpg",
+    imageAlt:
+      "Rap Rampage presenters Ibrahim Bobson Dumbuya and Nyamakoro Marrah with the mics",
+    imagePosition: "object-[center_42%]",
     badge: "Watch",
   },
   {
@@ -38,8 +43,9 @@ const DEFAULT_SLIDES: AuthBenefitSlide[] = [
     title: "Vote and keep your history",
     description:
       "When a round opens, cast one vote and revisit what you backed as a member.",
-    imageSrc: "/images/heroes/contact.jpg",
-    imageAlt: "Audience energy at a FutureFlip show",
+    imageSrc: "/images/rap-rampage/cypher-03.jpg",
+    imageAlt: "Rap Rampage cypher crowd holding up their votes",
+    imagePosition: "object-center",
     badge: "Vote",
   },
   {
@@ -47,8 +53,9 @@ const DEFAULT_SLIDES: AuthBenefitSlide[] = [
     title: "Your member area",
     description:
       "Open your dashboard for voting history, class status, and show updates.",
-    imageSrc: "/images/heroes/legal.jpg",
-    imageAlt: "FutureFlip production atmosphere",
+    imageSrc: "/images/rap-rampage/korvayah-1.jpg",
+    imageAlt: "Korvayah on the mic at Rap Rampage",
+    imagePosition: "object-[center_28%]",
     badge: "Open",
   },
 ];
@@ -100,8 +107,8 @@ export function AuthBenefitsSlider({
                 src={slide.imageSrc}
                 alt={slide.imageAlt}
                 fill
-                className="object-cover"
-                sizes="(min-width: 1024px) 28vw, 90vw"
+                className={cn("object-cover", slide.imagePosition)}
+                sizes="(min-width: 1024px) 520px, 90vw"
                 priority={index === 0}
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night/55 via-transparent to-transparent" />

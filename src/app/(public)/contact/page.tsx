@@ -3,8 +3,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { ContactDetails } from "@/components/public/contact-details";
 import { ContactEnquiry } from "@/components/public/contact-enquiry";
 import { ContactMap } from "@/components/public/contact-map";
-import { bodyLeadClass, pageTitleClass } from "@/lib/typography";
-import { cn } from "@/lib/utils";
+import { SmallHero } from "@/components/public/small-hero";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -37,26 +36,16 @@ export default async function ContactPage({
 
   return (
     <div className="relative isolate overflow-x-clip">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[28rem] bg-[radial-gradient(ellipse_at_12%_0%,rgba(149,59,255,0.18),transparent_55%)]"
+      <SmallHero
+        title="Contact"
+        description="Pick the contact option that fits you below and reach out to our team. We are glad to help, and we are here 24/7."
+        className="pb-4 md:pb-6"
       />
-
-      <section className="relative">
-        <div className="mx-auto max-w-[var(--content-max)] px-4 pt-16 pb-12 md:px-6 md:pt-20 md:pb-16">
-          <Reveal y={36}>
-            <h1 className={cn("max-w-3xl", pageTitleClass)}>Contact</h1>
-            <p className={cn("mt-5 max-w-xl", bodyLeadClass)}>
-              Pick the contact option that fits you below and reach out to our
-              team. We are glad to help, and we are here 24/7.
-            </p>
-          </Reveal>
-
-          <Reveal y={28} delay={0.08} className="mt-10 md:mt-12">
-            <ContactDetails />
-          </Reveal>
-        </div>
-      </section>
+      <div className="mx-auto max-w-[var(--content-max)] px-4 pb-12 md:px-6 md:pb-16">
+        <Reveal y={28} delay={0.08} className="mt-6 md:mt-8">
+          <ContactDetails />
+        </Reveal>
+      </div>
 
       <section
         aria-labelledby="reasons-heading"

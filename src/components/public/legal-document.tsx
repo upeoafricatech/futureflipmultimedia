@@ -1,28 +1,27 @@
 import Link from "next/link";
-import { PageHero } from "@/components/public/page-hero";
 import { Reveal } from "@/components/motion/reveal";
+import { SmallHero } from "@/components/public/small-hero";
 
 const LEGAL_PAGES = [
   {
     href: "/privacy",
     label: "Privacy",
-    description:
-      "Information the platform is built to handle, and the decisions still open.",
+    description: "How FutureFlip Multimedia handles personal information.",
   },
   {
     href: "/cookies",
     label: "Privacy and cookies",
-    description: "Session cookies, and analytics that are not chosen yet.",
+    description: "How Future Flip Multimedia uses cookies and similar technologies.",
   },
   {
     href: "/terms",
     label: "Terms",
-    description: "Draft rules for browsing, accounts, voting and classes.",
+    description: "The terms for using FutureFlip Multimedia.",
   },
   {
     href: "/payment-terms",
     label: "Payment terms",
-    description: "How a class seat is confirmed, and why refunds are not set.",
+    description: "How payments, cancellations and refunds work.",
   },
 ] as const;
 
@@ -63,14 +62,7 @@ export function LegalDocument({
   return (
     <div className="legal-page">
       <style>{legalPageCss}</style>
-      <PageHero
-        className="legal-hero"
-        title={title}
-        description={description}
-        imageSrc="/images/heroes/legal.jpg"
-        imageAlt="Abstract navy background"
-        priority
-      />
+      <SmallHero title={title} description={description} />
 
       <div className="legal-banner" role="note">
         <div className="legal-banner-inner">
@@ -123,11 +115,7 @@ export function LegalDocument({
 
           <Reveal>
             <footer className="legal-related">
-              <h2>Also in this draft</h2>
-              <p>
-                These pages belong together. None of them is final until the
-                client approves the wording.
-              </p>
+              <h2>Related pages</h2>
               <ul>
                 {related.map((page) => (
                   <li key={page.href}>
@@ -150,70 +138,6 @@ const legalPageCss = `
 .legal-page {
   position: relative;
   z-index: 1;
-}
-.legal-hero {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  min-height: 70vh;
-  align-items: flex-end;
-  overflow: hidden;
-}
-.legal-hero img {
-  object-fit: cover;
-}
-.legal-hero > div:nth-of-type(1),
-.legal-hero > div:nth-of-type(2) {
-  position: absolute;
-  inset: 0;
-}
-.legal-hero > div:nth-of-type(1) {
-  background: linear-gradient(
-    to top,
-    var(--night),
-    color-mix(in srgb, var(--night) 75%, transparent),
-    color-mix(in srgb, var(--night) 25%, transparent)
-  );
-}
-.legal-hero > div:nth-of-type(2) {
-  background: radial-gradient(
-    circle at top right,
-    rgba(245, 184, 46, 0.18),
-    transparent 45%
-  );
-}
-.legal-hero > div:nth-of-type(3) {
-  position: relative;
-  z-index: 1;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: var(--content-max);
-  margin-inline: auto;
-  padding: 7rem 1rem 4rem;
-}
-.legal-hero p {
-  margin: 0;
-  font-size: 1rem;
-  line-height: 1.5;
-}
-.legal-hero > div:nth-of-type(3) > p:first-child {
-  margin-bottom: 0.75rem;
-  font-weight: 600;
-  color: var(--mic-gold);
-}
-.legal-hero h1 {
-  max-width: 18ch;
-  margin: 0;
-  font-size: 3rem;
-  line-height: 0.92;
-  color: var(--paper);
-}
-.legal-hero > div:nth-of-type(3) > p:last-child {
-  max-width: 40rem;
-  margin-top: 1.25rem;
-  font-size: 1.25rem;
-  line-height: 1.5;
-  color: var(--muted);
 }
 .legal-banner {
   border-bottom: 1px solid color-mix(in srgb, var(--paper) 12%, transparent);
@@ -369,12 +293,6 @@ const legalPageCss = `
   color: var(--mic-gold);
 }
 @media (min-width: 768px) {
-  .legal-hero > div:nth-of-type(3) {
-    padding: 7rem 1.5rem 5rem;
-  }
-  .legal-hero h1 {
-    font-size: 4.5rem;
-  }
   .legal-banner-inner,
   .legal-article {
     padding-left: 1.5rem;

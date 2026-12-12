@@ -6,6 +6,7 @@ import {
   WhatsAppIcon,
   YouTubeIcon,
 } from "@/components/icons/brands";
+import { CookieSettingsButton } from "@/components/public/cookie-consent";
 import { NewsletterOptIn } from "@/components/public/newsletter-optin";
 
 const primaryNav = [
@@ -151,6 +152,10 @@ export function SiteFooter() {
               </Link>
             </span>
           ))}
+          <span className="inline-flex items-center gap-2">
+            <span aria-hidden>·</span>
+            <CookieSettingsButton />
+          </span>
         </nav>
 
         <p className="mt-8 text-center text-xs font-semibold tracking-[0.18em] text-paper/70 uppercase">

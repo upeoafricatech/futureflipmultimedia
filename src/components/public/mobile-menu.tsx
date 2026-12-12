@@ -5,6 +5,14 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { X } from "lucide-react";
+import {
+  AudiomackIcon,
+  FacebookIcon,
+  TikTokIcon,
+  WhatsAppIcon,
+  YouTubeIcon,
+} from "@/components/icons/brands";
 import { cn } from "@/lib/utils";
 
 function subscribeNever() {
@@ -27,6 +35,34 @@ const links = [
   { href: "/about/mamud-jalloh", label: "Mamud Jalloh" },
   { href: "/partners", label: "Partner with us" },
   { href: "/contact", label: "Contact" },
+] as const;
+
+const socials = [
+  {
+    href: "https://www.youtube.com/channel/UCYjsXDtpT_3sbc4yf3Nv-RA",
+    label: "YouTube",
+    Icon: YouTubeIcon,
+  },
+  {
+    href: "https://www.facebook.com/rampagesl",
+    label: "Facebook",
+    Icon: FacebookIcon,
+  },
+  {
+    href: "https://www.tiktok.com/@rap_rampage",
+    label: "TikTok",
+    Icon: TikTokIcon,
+  },
+  {
+    href: "https://audiomack.com/raprampagearmy",
+    label: "Audiomack",
+    Icon: AudiomackIcon,
+  },
+  {
+    href: "https://wa.me/23279045109",
+    label: "WhatsApp",
+    Icon: WhatsAppIcon,
+  },
 ] as const;
 
 type BeforeInstallPromptEvent = Event & {
@@ -204,9 +240,10 @@ function MenuPanel({
             type="button"
             data-menu-close
             onClick={onClose}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-control)] border border-paper/20 px-4 text-sm font-semibold text-paper"
+            aria-label="Close menu"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-paper"
           >
-            Close
+            <X className="h-6 w-6" aria-hidden />
           </button>
         </div>
 
@@ -236,7 +273,7 @@ function MenuPanel({
               );
             })}
             <motion.li {...reveal(links.length)}>
-              <div className="border-b border-paper/10 py-2">
+              <div className="py-2">
                 {mode === "ready" ? (
                   <button
                     type="button"
@@ -262,19 +299,31 @@ function MenuPanel({
                     </span>
                   </div>
                 )}
-                <p className="pb-3 pl-12 text-base text-muted">
-                  {mode === "installed"
-                    ? "FutureFlip is already on this device."
-                    : mode === "ios"
-                      ? "In Safari, tap Share, then Add to Home Screen."
-                      : mode === "ready"
-                        ? "Add FutureFlip to this device."
-                        : "Use Chrome or Safari. This browser has not offered install yet."}
-                </p>
               </div>
             </motion.li>
           </ul>
         </nav>
+
+        <div className="mt-4 border-t border-paper/15 pt-5">
+          <div className="flex items-center gap-5 pl-12">
+            {socials.map(({ href, label, Icon }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center text-paper/80 transition-colors hover:text-paper"
+              >
+                <Icon
+                  className={
+                    label === "Audiomack" ? "h-6 w-auto max-w-none" : "h-6 w-6"
+                  }
+                />
+              </a>
+            ))}
+          </div>
+        </div>
       </div>
     </motion.div>
   );
