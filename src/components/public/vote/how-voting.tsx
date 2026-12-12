@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { usePrefersReducedMotion } from "@/components/motion/use-motion-preference";
 import { cn } from "@/lib/utils";
 
 type Step = {
@@ -27,7 +28,7 @@ export function RulesWaveLink() {
 }
 
 export function VoteSteps({ steps }: { steps: readonly Step[] }) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const [active, setActive] = useState(0);
 
   useEffect(() => {

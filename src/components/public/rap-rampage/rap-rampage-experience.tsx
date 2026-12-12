@@ -7,6 +7,7 @@ import {
   PersonPortraitCard,
   personCardGridClass,
 } from "@/components/public/person-portrait-card";
+import { InvolvementCard } from "../involvement-card";
 import { ActionLink } from "./action-link";
 import { Brush } from "./brush";
 import { AchievementCards } from "./achievement-cards";
@@ -236,43 +237,13 @@ export function RapRampageExperience({
         <ChannelStage videos={videos} />
       </Section>
 
-      <section
+      <InvolvementCard
         id="join"
-        aria-labelledby="join-heading"
-        className="scroll-mt-28 px-4 pb-16 md:px-6 md:pb-24"
-      >
-        <div className="relative isolate mx-auto grid max-w-2xl gap-6 overflow-hidden rounded-media border border-paper/15 bg-studio p-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-8 sm:p-8">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-[radial-gradient(circle,color-mix(in_srgb,var(--dance-violet)_38%,transparent)_2.5px,transparent_3px)] bg-size-[16px_16px] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]"
-          />
-          <div>
-            <h2 id="join-heading" className={sectionTitleClass}>
-              Get involved in Rap Rampage
-            </h2>
-            <p className="mt-3 text-base text-muted">
-              Ask how to compete or explore a partnership with the show.
-            </p>
-          </div>
-          <div className="grid gap-3">
-            <ActionLink
-              href="/contact?reason=Rap%20Rampage#contact-form"
-              className="justify-between px-5 hover:bg-mic-gold/90"
-            >
-              Ask about competing
-              <ArrowRight aria-hidden className="size-4 shrink-0" />
-            </ActionLink>
-            <ActionLink
-              href="/partners"
-              variant="secondary"
-              className="justify-between bg-studio px-5"
-            >
-              Partner with us
-              <ArrowRight aria-hidden className="size-4 shrink-0" />
-            </ActionLink>
-          </div>
-        </div>
-      </section>
+        title="Get involved in Rap Rampage"
+        description="Ask how to compete or explore a partnership with the show."
+        primary={{ href: "/contact?reason=Rap%20Rampage#contact-form", label: "Ask about competing" }}
+        secondary={{ href: "/partners", label: "Partner with us" }}
+      />
     </>
   );
 }

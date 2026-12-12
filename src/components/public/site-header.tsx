@@ -265,10 +265,12 @@ export function SiteHeader({
               <AccountMenu viewer={viewer} />
             ) : (
               <>
-                <JoinButton />
+                <JoinButton className="min-h-11 items-center">
+                  <span>Join<span className="max-[360px]:sr-only"> FutureFlip</span></span>
+                </JoinButton>
                 <Link
                   href="/login"
-                  className="inline-flex min-h-9 items-center px-1 text-xs font-medium text-paper hover:underline sm:text-sm"
+                  className="inline-flex min-h-11 items-center px-1 text-xs font-medium whitespace-nowrap text-paper hover:underline sm:text-sm"
                 >
                   Sign in
                 </Link>

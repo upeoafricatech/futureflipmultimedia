@@ -4,7 +4,7 @@ import { bodyLeadClass, pageTitleClass } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 
 type SplitHeroProps = {
-  title: string;
+  title: ReactNode;
   description?: string;
   imageSrc: string;
   imageAlt: string;
@@ -12,7 +12,7 @@ type SplitHeroProps = {
   className?: string;
   priority?: boolean;
   /** contain for transparent collages; cover for photography. */
-  mediaFit?: "contain" | "cover";
+  mediaFit?: "contain" | "contain-bottom" | "cover";
   /** Optional slot under the hero (show tabs, etc.). */
   after?: ReactNode;
 };
@@ -74,12 +74,17 @@ export function SplitHero({
             ) : null}
           </div>
 
-          <div className="relative -mx-4 flex items-center justify-center md:mx-0 lg:justify-end">
+          <div
+            className={cn(
+              "relative -mx-4 flex items-center justify-center md:mx-0 lg:justify-end",
+              mediaFit === "contain-bottom" && "-mb-12 self-end md:-mb-16",
+            )}
+          >
             <div
               aria-hidden
               className="pointer-events-none absolute bottom-[6%] left-1/2 h-36 w-[78%] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,140,0,0.45),rgba(255,140,0,0.08)_45%,transparent_72%)] blur-2xl"
             />
-            {mediaFit === "contain" ? (
+            {mediaFit !== "cover" ? (
               <Image
                 src={imageSrc}
                 alt={imageAlt}
@@ -87,7 +92,10 @@ export function SplitHero({
                 height={900}
                 priority={priority}
                 sizes="(min-width: 1024px) 52vw, 100vw"
-                className="relative h-auto w-full max-w-none object-contain object-center drop-shadow-[0_24px_70px_rgba(0,0,0,0.5)] lg:origin-right lg:scale-[1.06]"
+                className={cn(
+                  "relative h-auto w-full max-w-none object-contain object-center drop-shadow-[0_24px_70px_rgba(0,0,0,0.5)] lg:scale-[1.06]",
+                  mediaFit === "contain-bottom" ? "lg:origin-bottom-right" : "lg:origin-right",
+                )}
               />
             ) : (
               <div className="relative aspect-[4/3] w-full max-w-lg overflow-hidden sm:aspect-video lg:aspect-[4/5] lg:max-w-none lg:min-h-[28rem]">

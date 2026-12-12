@@ -28,6 +28,7 @@ export function ImageHero({
       imageSrc={imageSrc}
       imageAlt={imageAlt}
       actions={actions}
+      mediaFit="contain-bottom"
       priority
     />
   );

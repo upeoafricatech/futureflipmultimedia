@@ -49,7 +49,7 @@ export default async function WatchPage() {
         <p className={cn("mt-2 max-w-xl", bodyLeadClass)}>
           The latest videos from Rap Rampage.
         </p>
-        <ChannelStage videos={videos} className="mt-6 md:mt-8" />
+        <ChannelStage videos={videos} eager className="mt-6 md:mt-8" />
       </section>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { Mail } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -69,7 +70,7 @@ export function NewsletterOptIn({
   return (
     <div className={cn("w-full max-w-xl", className)}>
       {title ? (
-        <h2 className="font-display text-[2rem] leading-none text-paper md:text-[2.5rem]">
+        <h2 className="font-display text-[2rem] leading-tight text-balance text-paper md:text-[2.5rem] md:leading-none">
           {title}
         </h2>
       ) : null}
@@ -77,11 +78,11 @@ export function NewsletterOptIn({
         <p className="mt-3 max-w-md text-base text-muted">{description}</p>
       ) : null}
       <form
-        className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-start"
+        className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-3"
         onSubmit={onSubmit}
         noValidate
       >
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0">
           <label className="sr-only" htmlFor={fieldId}>
             Email
           </label>
@@ -93,10 +94,11 @@ export function NewsletterOptIn({
             autoComplete="email"
             required
             placeholder="Your email"
-            className="min-h-11 w-full rounded-[var(--radius-control)] border border-paper/20 bg-night px-4 text-base text-paper placeholder:text-muted"
+            className="block min-h-12 w-full rounded-[var(--radius-control)] border border-paper/20 bg-night px-4 text-base text-paper placeholder:text-muted"
           />
         </div>
-        <Button type="submit" disabled={pending} className="shrink-0">
+        <Button type="submit" disabled={pending} size="lg">
+          <Mail aria-hidden className="size-5 shrink-0" />
           {pending ? "Sending" : submitLabel}
         </Button>
       </form>

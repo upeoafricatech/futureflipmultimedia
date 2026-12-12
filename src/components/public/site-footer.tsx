@@ -42,9 +42,9 @@ export function SiteFooter() {
         {/* PL-style two-column nav */}
         <nav
           aria-label="Footer"
-          className="mx-auto mt-14 grid max-w-2xl grid-cols-2 gap-x-8 gap-y-4 border-y border-paper/15 py-10 text-center sm:text-left"
+          className="mx-auto mt-10 grid max-w-2xl grid-cols-2 border-y border-paper/15 py-6 text-center sm:mt-14 sm:gap-x-8 sm:py-10 sm:text-left"
         >
-          <ul className="space-y-4 border-r border-paper/15 pr-4 sm:pr-8">
+          <ul className="space-y-1 border-r border-paper/15 sm:space-y-4 sm:pr-8">
             {primaryNav.slice(0, 4).map((link) => (
               <li key={link.href}>
                 <Link
@@ -56,7 +56,7 @@ export function SiteFooter() {
               </li>
             ))}
           </ul>
-          <ul className="space-y-4 pl-4 sm:pl-8">
+          <ul className="space-y-1 sm:space-y-4 sm:pl-8">
             {primaryNav.slice(4).map((link) => (
               <li key={link.href}>
                 <Link
@@ -70,7 +70,7 @@ export function SiteFooter() {
           </ul>
         </nav>
 
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-5">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2 sm:mt-10 [&>a]:grid [&>a]:size-11 [&>a]:place-items-center">
           <a
             href="https://www.youtube.com/channel/UCYjsXDtpT_3sbc4yf3Nv-RA"
             target="_blank"
@@ -118,20 +118,30 @@ export function SiteFooter() {
           </a>
         </div>
 
-        <p className="mt-8 text-center text-sm text-muted">
-          Blackhall Road, Freetown, Sierra Leone ·{" "}
-          <a href="tel:+23279045109" className="hover:text-paper">
+        <p className="mt-6 text-center text-sm text-muted sm:mt-8">
+          Blackhall Road, Freetown, Sierra Leone
+          <span aria-hidden className="hidden sm:inline">
+            {" "}
+            ·{" "}
+          </span>
+          <a
+            href="tel:+23279045109"
+            className="flex min-h-11 items-center justify-center whitespace-nowrap hover:text-paper sm:inline-flex"
+          >
             +232 79 04 51 09
           </a>
         </p>
-        <p className="mt-2 text-center text-sm text-muted">
+        <p className="text-center text-sm text-muted [&>a]:flex [&>a]:min-h-11 [&>a]:items-center [&>a]:justify-center [&>a]:wrap-anywhere sm:[&>a]:inline-flex">
           <a
             href="mailto:info@futureflipmultimedia.com"
             className="hover:text-paper"
           >
             info@futureflipmultimedia.com
           </a>
-          {" · "}
+          <span aria-hidden className="hidden sm:inline">
+            {" "}
+            ·{" "}
+          </span>
           <a
             href="mailto:support@futureflipmultimedia.com"
             className="hover:text-paper"
@@ -142,18 +152,30 @@ export function SiteFooter() {
 
         <nav
           aria-label="Legal"
-          className="mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-xs text-paper/70"
+          className="mt-5 grid grid-cols-2 border-t border-paper/15 pt-5 text-sm text-paper/70 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:justify-center sm:gap-2 sm:border-0 sm:pt-0 sm:text-xs [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:justify-center [&_button]:min-h-11"
         >
           {legal.map((link, index) => (
-            <span key={link.href} className="inline-flex items-center gap-2">
-              {index > 0 ? <span aria-hidden>·</span> : null}
-              <Link href={link.href} className="hover:text-paper hover:underline">
+            <span
+              key={link.href}
+              className="sm:inline-flex sm:items-center sm:gap-2"
+            >
+              {index > 0 ? (
+                <span aria-hidden className="hidden sm:inline">
+                  ·
+                </span>
+              ) : null}
+              <Link
+                href={link.href}
+                className="hover:text-paper hover:underline"
+              >
                 {link.label}
               </Link>
             </span>
           ))}
-          <span className="inline-flex items-center gap-2">
-            <span aria-hidden>·</span>
+          <span className="col-span-2 inline-flex items-center justify-center gap-2">
+            <span aria-hidden className="hidden sm:inline">
+              ·
+            </span>
             <CookieSettingsButton />
           </span>
         </nav>

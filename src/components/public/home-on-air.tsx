@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight, Radio } from "lucide-react";
 
 export type HomeOnAirMode = "live" | "voting" | "registration" | "next";
 
@@ -33,8 +34,11 @@ export function HomeOnAir({
 
   return (
     <section aria-label={regionLabel[mode]} className="bg-stage text-paper">
-      <div className="mx-auto flex max-w-[var(--content-max)] flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between md:px-6">
-        <div className="flex min-w-0 items-start gap-3">
+      <div className="mx-auto flex max-w-[var(--content-max)] items-center justify-between gap-2 px-4 py-1 md:px-6">
+        <div className="flex min-w-0 items-center gap-2 md:gap-3">
+          {!live && (
+            <Radio aria-hidden className="size-5 shrink-0 text-dance-violet" />
+          )}
           {live ? (
             <span className="mt-0.5 inline-flex min-h-8 shrink-0 items-center gap-2 rounded-full bg-on-air px-3 text-sm font-semibold text-white">
               <span className="relative flex h-2 w-2" aria-hidden>
@@ -44,16 +48,20 @@ export function HomeOnAir({
               Live
             </span>
           ) : null}
-          <div className="min-w-0">
-            <p className="text-base font-semibold text-paper">{title}</p>
-            <p className="text-base text-muted">{detail}</p>
+          <div className="flex min-w-0 items-center gap-5">
+            <p className="text-sm font-medium text-paper sm:text-base">
+              {title}
+            </p>
+            <p className="hidden border-l border-paper/25 pl-5 text-sm text-muted lg:block">
+              {detail}
+            </p>
           </div>
         </div>
         <Link
           href={href}
-          className="inline-flex min-h-11 shrink-0 items-center justify-center self-start rounded-[var(--radius-control)] bg-mic-gold px-5 text-base font-semibold text-night transition-colors hover:bg-[#ffc94a] sm:self-center"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-medium text-mic-gold hover:underline"
         >
-          {cta}
+          {cta} <ArrowRight aria-hidden className="size-4" />
         </Link>
       </div>
     </section>

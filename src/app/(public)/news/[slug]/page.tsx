@@ -92,7 +92,7 @@ export default async function NewsStoryPage({ params }: NewsStoryPageProps) {
               <h1
                 className={cn(
                   sectionTitleClass,
-                  "max-w-4xl text-left text-pretty",
+                  "max-w-4xl text-left text-balance lg:text-5xl lg:leading-[1.1]",
                 )}
               >
                 {story.title}
@@ -120,7 +120,7 @@ export default async function NewsStoryPage({ params }: NewsStoryPageProps) {
               </div>
             </div>
             <figure>
-              <div className="relative aspect-[16/10] max-h-[23rem] overflow-hidden rounded-media bg-stage sm:aspect-[2/1]">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-media bg-stage sm:aspect-video">
                 <Image
                   src={story.cover.src}
                   alt={story.cover.alt}

@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { usePrefersReducedMotion } from "@/components/motion/use-motion-preference";
 
 const liveGreen = "#3ddc84";
 
@@ -19,7 +20,7 @@ export function SeasonLiveCard({
   countdown,
   countdownLabel,
 }: SeasonLiveCardProps) {
-  const reduce = useReducedMotion();
+  const reduce = usePrefersReducedMotion();
   const moving = showLive && !reduce;
 
   return (

@@ -4,6 +4,7 @@ import {
   AudioLines,
   BookOpen,
   Cable,
+  Compass,
   Drama,
   Lightbulb,
   MicVocal,
@@ -15,7 +16,7 @@ import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { CypherPhotograph } from "@/components/public/about/cypher-photograph";
 import { MamudProfile } from "@/components/public/about/mamud-profile";
 import { PartnerLogos } from "@/components/public/partners/partner-logos";
-import { ActionLink } from "@/components/public/rap-rampage/action-link";
+import { InvolvementCard } from "@/components/public/involvement-card";
 import { Section } from "@/components/public/rap-rampage/section";
 import { JoinButton } from "@/components/ui/join-button";
 import { SmallHero } from "@/components/public/small-hero";
@@ -126,7 +127,7 @@ export default function AboutPage() {
             </StaggerItem>
             <StaggerItem>
               <JoinButton href="/rap-rampage" className="min-h-11 items-center">
-                <MicVocal className="size-4" aria-hidden />
+                <Compass className="size-4" aria-hidden />
                 Explore our platform
               </JoinButton>
             </StaggerItem>
@@ -164,11 +165,11 @@ export default function AboutPage() {
           />
           <div className="absolute inset-0 bg-night/80" />
         </div>
-        <div className="mx-auto max-w-[var(--content-max)] px-4 py-20 md:px-6 md:py-28 lg:py-36">
+        <div className="mx-auto max-w-[var(--content-max)] px-4 py-20 text-center md:px-6 md:py-28 lg:py-36">
           <h2 id="vision-title" className={sectionTitleClass}>
             Our vision
           </h2>
-          <p className="mt-5 max-w-2xl text-xl leading-relaxed text-paper md:text-2xl">
+          <p className="mx-auto mt-5 max-w-2xl text-xl leading-relaxed text-paper md:text-2xl">
             A Sierra Leone where emerging artists can reach audiences beyond
             their communities and anyone who wants to work in music, dance or
             media can learn the craft.
@@ -211,32 +212,19 @@ export default function AboutPage() {
       </Section>
       <MamudProfile />
       <Section labelledBy="partners-title" className="border-t border-paper/15">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 id="partners-title" className={sectionTitleClass}>
-            Our partners
-          </h2>
-          <ActionLink href="/partners" variant="inline">
-            Partner with us
-          </ActionLink>
-        </div>
+        <h2 id="partners-title" className={sectionTitleClass}>
+          Our partners
+        </h2>
         <PartnerLogos />
       </Section>
-      <section
-        aria-labelledby="next-title"
-        className="border-t border-paper/15 bg-studio"
-      >
-        <div className="mx-auto flex max-w-[var(--content-max)] flex-wrap items-center justify-between gap-6 px-4 py-16 md:px-6 md:py-24">
-          <h2 id="next-title" className={sectionTitleClass}>
-            Watch or get in touch
-          </h2>
-          <div className="flex flex-wrap gap-4">
-            <ActionLink href="/watch">Discover new talent</ActionLink>
-            <ActionLink href="/contact" variant="inline">
-              Get in touch
-            </ActionLink>
-          </div>
-        </div>
-      </section>
+      <InvolvementCard
+        id="get-involved"
+        fullWidth
+        title="Get involved with FutureFlip"
+        description="Support our shows or learn how to film, edit and broadcast."
+        primary={{ href: "/partners", label: "Partner with us" }}
+        secondary={{ href: "/masterclass", label: "Explore masterclasses" }}
+      />
     </>
   );
 }

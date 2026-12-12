@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { ChevronDown } from "lucide-react";
+import Image from "next/image";
 import { ActionLink } from "@/components/public/rap-rampage/action-link";
 import {
   seasonContestants,
@@ -206,10 +207,13 @@ export function VoteRoster() {
                   )}
                 >
                   {/* Official brand files, not redrawn marks. */}
-                  <img
+                  <Image
                     src={selectedMethod.icon}
+                    width={76}
+                    height={20}
+                    unoptimized
                     alt=""
-                    className="h-5 w-auto max-w-full object-contain"
+                    className="h-5 w-full object-contain"
                   />
                 </span>
                 <span className="min-w-0 flex-1 truncate text-base text-paper">
@@ -240,10 +244,13 @@ export function VoteRoster() {
                             item.plate,
                           )}
                         >
-                          <img
+                          <Image
                             src={item.icon}
+                            width={76}
+                            height={20}
+                            unoptimized
                             alt=""
-                            className="h-5 w-auto max-w-full object-contain"
+                            className="h-5 w-full object-contain"
                           />
                         </span>
                         <span className="text-sm text-paper">{item.name}</span>

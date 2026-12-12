@@ -46,6 +46,7 @@ export function VideoCard({
           </div>
         ) : (
           <MediaSlot
+            priority
             src={posterSrc}
             alt=""
             lottieSrc={lottieSrc}

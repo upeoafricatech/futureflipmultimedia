@@ -65,10 +65,12 @@ export function DancePlusTimeline({
 
   return (
     <Timeline
+      scrollFill
+      className="max-md:[&_h3]:text-2xl motion-reduce:[&>li]:opacity-100! motion-reduce:[&>li]:transform-none!"
       items={stages.map((stage) => ({
         id: stage.id,
         meta: stage.when,
-        title: stage.when,
+        title: stage.title,
         body: stage.detail,
         active: stage.id === currentId,
       }))}

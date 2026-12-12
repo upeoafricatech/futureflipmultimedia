@@ -9,9 +9,11 @@ import { cn } from "@/lib/utils";
 export function ChannelStage({
   videos,
   className,
+  eager = false,
 }: {
   videos: ChannelVideo[];
   className?: string;
+  eager?: boolean;
 }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
@@ -50,6 +52,7 @@ export function ChannelStage({
             >
               <Image
                 src={`https://i.ytimg.com/vi/${current.id}/hqdefault.jpg`}
+                loading={eager ? "eager" : "lazy"}
                 alt=""
                 fill
                 sizes="(min-width: 1024px) 70vw, 100vw"

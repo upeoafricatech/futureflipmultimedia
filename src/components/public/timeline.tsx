@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, useScroll } from "framer-motion";
+import { useRef } from "react";
 import { cn } from "@/lib/utils";
 import { duration, easeOutExpo } from "@/lib/motion";
 
@@ -15,8 +16,30 @@ export type TimelineItem = {
 type TimelineProps = {
   items: TimelineItem[];
   className?: string;
+  scrollFill?: boolean;
   orientation?: "vertical" | "horizontal" | "track";
 };
+
+function ScrollConnector() {
+  const target = useRef<HTMLSpanElement>(null);
+  const { scrollYProgress } = useScroll({
+    target,
+    offset: ["start 55%", "end 55%"],
+  });
+
+  return (
+    <span
+      ref={target}
+      aria-hidden
+      className="absolute top-10 -bottom-10 w-0.5 bg-paper/15"
+    >
+      <motion.span
+        className="block h-full origin-top bg-dance-violet motion-reduce:transform-none! motion-reduce:opacity-60"
+        style={{ scaleY: scrollYProgress }}
+      />
+    </span>
+  );
+}
 
 /**
  * Animated competition / programme timeline with progressive connector.
@@ -25,6 +48,7 @@ type TimelineProps = {
 export function Timeline({
   items,
   className,
+  scrollFill = false,
   orientation = "vertical",
 }: TimelineProps) {
   const reduce = useReducedMotion();
@@ -65,7 +89,9 @@ export function Timeline({
               {String(index + 1).padStart(2, "0")}
             </span>
             {item.meta ? (
-              <p className="mt-5 text-sm font-medium text-mic-gold">{item.meta}</p>
+              <p className="mt-5 text-sm font-medium text-mic-gold">
+                {item.meta}
+              </p>
             ) : null}
             <h3 className="mt-3 text-xl font-medium tracking-tight text-paper">
               {item.title}
@@ -110,7 +136,9 @@ export function Timeline({
             {item.meta ? (
               <p className="text-sm font-medium text-mic-gold">{item.meta}</p>
             ) : null}
-            <h3 className="mt-1 font-display text-2xl text-paper">{item.title}</h3>
+            <h3 className="mt-1 font-display text-2xl text-paper">
+              {item.title}
+            </h3>
             <p className="mt-2 text-muted">{item.body}</p>
           </li>
         ))}
@@ -124,7 +152,7 @@ export function Timeline({
         <motion.li
           key={item.id}
           className="relative grid grid-cols-[40px_1fr] gap-4 pb-10 last:pb-0 md:gap-6"
-          initial={reduce ? false : { opacity: 0, x: -12 }}
+          initial={reduce && !scrollFill ? false : { opacity: 0, x: -12 }}
           whileInView={reduce ? undefined : { opacity: 1, x: 0 }}
           viewport={{ once: true, amount: 0.4 }}
           transition={{
@@ -138,22 +166,34 @@ export function Timeline({
               className={cn(
                 "z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border text-sm font-semibold",
                 item.active
-                  ? "border-mic-gold bg-mic-gold text-night"
+                  ? scrollFill
+                    ? "border-dance-violet bg-dance-violet text-night"
+                    : "border-mic-gold bg-mic-gold text-night"
                   : "border-paper/25 bg-studio text-muted",
               )}
             >
               {String(index + 1).padStart(2, "0")}
             </span>
-            {index < items.length - 1 ? (
-              <span
-                className="absolute top-10 bottom-[-2.5rem] w-px bg-gradient-to-b from-paper/30 to-paper/5"
-                aria-hidden
-              />
-            ) : null}
+            {index < items.length - 1 &&
+              (scrollFill ? (
+                <ScrollConnector />
+              ) : (
+                <span
+                  className="absolute top-10 -bottom-10 w-px bg-gradient-to-b from-paper/30 to-paper/5"
+                  aria-hidden
+                />
+              ))}
           </div>
           <div>
             {item.meta ? (
-              <p className="text-sm font-medium text-mic-gold">{item.meta}</p>
+              <p
+                className={cn(
+                  "text-sm font-medium",
+                  scrollFill ? "text-dance-violet" : "text-mic-gold",
+                )}
+              >
+                {item.meta}
+              </p>
             ) : null}
             <h3 className="mt-1 font-display text-3xl leading-none text-paper">
               {item.title}
