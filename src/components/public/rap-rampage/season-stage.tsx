@@ -25,12 +25,12 @@ export function SeasonStage({ seasons }: { seasons: SeasonView[] }) {
   if (!season) return null;
 
   return (
-    <div className="mt-12 grid items-start gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
-      <div className="lg:sticky lg:top-28">
+    <div className="mt-8 grid grid-cols-1 items-start gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10">
+      <div className="min-w-0 lg:sticky lg:top-28">
         <div
           role="tablist"
           aria-label="Seasons"
-          className="flex gap-1 overflow-x-auto rounded-lg bg-[#41054b] p-1 lg:flex-col"
+          className="grid grid-cols-2 gap-1 rounded-control bg-pl-purple p-1 sm:grid-cols-4 lg:grid-cols-1"
         >
           {seasons.map((item) => {
             const active = item.id === season.id;
@@ -42,7 +42,7 @@ export function SeasonStage({ seasons }: { seasons: SeasonView[] }) {
                 aria-selected={active}
                 onClick={() => openSeason(item.id)}
                 className={cn(
-                  "relative z-10 inline-flex min-h-11 shrink-0 items-center rounded px-4 text-left text-sm font-semibold lg:w-full",
+                  "relative z-10 inline-flex min-h-11 items-center justify-center rounded px-2 text-sm font-semibold lg:justify-start lg:px-4",
                   active ? "text-pl-purple" : "text-paper hover:bg-paper/5",
                 )}
               >
@@ -68,7 +68,7 @@ export function SeasonStage({ seasons }: { seasons: SeasonView[] }) {
           animate={{ opacity: 1, y: 0 }}
           exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
           transition={{ duration: reduceMotion ? 0 : duration.base, ease: easeOutExpo }}
-          className="grid items-start gap-8 md:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]"
+          className="grid grid-cols-1 items-start gap-6 md:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] md:gap-8"
         >
           <div>
             {photo ? (
@@ -89,7 +89,7 @@ export function SeasonStage({ seasons }: { seasons: SeasonView[] }) {
               </div>
             )}
             {season.photos.length > 1 ? (
-              <ul className="mt-3 flex gap-2">
+              <ul className="mt-3 flex flex-wrap gap-2">
                 {season.photos.map((item, index) => (
                   <li key={item.src}>
                     <button

@@ -1,5 +1,6 @@
+import { Radio } from "lucide-react";
 import type { Metadata } from "next";
-import { Reveal } from "@/components/motion/reveal";
+import Link from "next/link";
 import { ChannelStage } from "@/components/public/rap-rampage/channel-stage";
 import { bodyLeadClass, pageTitleClass } from "@/lib/typography";
 import { latestRapRampageVideos } from "@/lib/youtube-channel";
@@ -8,7 +9,7 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Watch",
   description:
-    "Watch the shows from FutureFlip. The latest Rap Rampage episode is ready on the large screen, and the rest of the channel sits beside it.",
+    "Watch the latest Rap Rampage videos from FutureFlip Multimedia.",
   openGraph: {
     images: [
       {
@@ -29,26 +30,26 @@ export default async function WatchPage() {
         className="pointer-events-none absolute inset-x-0 top-0 h-[28rem] bg-[radial-gradient(ellipse_at_12%_0%,rgba(149,59,255,0.18),transparent_55%)]"
       />
 
-      <section className="relative">
-        <div className="mx-auto max-w-[var(--content-max)] px-4 pt-16 pb-12 md:px-6 md:pt-20 md:pb-16">
-          <Reveal y={36}>
-            <h1 className={cn("max-w-3xl", pageTitleClass)}>Watch</h1>
-            <p className={cn("mt-5 max-w-xl", bodyLeadClass)}>
-              Watch the shows from FutureFlip. The latest Rap Rampage episode
-              is ready on the large screen, and the rest of the channel sits
-              beside it.
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
       <section
-        aria-label="Rap Rampage videos"
-        className="relative border-t border-paper/10"
+        aria-labelledby="watch-heading"
+        className="relative mx-auto max-w-[var(--content-max)] px-4 pt-8 pb-14 md:px-6 md:pt-14 md:pb-20"
       >
-        <div className="mx-auto max-w-[var(--content-max)] px-4 py-16 md:px-6 md:py-20">
-          <ChannelStage videos={videos} className="mt-0" />
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <h1 id="watch-heading" className={pageTitleClass}>
+            Watch
+          </h1>
+          <Link
+            href="/watch/live"
+            className="inline-flex min-h-11 items-center gap-2 rounded-control border border-paper/25 px-3 text-sm text-paper hover:bg-paper/5"
+          >
+            <Radio aria-hidden className="size-4" />
+            Live player
+          </Link>
         </div>
+        <p className={cn("mt-2 max-w-xl", bodyLeadClass)}>
+          The latest videos from Rap Rampage.
+        </p>
+        <ChannelStage videos={videos} className="mt-6 md:mt-8" />
       </section>
     </div>
   );

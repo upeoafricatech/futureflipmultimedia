@@ -64,7 +64,7 @@ export function HomeWatch() {
         ))}
       </Marquee>
 
-      <div className="mx-auto max-w-[var(--content-max)] px-4 py-20 md:px-6 md:py-24">
+      <div className="mx-auto max-w-[var(--content-max)] px-4 py-14 md:px-6 md:py-20">
         <Reveal>
           <h2 id="watch-title" className={cn("max-w-3xl", sectionTitleClass)}>
             Slik TV. Epic Radio. YouTube.
@@ -75,31 +75,31 @@ export function HomeWatch() {
           </p>
         </Reveal>
 
-        <ul className="mt-10 flex gap-x-10 gap-y-6 overflow-x-auto pb-1">
+        <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1 sm:gap-x-8">
           {channels.map((channel) => {
             const inner = (
               <>
-                <channel.Icon className="h-7 w-7 shrink-0 text-mic-gold" />
-                <span className="font-display text-3xl leading-none">
+                <channel.Icon aria-hidden className="size-5 shrink-0 text-mic-gold" />
+                <span className="text-base font-medium leading-snug sm:text-lg">
                   {channel.label}
                 </span>
               </>
             );
 
             return (
-              <li key={channel.label} className="shrink-0">
+              <li key={channel.label} className="min-w-0">
                 {channel.href ? (
                   <a
                     href={channel.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-12 items-center gap-3 text-paper transition-colors hover:text-mic-gold"
+                    className="relative inline-flex min-h-11 items-center gap-2 text-paper transition-colors hover:text-mic-gold"
                   >
                     {inner}
                     <span className="sr-only"> (opens in a new tab)</span>
                   </a>
                 ) : (
-                  <div className="inline-flex min-h-12 items-center gap-3 text-paper">
+                  <div className="inline-flex min-h-11 items-center gap-2 text-paper">
                     {inner}
                   </div>
                 )}

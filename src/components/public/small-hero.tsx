@@ -79,8 +79,8 @@ export function SmallHero({
       <HeroDotWave />
       <div
         className={cn(
-          "relative mx-auto max-w-[var(--content-max)] px-4 pt-16 md:px-6 md:pt-20",
-          divider ? "pb-16 md:pb-20" : "pb-12 md:pb-16",
+          "relative mx-auto max-w-[var(--content-max)] px-4 pt-10 md:px-6 md:pt-20",
+          divider ? "pb-12 md:pb-20" : "pb-8 md:pb-16",
           className,
         )}
       >

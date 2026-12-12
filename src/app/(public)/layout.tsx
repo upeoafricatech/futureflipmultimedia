@@ -36,7 +36,7 @@ export default async function PublicLayout({
   const viewer = await loadViewer();
 
   return (
-    <div className="flex min-h-full flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <div className="flex min-h-full flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
       <SiteHeader viewer={viewer} />
       <main className="flex-1">{children}</main>
       <SiteFooter />

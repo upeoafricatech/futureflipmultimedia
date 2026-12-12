@@ -61,7 +61,7 @@ export function SplitHero({
           className="absolute inset-x-0 bottom-0 z-20 h-px bg-paper/20"
         />
 
-        <div className="relative mx-auto grid min-h-[62vh] w-full max-w-[var(--content-max)] items-center gap-10 px-4 py-20 md:px-6 md:py-24 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-8 lg:py-16">
+        <div className="relative mx-auto grid w-full max-w-[var(--content-max)] grid-cols-1 items-center gap-7 px-4 py-12 md:gap-10 md:px-6 md:py-16 lg:min-h-[62vh] lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-8">
           <div className="relative z-10 max-w-xl lg:py-8">
             <h1 className={pageTitleClass}>{title}</h1>
             {description ? (
@@ -70,7 +70,7 @@ export function SplitHero({
               </p>
             ) : null}
             {actions ? (
-              <div className="mt-8 flex flex-wrap gap-3">{actions}</div>
+              <div className="mt-6 flex flex-wrap gap-3 md:mt-8">{actions}</div>
             ) : null}
           </div>
 
@@ -90,7 +90,7 @@ export function SplitHero({
                 className="relative h-auto w-full max-w-none object-contain object-center drop-shadow-[0_24px_70px_rgba(0,0,0,0.5)] lg:origin-right lg:scale-[1.06]"
               />
             ) : (
-              <div className="relative aspect-[4/5] w-full max-w-lg overflow-hidden lg:max-w-none lg:min-h-[28rem]">
+              <div className="relative aspect-[4/3] w-full max-w-lg overflow-hidden sm:aspect-video lg:aspect-[4/5] lg:max-w-none lg:min-h-[28rem]">
                 <Image
                   src={imageSrc}
                   alt={imageAlt}

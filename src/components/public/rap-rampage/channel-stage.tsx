@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { Play } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, Play } from "lucide-react";
+import { useId, useRef, useState } from "react";
 import type { ChannelVideo } from "@/lib/youtube-channel";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,9 @@ export function ChannelStage({
   className?: string;
 }) {
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const playerRef = useRef<HTMLDivElement>(null);
+  const playlistId = useId();
   const current = videos.find((video) => video.id === activeId) ?? videos[0];
 
   if (!current) return null;
@@ -23,12 +26,12 @@ export function ChannelStage({
   return (
     <div
       className={cn(
-        "mt-10 grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-stretch",
+        "mt-8 grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,28%)] lg:gap-6",
         className,
       )}
     >
-      <div className="min-w-0">
-        <div className="relative aspect-video overflow-hidden rounded-[20px] bg-stage">
+      <div ref={playerRef} className="min-w-0 scroll-mt-24 lg:scroll-mt-32">
+        <div className="relative aspect-video overflow-hidden rounded-media bg-stage">
           {playing ? (
             <iframe
               key={current.id}
@@ -37,12 +40,13 @@ export function ChannelStage({
               className="absolute inset-0 h-full w-full"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
             />
           ) : (
             <button
               type="button"
               onClick={() => setActiveId(current.id)}
-              className="group absolute inset-0"
+              className="group absolute inset-0 focus-visible:outline-offset-[-6px]"
             >
               <Image
                 src={`https://i.ytimg.com/vi/${current.id}/hqdefault.jpg`}
@@ -52,51 +56,95 @@ export function ChannelStage({
                 className="object-cover"
               />
               <span className="absolute inset-0 bg-night/25 transition-colors group-hover:bg-night/10" />
-              <span className="absolute top-1/2 left-1/2 grid size-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-pl-purple text-paper shadow-[0_12px_30px_rgba(0,0,0,0.35)] transition-transform group-hover:scale-105">
-                <Play className="size-7 fill-current" aria-hidden />
+              <span className="absolute top-1/2 left-1/2 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-pill bg-mic-gold text-night shadow-lg transition-transform group-hover:scale-105 sm:size-16">
+                <Play className="size-6 fill-current sm:size-7" aria-hidden />
                 <span className="sr-only">Play {current.title}</span>
               </span>
             </button>
           )}
         </div>
-        <p className="mt-4 text-lg font-medium text-paper">{current.title}</p>
+        <p className="mt-3 text-lg font-medium text-paper wrap-anywhere sm:text-xl">
+          {current.title}
+        </p>
       </div>
 
-      <div className="relative min-h-0">
-        <ul
-          aria-label="More from the channel"
-          className="flex gap-3 overflow-x-auto pb-1 lg:absolute lg:inset-0 lg:flex-col lg:gap-2 lg:overflow-x-hidden lg:overflow-y-auto lg:pr-1"
-        >
-          {videos.map((video) => {
-            const selected = video.id === current.id;
-            return (
-              <li key={video.id} className="w-64 shrink-0 lg:w-auto">
-                <button
-                  type="button"
-                  onClick={() => setActiveId(video.id)}
-                  aria-current={selected ? "true" : undefined}
+      <div className="flex min-w-0 flex-col gap-3 lg:relative lg:min-h-0">
+        <div className="lg:absolute lg:inset-0 lg:flex lg:min-h-0 lg:flex-col lg:gap-3">
+          <p className="mb-2 text-base font-medium text-paper lg:mb-0">
+            More from the channel
+          </p>
+          <ul
+            id={playlistId}
+            aria-label="More from the channel"
+            className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:min-h-0 lg:grid-cols-1 lg:content-start lg:overflow-y-auto lg:p-1 [color-scheme:dark]"
+          >
+            {videos.map((video, index) => {
+              const selected = video.id === current.id;
+              return (
+                <li
+                  key={video.id}
                   className={cn(
-                    "flex w-full gap-3 rounded-xl p-2 text-left transition-colors",
-                    selected ? "bg-paper/10" : "hover:bg-paper/5",
+                    "min-w-0",
+                    index >= 4 && !showAll && "hidden lg:block",
                   )}
                 >
-                  <span className="relative h-16 w-28 shrink-0 overflow-hidden rounded-md bg-stage">
-                    <Image
-                      src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`}
-                      alt=""
-                      fill
-                      sizes="112px"
-                      className="object-cover"
-                    />
-                  </span>
-                  <span className="line-clamp-3 min-w-0 text-sm leading-snug text-paper">
-                    {video.title}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveId(video.id);
+                      const player = playerRef.current;
+                      if (
+                        player &&
+                        player.getBoundingClientRect().top <
+                          Number.parseFloat(getComputedStyle(player).scrollMarginTop)
+                      ) {
+                        player.scrollIntoView({ block: "start" });
+                      }
+                    }}
+                    aria-current={selected ? "true" : undefined}
+                    className={cn(
+                      "flex h-full w-full items-center gap-3 rounded-control border p-2 text-left transition-colors focus-visible:outline-offset-[-3px]",
+                      selected
+                        ? "border-mic-gold/40 bg-mic-gold/10"
+                        : "border-paper/10 bg-studio/55 hover:border-paper/30 hover:bg-studio",
+                    )}
+                  >
+                    <span className="relative aspect-video w-24 shrink-0 overflow-hidden rounded-md bg-stage xl:w-28">
+                      <Image
+                        src={`https://i.ytimg.com/vi/${video.id}/mqdefault.jpg`}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1280px) 112px, 96px"
+                        className="object-cover"
+                      />
+                    </span>
+                    <span className="line-clamp-3 min-w-0 text-sm leading-snug text-paper wrap-anywhere">
+                      {video.title}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        {videos.length > 4 ? (
+          <button
+            type="button"
+            aria-controls={playlistId}
+            aria-expanded={showAll}
+            onClick={() => setShowAll(!showAll)}
+            className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-control border border-paper/25 px-4 text-sm font-medium text-paper hover:bg-paper/5 lg:hidden"
+          >
+            {showAll ? "Show fewer videos" : `Show all ${videos.length} videos`}
+            <ChevronDown
+              aria-hidden
+              className={cn(
+                "size-4 transition-transform",
+                showAll && "rotate-180",
+              )}
+            />
+          </button>
+        ) : null}
       </div>
     </div>
   );

@@ -19,12 +19,12 @@ export function ClassStage({ topics }: { topics: readonly MasterclassTopic[] }) 
   if (!topic) return null;
 
   return (
-    <div className="mt-10 grid items-start gap-8 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
-      <div className="lg:sticky lg:top-28">
+    <div className="mt-8 grid grid-cols-1 items-start gap-5 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10">
+      <div className="min-w-0 lg:sticky lg:top-28">
         <div
           role="tablist"
           aria-label="Masterclass topics"
-          className="flex gap-1 overflow-x-auto rounded-lg bg-[#41054b] p-1 lg:flex-col"
+          className="flex snap-x gap-1 overflow-x-auto rounded-control bg-pl-purple p-1 [color-scheme:dark] lg:flex-col"
         >
           {topics.map((item) => {
             const active = item.slug === topic.slug;
@@ -36,7 +36,7 @@ export function ClassStage({ topics }: { topics: readonly MasterclassTopic[] }) 
                 aria-selected={active}
                 onClick={() => setSlug(item.slug)}
                 className={cn(
-                  "relative z-10 inline-flex min-h-11 shrink-0 items-center rounded px-4 text-left text-sm font-semibold lg:w-full",
+                  "relative z-10 inline-flex min-h-11 shrink-0 snap-start items-center rounded px-4 text-left text-sm font-semibold lg:w-full",
                   active ? "text-pl-purple" : "text-paper hover:bg-paper/5",
                 )}
               >

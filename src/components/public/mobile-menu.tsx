@@ -304,7 +304,7 @@ function MenuPanel({
         </nav>
 
         <div className="mt-4 border-t border-paper/15 pt-5">
-          <div className="flex items-center gap-5 pl-12">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-5 sm:pl-12">
             {socials.map(({ href, label, Icon }) => (
               <a
                 key={label}

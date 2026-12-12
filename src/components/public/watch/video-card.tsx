@@ -49,7 +49,7 @@ export function VideoCard({
             src={posterSrc}
             alt=""
             lottieSrc={lottieSrc}
-            sizes="(min-width: 768px) 45vw, 100vw"
+            sizes="(min-width: 896px) 848px, calc(100vw - 32px)"
             className="aspect-video rounded-none"
           >
             <button
@@ -57,7 +57,7 @@ export function VideoCard({
               onClick={() => setPlaying(true)}
               className="absolute inset-0 z-10 flex items-center justify-center bg-night/40 text-paper transition-colors hover:bg-night/25 focus-visible:outline-offset-[-6px]"
             >
-              <span className="inline-flex min-h-12 items-center gap-2 rounded-[var(--radius-control)] bg-mic-gold px-5 font-semibold text-night">
+              <span className="mx-3 inline-flex min-h-12 items-center gap-2 rounded-control bg-mic-gold px-4 py-2 text-sm font-semibold text-night sm:text-base">
                 <Play aria-hidden className="size-4 fill-current" />
                 Play {title}
               </span>
@@ -67,7 +67,7 @@ export function VideoCard({
       </div>
       <div>
         <p className="text-sm text-muted">{kicker}</p>
-        <p className="mt-1 font-display text-3xl text-paper">{title}</p>
+        <p className="mt-1 font-display text-2xl text-paper wrap-anywhere sm:text-3xl">{title}</p>
         <div className="mt-4 flex flex-wrap gap-3">
           {playing ? (
             <button

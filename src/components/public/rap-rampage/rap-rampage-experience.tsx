@@ -21,15 +21,11 @@ import {
   armyReleases,
   armyStory,
   broadcast,
-  contactHref,
   facts,
   galleryLead,
   galleryPresenters,
   impact,
-  join,
   outbound,
-  phoneDisplay,
-  phoneHref,
   prize,
   type ShowNavId,
 } from "./content";
@@ -234,35 +230,49 @@ export function RapRampageExperience({
           <SectionHeading
             id="watch-heading"
             title="Watch and stream"
-            lede="The latest upload from the Rap Rampage channel plays on the large screen. Choose another video beside it and it takes that screen."
           />
           <p className="mt-4 max-w-3xl text-base text-muted">{broadcast.body}</p>
         </Reveal>
         <ChannelStage videos={videos} />
       </Section>
 
-      <Section
+      <section
         id="join"
-        labelledBy="join-heading"
-        tone="studio"
-        className="scroll-mt-28"
+        aria-labelledby="join-heading"
+        className="scroll-mt-28 px-4 pb-16 md:px-6 md:pb-24"
       >
-        <Reveal>
-          <h2
-            id="join-heading"
-            className="max-w-3xl text-3xl font-medium leading-snug tracking-tight text-paper md:text-4xl"
-          >
-            {join.title}
-          </h2>
-          <p className="mt-5 text-lg text-muted">{join.place}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <ActionLink href={phoneHref}>Call {phoneDisplay}</ActionLink>
-            <ActionLink href={contactHref} variant="secondary">
-              Get in touch
+        <div className="relative isolate mx-auto grid max-w-2xl gap-6 overflow-hidden rounded-media border border-paper/15 bg-studio p-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-8 sm:p-8">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 right-0 -z-10 w-1/2 bg-[radial-gradient(circle,color-mix(in_srgb,var(--dance-violet)_38%,transparent)_2.5px,transparent_3px)] bg-size-[16px_16px] [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_72%)]"
+          />
+          <div>
+            <h2 id="join-heading" className={sectionTitleClass}>
+              Get involved in Rap Rampage
+            </h2>
+            <p className="mt-3 text-base text-muted">
+              Ask how to compete or explore a partnership with the show.
+            </p>
+          </div>
+          <div className="grid gap-3">
+            <ActionLink
+              href="/contact?reason=Rap%20Rampage#contact-form"
+              className="justify-between px-5 hover:bg-mic-gold/90"
+            >
+              Ask about competing
+              <ArrowRight aria-hidden className="size-4 shrink-0" />
+            </ActionLink>
+            <ActionLink
+              href="/partners"
+              variant="secondary"
+              className="justify-between bg-studio px-5"
+            >
+              Partner with us
+              <ArrowRight aria-hidden className="size-4 shrink-0" />
             </ActionLink>
           </div>
-        </Reveal>
-      </Section>
+        </div>
+      </section>
     </>
   );
 }

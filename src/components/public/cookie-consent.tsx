@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { Cookie, ShieldCheck } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -49,7 +49,19 @@ const categories: {
 ];
 
 const choiceButton =
-  "inline-flex min-h-12 items-center justify-center rounded-xl border border-paper/30 px-4 text-sm font-medium text-paper transition-colors hover:border-paper";
+  "inline-flex min-h-12 items-center justify-center rounded-control border px-4 py-2 text-center text-sm font-medium leading-tight transition-colors";
+const quickChoiceButton = cn(
+  choiceButton,
+  "border-paper/45 bg-paper/10 text-paper hover:border-paper/70 hover:bg-paper/20 sm:whitespace-nowrap",
+);
+const preferencesButton = cn(
+  choiceButton,
+  "border-paper/35 bg-pl-purple text-paper hover:border-paper/70 hover:bg-studio",
+);
+const saveButton = cn(
+  choiceButton,
+  "border-mic-gold bg-mic-gold text-night hover:bg-mic-gold/90",
+);
 
 function Switch({
   checked,
@@ -67,12 +79,22 @@ function Switch({
       aria-checked={checked}
       aria-label={label}
       onClick={onToggle}
-      className={cn(
-        "relative h-7 w-7 shrink-0 rounded-full border transition-colors",
-        checked ? "border-mic-gold bg-mic-gold" : "border-paper/35 bg-transparent",
-      )}
+      className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-pill"
     >
-      <span className="sr-only">{checked ? "On" : "Off"}</span>
+      <span
+        aria-hidden
+        className={cn(
+          "flex h-6 w-11 items-center rounded-pill border p-0.5 transition-colors",
+          checked ? "border-mic-gold bg-mic-gold" : "border-paper/45 bg-studio",
+        )}
+      >
+        <span
+          className={cn(
+            "size-4 rounded-full transition-transform",
+            checked ? "translate-x-5 bg-night" : "bg-paper",
+          )}
+        />
+      </span>
     </button>
   );
 }
@@ -92,25 +114,15 @@ export function CookieSettingsButton() {
 export function CookieConsent() {
   const reduceMotion = useReducedMotion();
   const titleId = useId();
-  const [ready, setReady] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<boolean | null>(null);
   const [panel, setPanel] = useState(false);
   const [choices, setChoices] = useState<CookieChoices>(emptyChoices);
 
   useEffect(() => {
-    const stored = readCookieConsent();
-    if (stored) {
-      setChoices({
-        functional: stored.functional,
-        analytics: stored.analytics,
-        personalisation: stored.personalisation,
-        marketing: stored.marketing,
-      });
-      setOpen(false);
-    } else {
-      setOpen(true);
-    }
-    setReady(true);
+    const frame = window.requestAnimationFrame(() => {
+      const needsConsent = !readCookieConsent();
+      setOpen((current) => current ?? needsConsent);
+    });
 
     function openSettings() {
       const current = readCookieConsent();
@@ -129,17 +141,25 @@ export function CookieConsent() {
     }
 
     window.addEventListener(COOKIE_SETTINGS_EVENT, openSettings);
-    return () => window.removeEventListener(COOKIE_SETTINGS_EVENT, openSettings);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener(COOKIE_SETTINGS_EVENT, openSettings);
+    };
+  }, []);
+
+  const closePreferences = useCallback(() => {
+    setPanel(false);
+    setOpen(!readCookieConsent());
   }, []);
 
   useEffect(() => {
     if (!panel) return;
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setPanel(false);
+      if (event.key === "Escape") closePreferences();
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [panel]);
+  }, [closePreferences, panel]);
 
   function save(next: CookieChoices) {
     writeCookieConsent(next);
@@ -148,10 +168,10 @@ export function CookieConsent() {
     setOpen(false);
   }
 
-  if (!ready || !open) return null;
+  if (!open) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-[60] px-4 lg:bottom-6 lg:px-8">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[60] px-4 lg:bottom-6 lg:px-8">
       <AnimatePresence mode="wait">
         {panel ? (
           <motion.section
@@ -163,7 +183,7 @@ export function CookieConsent() {
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0, y: 12 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto mx-auto flex max-h-[min(36rem,calc(100vh-8rem))] w-full max-w-xl flex-col overflow-hidden rounded-[1.25rem] border border-paper/15 bg-stage shadow-[0_24px_70px_rgba(0,0,0,0.45)] lg:max-w-none"
+            className="pointer-events-auto mx-auto flex max-h-[min(40rem,calc(100dvh_-_8rem_-_env(safe-area-inset-bottom)))] w-full max-w-2xl flex-col overflow-hidden rounded-[1.25rem] border border-paper/15 bg-stage shadow-[0_24px_70px_rgba(0,0,0,0.45)] [color-scheme:dark] lg:max-h-[min(40rem,calc(100dvh-8rem))]"
           >
             <div className="px-5 pt-5 md:px-6 md:pt-6">
               <div className="flex items-start gap-3">
@@ -186,7 +206,7 @@ export function CookieConsent() {
                 return (
                   <li
                     key={category.key}
-                    className="flex items-start justify-between gap-4 px-5 py-4 md:px-6"
+                    className="flex items-center justify-between gap-4 px-5 py-3 md:px-6"
                   >
                     <div>
                       <p className="text-sm font-medium text-paper">{category.title}</p>
@@ -210,8 +230,11 @@ export function CookieConsent() {
                 );
               })}
             </ul>
-            <div className="border-t border-paper/15 p-4 md:p-5">
-              <button type="button" className={`${choiceButton} w-full`} onClick={() => save(choices)}>
+            <div className="grid shrink-0 grid-cols-2 gap-3 border-t border-paper/15 p-4 sm:flex sm:justify-end md:p-5">
+              <button type="button" className={preferencesButton} onClick={closePreferences}>
+                Back
+              </button>
+              <button type="button" className={saveButton} onClick={() => save(choices)}>
                 Save preferences
               </button>
             </div>
@@ -225,9 +248,9 @@ export function CookieConsent() {
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0, y: 12 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto mx-auto w-full max-w-xl rounded-[1.25rem] border border-paper/15 bg-stage p-5 shadow-[0_24px_70px_rgba(0,0,0,0.45)] md:p-6 lg:max-w-none lg:p-8"
+            className="pointer-events-auto mx-auto max-h-[calc(100dvh_-_6rem_-_env(safe-area-inset-bottom))] w-full max-w-xl overflow-y-auto rounded-[1.25rem] border border-paper/15 bg-stage p-5 shadow-[0_24px_70px_rgba(0,0,0,0.45)] md:p-6 lg:max-h-[calc(100dvh-6rem)] lg:max-w-[var(--content-max)] lg:p-8"
           >
-            <div className="lg:flex lg:items-end lg:justify-between lg:gap-12">
+            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-8">
               <div className="lg:max-w-2xl">
                 <div className="flex items-center gap-3">
                   <Cookie className="size-5 shrink-0 text-paper" aria-hidden />
@@ -256,22 +279,20 @@ export function CookieConsent() {
                   </Link>
                 </p>
               </div>
-              <div className="mt-5 lg:mt-0 lg:w-80 lg:shrink-0">
-                <div className="grid grid-cols-2 gap-3">
-                  <button type="button" className={choiceButton} onClick={() => save(emptyChoices())}>
-                    Reject non-essential
-                  </button>
-                  <button
-                    type="button"
-                    className={choiceButton}
-                    onClick={() => save(allOptionalChoices())}
-                  >
-                    Accept all cookies
-                  </button>
-                </div>
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-[repeat(2,minmax(0,1fr))_auto]">
+                <button type="button" className={quickChoiceButton} onClick={() => save(emptyChoices())}>
+                  Reject non-essential
+                </button>
                 <button
                   type="button"
-                  className={`${choiceButton} mt-3 w-full`}
+                  className={quickChoiceButton}
+                  onClick={() => save(allOptionalChoices())}
+                >
+                  Accept all cookies
+                </button>
+                <button
+                  type="button"
+                  className={cn(preferencesButton, "col-span-2 lg:col-span-1")}
                   onClick={() => setPanel(true)}
                 >
                   Customise preferences

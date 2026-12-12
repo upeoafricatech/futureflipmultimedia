@@ -22,7 +22,7 @@ export function Section({
       aria-labelledby={labelledBy}
       className={cn(tone === "studio" && "bg-studio", className)}
     >
-      <div className="mx-auto w-full max-w-[var(--content-max)] px-4 py-20 md:px-6 md:py-28">
+      <div className="mx-auto w-full max-w-[var(--content-max)] px-4 py-14 md:px-6 md:py-24 lg:py-28">
         {children}
       </div>
     </section>
