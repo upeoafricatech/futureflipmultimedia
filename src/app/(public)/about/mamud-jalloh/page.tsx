@@ -10,7 +10,7 @@ const whatsappHref = "https://wa.me/23279045109";
 export const metadata: Metadata = {
   title: "Mamud Jalloh",
   description:
-    "Biography, experience, training, skills and languages of Mamud Jalloh, CEO and Creative Director of FutureFlip Multimedia. Email and address are to be announced.",
+    "Biography, experience, training, skills and languages of Mamud Jalloh, CEO and Creative Director of FutureFlip Multimedia. Contact via Blackhall Road, Freetown, or info@futureflipmultimedia.com.",
   openGraph: {
     images: [
       {

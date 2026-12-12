@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { MediaSlot } from "@/components/public/media-slot";
+import { pageTitleClass } from "@/lib/typography";
+import { cn } from "@/lib/utils";
 
 export function HomeHero() {
   return (
@@ -17,12 +19,12 @@ export function HomeHero() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_80%,rgba(245,184,46,0.18),transparent_42%)]" />
 
         <div className="relative z-10 mx-auto flex w-full max-w-[var(--content-max)] flex-1 flex-col justify-end px-4 pb-16 pt-24 md:px-6 md:pb-20 lg:pb-24">
-          <p className="font-display text-2xl tracking-tight text-paper md:text-3xl">
+          <p className="text-2xl font-medium tracking-tight text-paper md:text-3xl">
             FutureFlip
           </p>
           <h1
             id="home-title"
-            className="mt-5 max-w-4xl font-display text-[3.25rem] leading-[0.88] text-paper sm:text-6xl md:text-7xl lg:text-[4.75rem]"
+            className={cn("mt-5 max-w-4xl", pageTitleClass)}
           >
             Youth voices.
             <span className="block">Big stages.</span>

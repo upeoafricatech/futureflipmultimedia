@@ -16,10 +16,12 @@ Full standard: `docs/DESIGN.md`. PRD remains `docs/PRD.md` for product facts.
 - Never use em dashes (`—`) or en dashes (`–`) in UI copy.
 - Section-to-section: breathing space and alternating layouts, not identical stacked blocks.
 - First-visit home hero: brand, one headline, one sentence, clear primary CTA (discover/watch), one secondary.
-- Contact uses Blackhall Road, Freetown, Sierra Leone, phone +232 79 04 51 09, and a real map embed.
+- Public heroes use shared `SplitHero` (plum depth, left copy, right visual, gradient into next section). No hero eyebrows. Show hubs use in-page tabs (auth-style white/plum active), not separate section pages.
+- Contact uses Blackhall Road, Freetown, Sierra Leone, phone +232 79 04 51 09, emails support@futureflipmultimedia.com and info@futureflipmultimedia.com, and a real map embed.
+- Public page titles use the shared scale in `src/lib/typography.ts` (`pageTitleClass` / `sectionTitleClass`): medium weight (500), not heavy bold. Do not invent larger one-off sizes.
 - Prefer arsenal components: timelines, rails, marquees, versus cards, vote meters, bento, sticky storytelling, MediaSlot for Lottie/images later.
 - Motion via Framer Motion (`src/components/motion`, `src/lib/motion.ts`). Animate for hierarchy/state. Respect reduced motion.
-- Brand platforms use authentic SVGs in `src/components/icons/brands`. Never text/emoji fakes.
+- Brand platforms use authentic assets in `src/components/icons/brands` (official marks, e.g. Audiomack from their style guide). Never text/emoji fakes or hand-drawn replacements.
 - UI icons: Lucide only. Public chrome: Premier League inspired plum (`#1e0021`/`#37003c`), Outfit font, Join gradient-pill + Sign in text link. Navy is secondary. Red = live only.
 - Never invent or hard-code conflicting reach figures; never fake live vote/listener stats.
 - Before new deps or new components, reuse existing system pieces.

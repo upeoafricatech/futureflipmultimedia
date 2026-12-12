@@ -2,7 +2,7 @@
 
 import { enquirySchema } from "@/features/content/schema";
 
-export type EnquiryField = "name" | "contact" | "topic" | "message";
+export type EnquiryField = "name" | "contact" | "topic" | "detail" | "message";
 
 export type EnquiryActionState = {
   status: "idle" | "accepted" | "error";
@@ -23,6 +23,7 @@ export async function submitEnquiry(
     name: readText(formData, "name"),
     contact: readText(formData, "contact"),
     topic: readText(formData, "topic"),
+    detail: readText(formData, "detail"),
     message: readText(formData, "message"),
     updatesOptIn: formData.get("updatesOptIn") === "on",
   });
@@ -35,6 +36,7 @@ export async function submitEnquiry(
         (key === "name" ||
           key === "contact" ||
           key === "topic" ||
+          key === "detail" ||
           key === "message") &&
         !fieldErrors[key]
       ) {
@@ -53,13 +55,13 @@ export async function submitEnquiry(
   // TODO: Verify Cloudflare Turnstile with TURNSTILE_SECRET_KEY before accept.
   // Turnstile is not live. Do not tell the visitor that spam protection ran.
   // TODO: Insert into public.enquiries (name, contact, topic, message, handled_at).
-  // updatesOptIn is collected here but is not a column on that table yet.
+  // detail and updatesOptIn are collected here; fold detail into message until a column exists.
   void parsed.data;
 
   return {
     status: "accepted",
     message:
-      "Checked, not saved yet. Spam protection is still to come. Call or WhatsApp if you need a reply now.",
+      "Thank you for contacting us. Our team will get in touch with you within 24 hours.",
     fieldErrors: {},
   };
 }

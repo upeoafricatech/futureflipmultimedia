@@ -1,3 +1,4 @@
+import { sectionTitleClass } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 import { ActionLink } from "./action-link";
 import type { Champion } from "./content";
@@ -33,9 +34,7 @@ export function ChampionFeature({
         )}
       >
         <p className="text-base font-medium text-mic-gold">{champion.season}</p>
-        <h2 className="mt-3 text-5xl leading-none text-paper md:text-7xl">
-          {champion.name}
-        </h2>
+        <h2 className={cn("mt-3", sectionTitleClass)}>{champion.name}</h2>
         <p className="mt-6 text-lg text-paper">{champion.bio}</p>
 
         <div className="mt-8">

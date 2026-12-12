@@ -15,7 +15,7 @@ export type TimelineItem = {
 type TimelineProps = {
   items: TimelineItem[];
   className?: string;
-  orientation?: "vertical" | "horizontal";
+  orientation?: "vertical" | "horizontal" | "track";
 };
 
 /**
@@ -28,6 +28,56 @@ export function Timeline({
   orientation = "vertical",
 }: TimelineProps) {
   const reduce = useReducedMotion();
+
+  if (orientation === "track") {
+    return (
+      <ol
+        className={cn(
+          "relative grid gap-10 md:grid-cols-3 md:gap-8",
+          className,
+        )}
+      >
+        <span
+          aria-hidden
+          className="pointer-events-none absolute top-5 right-[8%] left-[8%] hidden h-px bg-gradient-to-r from-mic-gold/10 via-paper/35 to-mic-gold/10 md:block"
+        />
+        {items.map((item, index) => (
+          <motion.li
+            key={item.id}
+            className="relative"
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{
+              duration: duration.base,
+              delay: index * 0.08,
+              ease: easeOutExpo,
+            }}
+          >
+            <span
+              className={cn(
+                "relative z-10 flex h-10 w-10 items-center justify-center rounded-full border text-sm font-medium",
+                item.active
+                  ? "border-mic-gold bg-mic-gold text-night"
+                  : "border-paper/30 bg-night text-paper",
+              )}
+            >
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            {item.meta ? (
+              <p className="mt-5 text-sm font-medium text-mic-gold">{item.meta}</p>
+            ) : null}
+            <h3 className="mt-3 text-xl font-medium tracking-tight text-paper">
+              {item.title}
+            </h3>
+            <p className="mt-2 max-w-xs text-base leading-relaxed text-muted">
+              {item.body}
+            </p>
+          </motion.li>
+        ))}
+      </ol>
+    );
+  }
 
   if (orientation === "horizontal") {
     return (

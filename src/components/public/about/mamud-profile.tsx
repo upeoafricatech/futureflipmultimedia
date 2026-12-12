@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   AudioLines,
   Camera,
@@ -10,6 +9,7 @@ import {
 } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import { MediaSlot } from "@/components/public/media-slot";
+import { JoinButton } from "@/components/ui/join-button";
 
 const phoneDisplay = "+232 79 04 51 09";
 const phoneHref = "tel:+23279045109";
@@ -361,14 +361,25 @@ export function MamudProfile() {
               </div>
               <div className="grid gap-1 border-t border-paper/10 py-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-baseline">
                 <dt className="text-sm text-muted">Email</dt>
-                <dd className="font-display text-3xl tracking-tight text-paper">
-                  To be announced
+                <dd className="space-y-1 text-lg tracking-tight text-paper">
+                  <a
+                    href="mailto:info@futureflipmultimedia.com"
+                    className="block hover:text-mic-gold"
+                  >
+                    info@futureflipmultimedia.com
+                  </a>
+                  <a
+                    href="mailto:support@futureflipmultimedia.com"
+                    className="block hover:text-mic-gold"
+                  >
+                    support@futureflipmultimedia.com
+                  </a>
                 </dd>
               </div>
               <div className="grid gap-1 border-t border-paper/10 py-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-baseline">
                 <dt className="text-sm text-muted">Address</dt>
-                <dd className="font-display text-3xl tracking-tight text-paper">
-                  To be announced
+                <dd className="text-lg tracking-tight text-paper">
+                  Blackhall Road, Freetown, Sierra Leone
                 </dd>
               </div>
               <div className="grid gap-2 border-t border-paper/10 py-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-baseline">
@@ -379,12 +390,9 @@ export function MamudProfile() {
               </div>
             </dl>
             <p className="mt-8">
-              <Link
-                href="/contact"
-                className="inline-flex min-h-12 items-center rounded-[var(--radius-control)] bg-mic-gold px-6 text-base font-semibold text-night transition-colors hover:bg-[#ffc94a]"
-              >
+              <JoinButton href="/contact" size="md">
                 Contact FutureFlip
-              </Link>
+              </JoinButton>
             </p>
           </Reveal>
         </div>

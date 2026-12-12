@@ -16,6 +16,8 @@ Think like an award-winning creative frontend developer, motion designer and ent
 
 **First-visit hero:** A new visitor must instantly understand what FutureFlip is and what to do next. Hero budget: brand, one headline, one short supporting sentence, one clear CTA group, one dominant image. Primary CTA = discover (shows / watch). Secondary = next intent (vote or masterclass). Do not put two equal competing gold buttons.
 
+**Standard hero layout:** Public heroes use `SplitHero` (plum depth, title + copy left, unframed visual right, soft gradient handoff into the next band). No descriptive eyebrows on heroes. Show hubs (Rap Rampage) use in-page tabs under one hero (auth-style: `#41054b` track, active white with plum text, sliding indicator). Do not open show sections as separate landing pages.
+
 **No descriptive headings:** No eyebrow spam, no "Behind FutureFlip", "What we do", "Our impact" style labels above sections unless the PRD requires that exact phrase as the section title. Section titles should be the content itself, not a meta label.
 
 **No em dashes:** Never use the long em dash character (`—`) or en dash (`–`) in UI copy. Use a period, comma, colon, or a short hyphen with spaces only when a range needs it.
@@ -24,7 +26,9 @@ Think like an award-winning creative frontend developer, motion designer and ent
 
 **Feature depth:** Prefer specialised components (timelines, versus cards, rails, marquees, vote meters, curriculum strips) inside containers. Do not flatten every feature into the same three equal cards.
 
-**Contact:** Address confirmed by client direction as Blackhall Road, Freetown, Sierra Leone. Phone +232 79 04 51 09. Include map embed for that place. Email remains To be announced until a company domain address is approved.
+**Contact:** Address confirmed by client direction as Blackhall Road, Freetown, Sierra Leone. Phone +232 79 04 51 09. Emails: support@futureflipmultimedia.com and info@futureflipmultimedia.com. Include map embed for that place.
+
+**Public title scale:** Use `src/lib/typography.ts`. Page titles: medium weight (`font-medium` / CSS 500), about `text-4xl` to `lg:text-6xl`. Section titles one step smaller. Global `h1`–`h4` are weight 500. Do not use heavy bold/black display titles or one-off sizes like `md:text-8xl`.
 
 ## 2. Motion and Animation System
 

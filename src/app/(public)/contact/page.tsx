@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { Reveal } from "@/components/motion/reveal";
 import { ContactDetails } from "@/components/public/contact-details";
-import { ContactForm } from "@/components/public/contact-form";
+import { ContactEnquiry } from "@/components/public/contact-enquiry";
 import { ContactMap } from "@/components/public/contact-map";
+import { bodyLeadClass, pageTitleClass } from "@/lib/typography";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Contact",
   description:
-    "Call or WhatsApp FutureFlip Multimedia on +232 79 04 51 09. The studio is on Blackhall Road, Freetown, Sierra Leone. Email is to be announced.",
+    "Get in touch with FutureFlip Multimedia in Freetown. Choose the contact option that works for you. We are here for shows, classes, partners and support.",
   openGraph: {
     images: [
       {
@@ -18,47 +20,73 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ContactPage() {
+function firstParam(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    reason?: string | string[];
+    topic?: string | string[];
+  }>;
+}) {
+  const params = await searchParams;
+  const initialTopic = firstParam(params.reason) ?? firstParam(params.topic);
+
   return (
-    <section className="relative isolate overflow-x-clip">
+    <div className="relative isolate overflow-x-clip">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[36rem] bg-[radial-gradient(ellipse_at_18%_0%,rgba(245,184,46,0.16),transparent_52%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[28rem] bg-[radial-gradient(ellipse_at_12%_0%,rgba(149,59,255,0.18),transparent_55%)]"
       />
 
-      <div className="relative mx-auto grid max-w-[1440px] gap-y-14 px-4 py-12 md:px-6 md:py-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-start lg:gap-x-16 lg:gap-y-0 lg:py-14">
-        <div className="lg:col-start-2 lg:row-start-1 lg:pt-4">
-          <Reveal>
-            <h1 className="text-6xl leading-[0.9] text-paper md:text-8xl">
-              Contact
-            </h1>
-            <p className="mt-5 max-w-md text-lg text-paper">
-              The studio is on Blackhall Road in Freetown. Call, WhatsApp, or
-              send a message.
+      <section className="relative">
+        <div className="mx-auto max-w-[var(--content-max)] px-4 pt-16 pb-12 md:px-6 md:pt-20 md:pb-16">
+          <Reveal y={36}>
+            <h1 className={cn("max-w-3xl", pageTitleClass)}>Contact</h1>
+            <p className={cn("mt-5 max-w-xl", bodyLeadClass)}>
+              Pick the contact option that fits you below and reach out to our
+              team. We are glad to help, and we are here 24/7.
             </p>
-            <div className="mt-8">
-              <ContactDetails />
-            </div>
+          </Reveal>
+
+          <Reveal y={28} delay={0.08} className="mt-10 md:mt-12">
+            <ContactDetails />
           </Reveal>
         </div>
+      </section>
 
-        <div className="lg:sticky lg:top-[5.25rem] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-start">
-          <Reveal>
+      <section
+        aria-labelledby="reasons-heading"
+        className="relative border-t border-paper/10"
+      >
+        <div className="mx-auto max-w-[var(--content-max)] px-4 py-16 md:px-6 md:py-20">
+          <Reveal y={40}>
+            <ContactEnquiry
+              key={initialTopic ?? "none"}
+              initialTopic={initialTopic}
+            />
+          </Reveal>
+        </div>
+      </section>
+
+      <section
+        aria-label="Studio map"
+        className="relative border-t border-paper/10"
+      >
+        <div className="mx-auto max-w-[var(--content-max)] px-4 py-16 md:px-6 md:py-20">
+          <Reveal
+            y={56}
+            scale={0.96}
+            amount={0.25}
+            className="overflow-hidden rounded-2xl"
+          >
             <ContactMap />
           </Reveal>
         </div>
-
-        <div className="border-t border-paper/10 pt-12 lg:col-start-2 lg:mt-16 lg:border-paper/10 lg:pt-12">
-          <Reveal delay={0.06}>
-            <h2 className="text-4xl leading-none text-paper md:text-5xl">
-              Send a message
-            </h2>
-            <div className="mt-8">
-              <ContactForm />
-            </div>
-          </Reveal>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

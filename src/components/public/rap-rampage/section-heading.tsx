@@ -1,3 +1,4 @@
+import { sectionTitleClass } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 
 type SectionHeadingProps = {
@@ -23,7 +24,7 @@ export function SectionHeading({
       <h2
         id={id}
         className={cn(
-          "text-4xl leading-none text-paper md:text-6xl",
+          sectionTitleClass,
           eyebrow && "mt-3",
           titleClassName,
         )}

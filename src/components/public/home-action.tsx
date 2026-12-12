@@ -31,7 +31,7 @@ export function HomeAction() {
               come.
             </p>
           </div>
-          <Link href="/rap-rampage/gallery" className={textLink}>
+          <Link href="/rap-rampage#in-action" className={textLink}>
             See the gallery
           </Link>
         </div>

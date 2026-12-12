@@ -19,7 +19,7 @@ export default function PrivacyPage() {
           heading: "Who we are",
           body: [
             "FutureFlip Multimedia operates this Progressive Web App for shows, voting, training and company information from Freetown, Sierra Leone.",
-            "A company address and a privacy contact email are to be announced.",
+            "Studio address: Blackhall Road, Freetown, Sierra Leone. Privacy and support contact: support@futureflipmultimedia.com. General enquiries: info@futureflipmultimedia.com.",
           ],
         },
         {

@@ -9,6 +9,8 @@ type RevealProps = {
   className?: string;
   delay?: number;
   y?: number;
+  scale?: number;
+  amount?: number;
 };
 
 export function Reveal({
@@ -16,6 +18,8 @@ export function Reveal({
   className,
   delay = 0,
   y = 28,
+  scale = 1,
+  amount = 0.2,
 }: RevealProps) {
   const reduceMotion = useReducedMotion();
 
@@ -26,10 +30,10 @@ export function Reveal({
   return (
     <motion.div
       className={cn(className)}
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1], delay }}
+      initial={{ opacity: 0, y, scale: scale < 1 ? scale : 1 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount, margin: "0px 0px -8% 0px" }}
+      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay }}
     >
       {children}
     </motion.div>

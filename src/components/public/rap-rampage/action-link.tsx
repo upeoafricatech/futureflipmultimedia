@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils";
 
 const variants = {
   primary:
-    "min-h-12 rounded-[var(--radius-control)] bg-mic-gold px-6 text-night hover:bg-[#ffc94a]",
+    "min-h-12 rounded-full bg-mic-gold px-6 text-night hover:bg-[#ffc94a]",
   secondary:
-    "min-h-12 rounded-[var(--radius-control)] border border-paper/30 px-6 text-paper hover:border-mic-gold hover:text-mic-gold",
+    "min-h-12 rounded-full border border-paper/35 bg-transparent px-6 text-paper hover:border-paper hover:bg-paper/5",
   inline:
     "min-h-11 text-mic-gold underline decoration-mic-gold/40 underline-offset-4 hover:decoration-mic-gold",
 } as const;
@@ -27,7 +27,8 @@ export function ActionLink({
   className,
 }: ActionLinkProps) {
   const classes = cn(
-    "inline-flex items-center text-base font-semibold transition-colors",
+    "group inline-flex items-center gap-2.5 text-base font-medium transition-all duration-200",
+    variant !== "inline" && "hover:-translate-y-0.5",
     variants[variant],
     className,
   );

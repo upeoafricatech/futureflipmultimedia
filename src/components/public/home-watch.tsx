@@ -4,10 +4,13 @@ import { Radio, Tv } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import { Marquee } from "@/components/public/marquee";
 import {
+  AudiomackIcon,
   FacebookIcon,
   TikTokIcon,
   YouTubeIcon,
 } from "@/components/icons/brands";
+import { sectionTitleClass } from "@/lib/typography";
+import { cn } from "@/lib/utils";
 
 type BrandIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -32,6 +35,11 @@ const channels: {
     label: "TikTok",
     href: "https://www.tiktok.com/@rap_rampage",
     Icon: TikTokIcon,
+  },
+  {
+    label: "Audiomack",
+    href: "https://audiomack.com/raprampagearmy",
+    Icon: AudiomackIcon,
   },
 ];
 
@@ -58,10 +66,7 @@ export function HomeWatch() {
 
       <div className="mx-auto max-w-[var(--content-max)] px-4 py-20 md:px-6 md:py-24">
         <Reveal>
-          <h2
-            id="watch-title"
-            className="max-w-3xl text-[44px] leading-[0.9] text-paper md:text-[64px]"
-          >
+          <h2 id="watch-title" className={cn("max-w-3xl", sectionTitleClass)}>
             Slik TV. Epic Radio. YouTube.
           </h2>
           <p className="mt-5 max-w-xl text-lg leading-snug text-muted">

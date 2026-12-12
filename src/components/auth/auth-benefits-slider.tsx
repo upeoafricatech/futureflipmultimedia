@@ -91,7 +91,7 @@ export function AuthBenefitsSlider({
             exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
             transition={{ duration: 0.35, ease: "easeOut" }}
           >
-            <h2 className="text-balance text-2xl font-bold tracking-tight text-paper md:text-[1.75rem] md:leading-snug">
+            <h2 className="text-balance text-2xl font-medium tracking-tight text-paper md:text-[1.75rem] md:leading-snug">
               {slide.title}
             </h2>
 

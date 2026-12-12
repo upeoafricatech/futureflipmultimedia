@@ -32,7 +32,7 @@ export function FactRail({
             ) : null}
             <dd
               className={cn(
-                "font-display text-4xl leading-none tracking-tight md:text-5xl",
+                "text-3xl font-medium leading-none tracking-tight md:text-4xl",
                 fact.label && "mt-3",
                 fact.accent ? "text-mic-gold" : "text-paper",
               )}

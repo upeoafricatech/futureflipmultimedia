@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  AudiomackIcon,
   FacebookIcon,
   TikTokIcon,
   WhatsAppIcon,
@@ -92,16 +93,25 @@ export function SiteFooter() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="TikTok"
-            className="text-paper/80 hover:text-paper"
+            className="text-paper/80 transition-colors hover:text-paper"
           >
             <TikTokIcon className="h-5 w-5" />
+          </a>
+          <a
+            href="https://audiomack.com/raprampagearmy"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Audiomack"
+            className="text-paper/80 transition-colors hover:text-paper"
+          >
+            <AudiomackIcon className="h-5 w-5" />
           </a>
           <a
             href="https://wa.me/23279045109"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="WhatsApp"
-            className="text-paper/80 hover:text-paper"
+            className="text-paper/80 transition-colors hover:text-paper"
           >
             <WhatsAppIcon className="h-5 w-5" />
           </a>
@@ -114,7 +124,19 @@ export function SiteFooter() {
           </a>
         </p>
         <p className="mt-2 text-center text-sm text-muted">
-          Email: To be announced
+          <a
+            href="mailto:info@futureflipmultimedia.com"
+            className="hover:text-paper"
+          >
+            info@futureflipmultimedia.com
+          </a>
+          {" · "}
+          <a
+            href="mailto:support@futureflipmultimedia.com"
+            className="hover:text-paper"
+          >
+            support@futureflipmultimedia.com
+          </a>
         </p>
 
         <nav

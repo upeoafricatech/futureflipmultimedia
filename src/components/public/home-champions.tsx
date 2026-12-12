@@ -1,32 +1,38 @@
 import Link from "next/link";
 import { Reveal } from "@/components/motion/reveal";
+import { champions } from "@/components/public/rap-rampage/content";
 import { Timeline } from "@/components/public/timeline";
+import { announcedWinner } from "@/lib/rap-rampage-round";
 
 const textLink =
   "inline-flex min-h-11 items-center text-base font-semibold text-paper underline decoration-mic-gold decoration-2 underline-offset-[6px] transition-colors hover:text-mic-gold";
 
-const champions = [
-  {
-    id: "ray-boy-blu",
-    meta: "Season 1",
-    title: "Ray Boy Blu",
-    body: "First Rap Rampage champion.",
-  },
-  {
-    id: "korvayah",
-    meta: "Season 2",
-    title: "Korvayah",
-    body: "Second Rap Rampage champion.",
-  },
-  {
-    id: "spiff-apiff",
-    meta: "Season 3",
-    title: "Spiff Apiff",
-    body: "Third Rap Rampage champion.",
-  },
-] as const;
+function firstSentence(text: string) {
+  const end = text.indexOf(". ");
+  return end === -1 ? text : text.slice(0, end + 1);
+}
 
 export function HomeChampions() {
+  const winner = announcedWinner();
+  const items = [
+    ...champions.map((champion) => ({
+      id: champion.id,
+      meta: champion.season.replace(" champion", ""),
+      title: champion.name,
+      body: firstSentence(champion.bio),
+    })),
+    ...(winner
+      ? [
+          {
+            id: winner.id,
+            meta: "Season 4",
+            title: winner.name,
+            body: firstSentence(winner.bio),
+          },
+        ]
+      : []),
+  ];
+
   return (
     <section
       id="champions"
@@ -43,15 +49,17 @@ export function HomeChampions() {
               Rap Rampage champions
             </h2>
             <p className="mt-4 max-w-xs text-lg leading-snug text-muted">
-              Season 4 has no champion yet.
+              {winner
+                ? `${winner.name} is the Season 4 champion.`
+                : "Season 4 has no champion yet."}
             </p>
-            <Link href="/rap-rampage/champions" className={`${textLink} mt-3`}>
+            <Link href="/rap-rampage#seasons" className={`${textLink} mt-3`}>
               Meet the champions
             </Link>
           </Reveal>
         </div>
         <div className="lg:col-span-8 lg:pt-4">
-          <Timeline items={[...champions]} />
+          <Timeline items={items} />
         </div>
       </div>
     </section>

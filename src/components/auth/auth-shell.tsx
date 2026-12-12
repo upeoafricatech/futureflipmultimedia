@@ -22,49 +22,55 @@ export function AuthShell({
   return (
     <main className="relative min-h-dvh bg-night text-paper">
       <div className="mx-auto flex min-h-dvh w-full max-w-[1440px]">
-        <section className="flex w-full flex-col px-5 py-6 sm:px-8 lg:w-[58%] lg:px-12 lg:py-8 xl:px-16">
+        <section className="flex w-full flex-col px-6 pb-10 pt-6 sm:px-8 lg:w-[58%] lg:px-6 lg:pb-12 lg:pt-6">
           <Link
             href="/"
-            className="inline-flex w-fit items-center gap-2.5 text-paper"
+            className="inline-flex w-fit shrink-0 items-center gap-2.5 text-paper"
           >
             <span
               aria-hidden
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-paper/30 text-[11px] font-bold tracking-wide"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-paper/30 text-[11px] font-bold tracking-wide"
             >
               FF
             </span>
             <span className="text-lg font-bold tracking-tight">FutureFlip</span>
           </Link>
 
-          <div className="mx-auto flex w-full max-w-[468px] flex-1 flex-col justify-center py-10 lg:mx-0 lg:py-12">
-            <div className="rounded-full bg-pl-purple p-1">
-              <div className="grid grid-cols-2 gap-1">
-                <Link
-                  href={`/login${nextQ}`}
-                  className={cn(
-                    "inline-flex h-8 items-center justify-center rounded-full px-3 text-sm font-semibold transition-colors",
-                    mode === "signin"
-                      ? "bg-paper text-pl-purple"
-                      : "bg-transparent text-paper hover:bg-paper/5",
-                  )}
-                >
-                  Sign in
-                </Link>
-                <Link
-                  href={`/signup${nextQ}`}
-                  className={cn(
-                    "inline-flex h-8 items-center justify-center rounded-full px-3 text-sm font-semibold transition-colors",
-                    mode === "join"
-                      ? "bg-paper text-pl-purple"
-                      : "bg-transparent text-paper hover:bg-paper/5",
-                  )}
-                >
-                  Join FutureFlip
-                </Link>
-              </div>
+          <div className="mx-auto flex w-full max-w-[468px] flex-1 flex-col pt-12 lg:pt-12">
+            <div
+              className="grid grid-cols-2 gap-1 rounded-lg bg-[#41054b] p-1"
+              role="tablist"
+              aria-label="Account"
+            >
+              <Link
+                href={`/login${nextQ}`}
+                role="tab"
+                aria-selected={mode === "signin"}
+                className={cn(
+                  "inline-flex h-8 items-center justify-center rounded px-3 text-sm font-semibold transition-colors",
+                  mode === "signin"
+                    ? "bg-paper text-pl-purple"
+                    : "bg-transparent text-paper hover:bg-paper/5",
+                )}
+              >
+                Sign in
+              </Link>
+              <Link
+                href={`/signup${nextQ}`}
+                role="tab"
+                aria-selected={mode === "join"}
+                className={cn(
+                  "inline-flex h-8 items-center justify-center rounded px-3 text-sm font-semibold transition-colors",
+                  mode === "join"
+                    ? "bg-paper text-pl-purple"
+                    : "bg-transparent text-paper hover:bg-paper/5",
+                )}
+              >
+                Join FutureFlip
+              </Link>
             </div>
 
-            <h1 className="mt-10 text-[40px] font-bold leading-none tracking-tight text-paper">
+            <h1 className="mt-6 text-4xl font-medium leading-tight tracking-tight text-paper md:text-[2.5rem]">
               {title}
             </h1>
             {subtitle ? (
@@ -81,7 +87,7 @@ export function AuthShell({
           </div>
         </section>
 
-        <div className="hidden h-auto py-4 pr-4 lg:block lg:w-[42%] lg:py-5 lg:pr-5">
+        <div className="hidden py-4 pr-4 lg:block lg:w-[42%] lg:py-5 lg:pr-5">
           <div className="h-full min-h-[calc(100dvh-2.5rem)]">
             <AuthBenefitsSlider />
           </div>

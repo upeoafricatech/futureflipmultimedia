@@ -1,43 +1,91 @@
-import { Phone } from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons/brands";
+import { cn } from "@/lib/utils";
 
 export const phoneDisplay = "+232 79 04 51 09";
 export const phoneHref = "tel:+23279045109";
 export const whatsappHref = "https://wa.me/23279045109";
+export const supportEmail = "support@futureflipmultimedia.com";
+export const infoEmail = "info@futureflipmultimedia.com";
+export const supportMailto = `mailto:${supportEmail}`;
+export const infoMailto = `mailto:${infoEmail}`;
+export const addressLines = ["Blackhall Road", "Freetown, Sierra Leone"] as const;
 
-const callClass =
-  "inline-flex min-h-12 items-center gap-2.5 rounded-[var(--radius-control)] bg-mic-gold px-5 text-base font-semibold text-night transition-colors hover:bg-[#ffc94a]";
-
-const whatsappClass =
-  "inline-flex min-h-12 items-center gap-2.5 rounded-[var(--radius-control)] border border-paper/30 px-5 text-base font-semibold text-paper transition-colors hover:border-mic-gold hover:text-mic-gold";
+const labelClass = "text-sm font-semibold text-muted";
+const valueClass = "text-base tracking-tight text-paper md:text-lg";
 
 export function ContactDetails() {
   return (
-    <div>
-      <a
-        href={phoneHref}
-        className="inline-flex font-display text-5xl leading-none tracking-tight text-paper transition-colors hover:text-mic-gold sm:text-6xl"
-      >
-        {phoneDisplay}
-      </a>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <a href={phoneHref} className={callClass}>
-          <Phone aria-hidden className="size-5" />
-          Call
-          <span className="sr-only"> {phoneDisplay}</span>
-        </a>
-        <a
-          href={whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={whatsappClass}
-        >
-          <WhatsAppIcon className="size-5 shrink-0" />
-          WhatsApp
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
+    <div
+      aria-label="Contact details"
+      className="grid gap-8 border-t border-paper/15 pt-10 sm:grid-cols-3 sm:gap-0"
+    >
+      <div className="sm:border-r sm:border-paper/15 sm:pr-8 lg:pr-10">
+        <p className={labelClass}>Call / WhatsApp</p>
+        <div className="mt-3 flex items-center gap-3">
+          <a
+            href={phoneHref}
+            className="text-lg font-semibold tracking-tight text-paper transition-colors hover:text-mic-gold md:text-xl"
+          >
+            {phoneDisplay}
+          </a>
+          <span aria-hidden className="text-paper/35">
+            |
+          </span>
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="WhatsApp FutureFlip"
+            className="inline-flex size-9 shrink-0 items-center justify-center text-paper transition-colors hover:text-[#25D366]"
+          >
+            <WhatsAppIcon className="size-5" />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
       </div>
-      <p className="mt-8 text-base text-muted">Email is to be announced.</p>
+
+      <div className="sm:border-r sm:border-paper/15 sm:px-8 lg:px-10">
+        <p className={labelClass}>Email</p>
+        <ul className="mt-3 space-y-3">
+          <li>
+            <a
+              href={supportMailto}
+              className={cn(
+                valueClass,
+                "inline-flex items-center gap-2.5 hover:text-mic-gold",
+              )}
+            >
+              <Mail aria-hidden className="size-4 shrink-0 text-muted" />
+              {supportEmail}
+            </a>
+          </li>
+          <li>
+            <a
+              href={infoMailto}
+              className={cn(
+                valueClass,
+                "inline-flex items-center gap-2.5 hover:text-mic-gold",
+              )}
+            >
+              <Mail aria-hidden className="size-4 shrink-0 text-muted" />
+              {infoEmail}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div className="sm:pl-8 lg:pl-10">
+        <p className={labelClass}>Address</p>
+        <div className="mt-3 flex items-start gap-2.5">
+          <MapPin aria-hidden className="mt-1 size-4 shrink-0 text-muted" />
+          <p className={valueClass}>
+            {addressLines[0]}
+            <br />
+            <span className="text-muted">{addressLines[1]}</span>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

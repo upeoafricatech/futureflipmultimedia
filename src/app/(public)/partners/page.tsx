@@ -178,11 +178,11 @@ export default function PartnersPage() {
               Partner enquiry
             </h2>
             <p className="mt-4 max-w-2xl text-lg text-muted">
-              Send it on the contact page. Choose Partnership. Phone and
-              WhatsApp are open. Email and address are to be announced.
+              Send it on the contact page. Choose Partnership. Phone, WhatsApp
+              and email are open. The studio is on Blackhall Road, Freetown.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/contact" className={primaryLink}>
+              <Link href="/contact?reason=Partnership" className={primaryLink}>
                 Start a partner enquiry
               </Link>
               <a href={phoneHref} className={secondaryLink}>

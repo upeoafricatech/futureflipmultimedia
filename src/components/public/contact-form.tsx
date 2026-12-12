@@ -2,14 +2,17 @@
 
 import { useEffect } from "react";
 import { useActionState } from "react";
-import { ChevronDown } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { JoinSubmitButton } from "@/components/ui/join-button";
 import {
   submitEnquiry,
   type EnquiryActionState,
   type EnquiryField,
 } from "@/features/content/actions";
-import { enquiryTopics } from "@/features/content/schema";
+import {
+  enquiryReasons,
+  type EnquiryTopic,
+} from "@/features/content/schema";
 import { cn } from "@/lib/utils";
 
 const initialState: EnquiryActionState = {
@@ -19,31 +22,73 @@ const initialState: EnquiryActionState = {
 };
 
 const controlClass =
-  "min-h-11 w-full border-b border-paper/25 bg-transparent px-0 text-lg text-paper placeholder:text-muted/70";
+  "min-h-11 w-full rounded-lg border border-paper/25 bg-[#28002b] px-4 text-base text-paper placeholder:text-paper/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#05f0ff]";
 
-export function ContactForm() {
+export function ContactForm({
+  topic,
+  onClearReason,
+}: {
+  topic: EnquiryTopic | null;
+  onClearReason: () => void;
+}) {
+  const reduceMotion = useReducedMotion();
   const [state, formAction, pending] = useActionState(
     submitEnquiry,
     initialState,
   );
+  const reason = topic
+    ? enquiryReasons.find((item) => item.id === topic)
+    : undefined;
 
   useEffect(() => {
     if (state.status !== "error") return;
-    const first = (["name", "contact", "topic", "message"] as const).find(
-      (field) => state.fieldErrors[field],
-    );
+    const first = (
+      ["topic", "name", "contact", "detail", "message"] as const
+    ).find((field) => state.fieldErrors[field]);
     if (!first) return;
     document.getElementById(first)?.focus();
   }, [state]);
 
+  if (!topic || !reason) {
+    return (
+      <div className="rounded-xl border border-dashed border-paper/20 bg-night/30 px-5 py-8">
+        <p className="text-lg text-paper">Select a reason for contact.</p>
+        <p className="mt-2 max-w-sm text-base text-muted">
+          Choose one option on the left to open the matching form fields.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <form
+      key={topic}
       action={formAction}
       noValidate
-      aria-label="Message FutureFlip"
-      className="space-y-8 [color-scheme:dark]"
+      aria-label={`Message FutureFlip about ${reason.title}`}
+      className="space-y-7 [color-scheme:dark]"
     >
-      <div className="grid gap-7 sm:grid-cols-2">
+      <input type="hidden" name="topic" value={topic} />
+
+      <div>
+        <p className="text-sm font-semibold text-muted">Reason</p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <p className="text-xl font-semibold tracking-tight text-paper md:text-2xl">
+            {reason.title}
+          </p>
+          <button
+            type="button"
+            className="text-sm font-semibold text-paper underline-offset-2 hover:underline"
+            onClick={onClearReason}
+          >
+            Change
+          </button>
+        </div>
+        <p className="mt-2 text-base text-muted">{reason.blurb}</p>
+        <FieldError id="topic-error" message={state.fieldErrors.topic} />
+      </div>
+
+      <div className="grid gap-6 sm:grid-cols-2">
         <Field
           id="name"
           label="Name"
@@ -53,65 +98,56 @@ export function ContactForm() {
         />
         <Field
           id="contact"
-          label="Contact"
+          label="Phone or email"
           name="contact"
           autoComplete="on"
-          placeholder="Phone or email"
+          placeholder="How we can reply"
           error={state.fieldErrors.contact}
         />
       </div>
 
-      <div>
-        <label htmlFor="topic" className="mb-2 block text-sm text-muted">
-          Topic
-        </label>
-        <div className="relative">
-          <select
-            id="topic"
-            name="topic"
-            defaultValue=""
-            aria-required="true"
-            aria-invalid={Boolean(state.fieldErrors.topic)}
-            aria-describedby={
-              state.fieldErrors.topic ? "topic-error" : undefined
-            }
-            className={cn(
-              controlClass,
-              "appearance-none pr-10",
-              state.fieldErrors.topic && "border-on-air",
-            )}
+      {reason.detailLabel ? (
+        <AnimatePresence initial={false} mode="wait">
+          <motion.div
+            key={`${reason.id}-detail`}
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25 }}
           >
-            <option value="">Choose a topic</option>
-            {enquiryTopics.map((topic) => (
-              <option key={topic} value={topic}>
-                {topic}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 right-0 size-4 -translate-y-1/2 text-muted"
-          />
-        </div>
-        <FieldError id="topic-error" message={state.fieldErrors.topic} />
-      </div>
+            <Field
+              id="detail"
+              label={reason.detailLabel}
+              name="detail"
+              required={Boolean(reason.detailRequired)}
+              placeholder={reason.detailPlaceholder}
+              error={state.fieldErrors.detail}
+            />
+          </motion.div>
+        </AnimatePresence>
+      ) : (
+        <input type="hidden" name="detail" value="" />
+      )}
 
       <div>
-        <label htmlFor="message" className="mb-2 block text-sm text-muted">
+        <label
+          htmlFor="message"
+          className="mb-2 block text-sm font-semibold text-paper"
+        >
           Message
         </label>
         <textarea
           id="message"
           name="message"
-          rows={6}
+          rows={5}
           aria-required="true"
           aria-invalid={Boolean(state.fieldErrors.message)}
           aria-describedby={
             state.fieldErrors.message ? "message-error" : undefined
           }
+          placeholder="What should we know?"
           className={cn(
             controlClass,
-            "min-h-36 resize-y py-3",
+            "min-h-32 resize-y py-3",
             state.fieldErrors.message && "border-on-air",
           )}
         />
@@ -127,16 +163,9 @@ export function ContactForm() {
         <span>Keep me posted on shows and classes.</span>
       </label>
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <Button
-          type="submit"
-          disabled={pending}
-          size="lg"
-          className="w-full sm:w-auto"
-        >
-          {pending ? "Sending…" : "Send message"}
-        </Button>
-      </div>
+      <JoinSubmitButton pending={pending} disabled={pending}>
+        {pending ? "Sending…" : "Send message"}
+      </JoinSubmitButton>
 
       {state.message ? (
         <p
@@ -160,6 +189,7 @@ function Field({
   error,
   placeholder,
   autoComplete,
+  required = true,
 }: {
   id: EnquiryField;
   label: string;
@@ -167,20 +197,24 @@ function Field({
   error?: string;
   placeholder?: string;
   autoComplete?: string;
+  required?: boolean;
 }) {
   const errorId = `${id}-error`;
 
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-sm text-muted">
+      <label htmlFor={id} className="mb-2 block text-sm font-semibold text-paper">
         {label}
+        {!required ? (
+          <span className="ml-2 font-normal text-muted">Optional</span>
+        ) : null}
       </label>
       <input
         id={id}
         name={name}
         placeholder={placeholder}
         autoComplete={autoComplete}
-        aria-required="true"
+        aria-required={required}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
         className={cn(controlClass, error && "border-on-air")}

@@ -12,7 +12,7 @@ const whatsappHref = "https://wa.me/23279045109";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "FutureFlip Multimedia in Freetown produces Rap Rampage and Dance Plus, and trains media makers. Email and address are to be announced.",
+    "FutureFlip Multimedia in Freetown produces Rap Rampage and Dance Plus, and trains media makers. Blackhall Road, Freetown. support@futureflipmultimedia.com and info@futureflipmultimedia.com.",
   openGraph: {
     images: [
       {
@@ -194,14 +194,25 @@ export default function AboutPage() {
               </div>
               <div className="py-2">
                 <dt className="text-sm text-muted">Email</dt>
-                <dd className="mt-1 font-display text-3xl tracking-tight text-paper">
-                  To be announced
+                <dd className="mt-1 space-y-1 text-lg tracking-tight text-paper">
+                  <a
+                    href="mailto:info@futureflipmultimedia.com"
+                    className="block hover:text-mic-gold"
+                  >
+                    info@futureflipmultimedia.com
+                  </a>
+                  <a
+                    href="mailto:support@futureflipmultimedia.com"
+                    className="block hover:text-mic-gold"
+                  >
+                    support@futureflipmultimedia.com
+                  </a>
                 </dd>
               </div>
               <div className="py-2">
                 <dt className="text-sm text-muted">Address</dt>
-                <dd className="mt-1 font-display text-3xl tracking-tight text-paper">
-                  To be announced
+                <dd className="mt-1 text-lg tracking-tight text-paper">
+                  Blackhall Road, Freetown, Sierra Leone
                 </dd>
               </div>
             </dl>
