@@ -21,6 +21,9 @@ export const metadata: Metadata = {
   },
   description:
     "Youth entertainment, media production and training from Freetown, Sierra Leone.",
+  icons: {
+    apple: "/icons/futureflip-192.png",
+  },
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   ),

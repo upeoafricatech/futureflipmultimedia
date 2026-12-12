@@ -17,7 +17,7 @@ type NewsletterOptInProps = {
 
 export function NewsletterOptIn({
   id,
-  title = "Stay close to the next show.",
+  title = "Stay close to the next show",
   description = "Voting rounds, live streams and masterclass registration openings.",
   submitLabel = "Notify me",
   className,

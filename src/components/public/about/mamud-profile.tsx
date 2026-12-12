@@ -1,14 +1,11 @@
-import {
-  AudioLines,
-  Camera,
-  Clapperboard,
-  Monitor,
-  Radio,
-  Tv,
-  type LucideIcon,
-} from "lucide-react";
-import { Reveal } from "@/components/motion/reveal";
-import { MediaSlot } from "@/components/public/media-slot";
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+import { Section } from "@/components/public/rap-rampage/section";
+import { StageTabs } from "@/components/public/stage-tabs";
+import { ActionLink } from "@/components/public/rap-rampage/action-link";
+import { sectionTitleClass, subsectionTitleClass } from "@/lib/typography";
 
 const experience = [
   {
@@ -67,256 +64,141 @@ const managed = [
   "Dance Plus",
 ] as const;
 
-const skills: readonly { label: string; icon: LucideIcon }[] = [
-  { label: "Control room", icon: Monitor },
-  { label: "Live streaming", icon: Radio },
-  { label: "Video editing", icon: Clapperboard },
-  { label: "Audio mixing", icon: AudioLines },
-  { label: "Video switching", icon: Tv },
-  { label: "Camera operation", icon: Camera },
+const tabs = [
+  { slug: "profile", title: "Biography" },
+  { slug: "experience", title: "Experience" },
+  { slug: "training", title: "Training & skills" },
+  { slug: "gallery", title: "At work" },
 ];
+const photos = [
+  [3, "Mamud at a broadcast console with a colleague"],
+  [2, "Mamud operating sound equipment outdoors"],
+  [4, "Mamud working on a laptop at his desk"],
+  [5, "Mamud seated at a table with production equipment"],
+  [7, "Mamud looking up at a broadcast tower"],
+] as const;
 
 export function MamudProfile() {
+  const [active, setActive] = useState("profile");
   return (
-    <>
-      <section id="mamud" aria-labelledby="bio-heading" className="scroll-mt-28">
-        <div className="mx-auto grid max-w-[var(--content-max)] items-center gap-10 px-4 py-16 md:px-6 md:py-24 lg:grid-cols-[minmax(240px,380px)_minmax(0,1fr)] lg:gap-16">
-          <Reveal>
-            <MediaSlot
-              alt="Portrait of Mamud Jalloh. Photograph to come."
-              className="aspect-[4/5] w-full"
-              sizes="(min-width: 1024px) 380px, 100vw"
-            >
-              <span className="absolute bottom-4 left-4 text-sm text-paper">
-                Photograph to come
-              </span>
-            </MediaSlot>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <h2
-              id="bio-heading"
-              className="text-4xl leading-none text-paper md:text-6xl"
-            >
-              Mamud Jalloh
-            </h2>
-            <div className="mt-6 max-w-2xl space-y-4 text-lg text-muted">
-              <p>
-                Mamud Jalloh is a broadcast and multimedia professional with
-                over 15 years of experience across television, radio and digital
-                media in Sierra Leone, The Gambia and Senegal. He is CEO and
-                Creative Director of FutureFlip Multimedia, the production house
-                behind Rap Rampage and Dance Plus, and has led as Head of
-                Control Room Television at SLBC and Head of Production and
-                Technical at Slik TV and Epic Radio.
-              </p>
-              <p>
-                He uses media to amplify youth voices and drive civic
-                engagement, and trains young broadcasters, technical staff and
-                journalism students in practical skills. He works daily with
-                Adobe Premiere Pro, Final Cut Pro, DaVinci Resolve, After
-                Effects, CapCut, OBS Studio and vMix, and understands both
-                traditional broadcast and the fast-moving world of TikTok,
-                Instagram and YouTube. His approach covers how a story is built
-                technically, and how it travels and connects with an audience
-                online.
-              </p>
-            </div>
-          </Reveal>
+    <Section id="mamud" labelledBy="founder-heading" className="scroll-mt-24">
+      <h2 id="founder-heading" className={sectionTitleClass}>
+        Meet our founder
+      </h2>
+      <div className="mt-8 grid min-w-0 items-start gap-5 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-8">
+        <div className="min-w-0 lg:sticky lg:top-28">
+          <StageTabs
+            label="Founder profile"
+            tabs={tabs}
+            active={active}
+            onChange={setActive}
+            panelId="founder-panel"
+          />
         </div>
-      </section>
-
-      <section
-        aria-labelledby="experience-heading"
-        className="border-t border-paper/10"
-      >
-        <div className="mx-auto max-w-[var(--content-max)] px-4 py-16 md:px-6 md:py-24">
-          <Reveal>
-            <h2
-              id="experience-heading"
-              className="text-4xl leading-none text-paper md:text-6xl"
-            >
-              Experience
-            </h2>
-          </Reveal>
-          <ol className="mt-10 border-l border-mic-gold/50">
-            {experience.map((item) => (
-              <li
-                key={`${item.period}-${item.role}`}
-                className="relative py-6 pl-8"
-              >
-                <span
-                  aria-hidden
-                  className="absolute top-8 left-0 size-2.5 -translate-x-1/2 rounded-full bg-mic-gold"
+        <div
+          role="tabpanel"
+          id="founder-panel"
+          aria-labelledby={`founder-panel-${active}`}
+          tabIndex={0}
+          className="min-w-0 overflow-hidden rounded-media border border-paper/10 bg-studio"
+        >
+          {active === "profile" && (
+            <div className="grid sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+              <div className="relative aspect-[4/3] sm:aspect-auto sm:min-h-80">
+                <Image
+                  fill
+                  sizes="(min-width: 1024px) 370px, (min-width: 640px) 40vw, 100vw"
+                  src="/images/founder/portrait.webp"
+                  alt="Portrait of Mamud Jalloh"
+                  className="object-cover object-[center_25%]"
                 />
-                <p className="text-sm font-medium text-mic-gold">
-                  {item.period}
+              </div>
+              <div className="self-center p-6 md:p-9">
+                <h3 className={sectionTitleClass}>Mamud Jalloh</h3>
+                <p className="mt-2 text-mic-gold">CEO and Creative Director</p>
+                <p className="mt-5 leading-relaxed text-paper">
+                  Mamud has worked in television, radio and digital media for
+                  over 15 years across Sierra Leone, The Gambia and Senegal.
                 </p>
-                <h3 className="mt-1 text-3xl leading-none text-paper md:text-4xl">
-                  {item.role}
-                </h3>
-                <p className="mt-2 text-base text-paper">{item.org}</p>
-                {"note" in item && item.note ? (
-                  <p className="mt-1 text-base text-muted">{item.note}</p>
-                ) : null}
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section aria-labelledby="training-heading" className="bg-studio">
-        <div className="mx-auto max-w-[var(--content-max)] px-4 py-16 md:px-6 md:py-24">
-          <Reveal>
-            <h2
-              id="training-heading"
-              className="text-4xl leading-none text-paper md:text-6xl"
-            >
-              Training experience
-            </h2>
-            <p className="mt-6 max-w-3xl text-lg text-muted">
-              Technical and media training for teams at Slik TV, Epic Radio,
-              SLBC, House of Stars, Big Sister and Karima TV, and for journalism
-              students at Fourah Bay College.
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
-      <section aria-labelledby="managed-heading">
-        <div className="mx-auto max-w-[var(--content-max)] px-4 py-16 md:px-6 md:py-24">
-          <Reveal>
-            <h2
-              id="managed-heading"
-              className="text-4xl leading-none text-paper md:text-6xl"
-            >
-              Social media managed
-            </h2>
-            <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
-              {managed.map((name) => (
-                <li
-                  key={name}
-                  className="font-display text-3xl text-paper md:text-4xl"
-                >
-                  {name}
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-        </div>
-      </section>
-
-      <section
-        aria-labelledby="skills-heading"
-        className="border-t border-paper/10"
-      >
-        <div className="mx-auto max-w-[var(--content-max)] px-4 py-16 md:px-6 md:py-24">
-          <Reveal>
-            <h2
-              id="skills-heading"
-              className="text-4xl leading-none text-paper md:text-6xl"
-            >
-              Skills
-            </h2>
-            <ul className="mt-8 border-b border-paper/10">
-              {skills.map((skill) => {
-                const Icon = skill.icon;
-                return (
-                  <li
-                    key={skill.label}
-                    className="flex items-center gap-4 border-t border-paper/10 py-4"
-                  >
-                    <Icon
-                      aria-hidden
-                      className="size-5 shrink-0 text-mic-gold"
-                    />
-                    <span className="font-display text-2xl text-paper md:text-3xl">
-                      {skill.label}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </Reveal>
-        </div>
-      </section>
-
-      <section aria-labelledby="languages-heading" className="bg-studio">
-        <div className="mx-auto max-w-[var(--content-max)] px-4 py-16 md:px-6 md:py-24">
-          <Reveal>
-            <h2
-              id="languages-heading"
-              className="text-4xl leading-none text-paper md:text-6xl"
-            >
-              Languages
-            </h2>
-            <dl className="mt-8 flex flex-col gap-8 sm:flex-row sm:gap-20">
-              <div>
-                <dt className="font-display text-5xl leading-none text-paper md:text-6xl">
-                  English
-                </dt>
-                <dd className="mt-2 text-base text-muted">Fluent</dd>
-              </div>
-              <div>
-                <dt className="font-display text-5xl leading-none text-paper md:text-6xl">
-                  Krio
-                </dt>
-                <dd className="mt-2 text-base text-muted">Fluent</dd>
-              </div>
-            </dl>
-            <p className="mt-8 max-w-2xl text-base text-muted">
-              Social media he works with: Facebook, Instagram, Threads and
-              TikTok. Profile links to be announced.
-            </p>
-          </Reveal>
-        </div>
-      </section>
-
-      <section aria-labelledby="work-heading">
-        <div className="mx-auto max-w-[var(--content-max)] px-4 py-16 md:px-6 md:py-24">
-          <Reveal>
-            <h2
-              id="work-heading"
-              className="text-4xl leading-none text-paper md:text-6xl"
-            >
-              Mamud at work
-            </h2>
-            <p className="mt-4 max-w-2xl text-lg text-muted">
-              Work photographs will sit here.
-            </p>
-            <div className="mt-8 grid gap-3 sm:grid-cols-5">
-              <MediaSlot
-                alt="Mamud Jalloh at work. Photograph to come."
-                className="aspect-[3/4] sm:col-span-3"
-                sizes="(min-width: 640px) 60vw, 100vw"
-              >
-                <span className="absolute bottom-4 left-4 text-sm text-paper">
-                  Mamud at work
-                </span>
-              </MediaSlot>
-              <div className="grid gap-3 sm:col-span-2">
-                <MediaSlot
-                  alt="Mamud Jalloh at work. Photograph to come."
-                  className="aspect-[4/3]"
-                  sizes="(min-width: 640px) 40vw, 100vw"
-                >
-                  <span className="absolute bottom-3 left-3 text-sm text-paper">
-                    Photograph to come
-                  </span>
-                </MediaSlot>
-                <MediaSlot
-                  alt="Mamud Jalloh at work. Photograph to come."
-                  className="aspect-[4/3]"
-                  sizes="(min-width: 640px) 40vw, 100vw"
-                >
-                  <span className="absolute bottom-3 left-3 text-sm text-paper">
-                    Photograph to come
-                  </span>
-                </MediaSlot>
+                <p className="mt-3 leading-relaxed text-muted">
+                  He leads FutureFlip’s productions and teaches The Skills
+                  Advantage Masterclass, drawing on his work in camera crews,
+                  editing suites and live control rooms. He speaks English and
+                  Krio.
+                </p>
               </div>
             </div>
-          </Reveal>
+          )}
+          {active === "experience" && (
+            <div className="p-5 md:p-8">
+              <h3 className={subsectionTitleClass}>Broadcast experience</h3>
+              <ol className="mt-4 divide-y divide-paper/15">
+                {experience.map((item) => (
+                  <li
+                    key={item.role + item.org}
+                    className="grid gap-1 py-4 sm:grid-cols-[9rem_1fr]"
+                  >
+                    <span className="text-sm text-mic-gold">{item.period}</span>
+                    <div>
+                      <p className="font-medium text-paper">{item.role}</p>
+                      <p className="text-muted">{item.org}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+          {active === "training" && (
+            <div className="space-y-5 p-5 md:p-8">
+              <h3 className={subsectionTitleClass}>Training &amp; skills</h3>
+              <p className="max-w-2xl leading-relaxed text-muted">
+                Mamud has trained technical teams at Slik TV, Epic Radio, SLBC,
+                House of Stars, Big Sister and Karima TV, as well as journalism
+                students at Fourah Bay College.
+              </p>
+              <p className="max-w-2xl leading-relaxed text-muted">
+                His work covers camera operation, video switching, editing,
+                audio mixing and live streaming. He uses tools including DaVinci
+                Resolve, OBS Studio and vMix.
+              </p>
+              <h4 className="text-lg text-paper">Social media managed</h4>
+              <p className="text-muted">{managed.join(", ")}.</p>
+              <ActionLink href="/masterclass" variant="inline">
+                Explore the masterclass
+              </ActionLink>
+            </div>
+          )}
+          {active === "gallery" && (
+            <div className="p-4 md:p-6">
+              <h3 className={subsectionTitleClass}>Mamud at work</h3>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                {photos.map(([id, alt], i) => (
+                  <div
+                    key={id}
+                    className={
+                      i === 0
+                        ? "relative col-span-2 aspect-[2/1]"
+                        : "relative aspect-[4/3]"
+                    }
+                  >
+                    <Image
+                      fill
+                      src={`/images/founder/work-${id}.webp`}
+                      alt={alt}
+                      sizes={
+                        i === 0
+                          ? "(min-width: 1024px) 840px, 100vw"
+                          : "(min-width: 1024px) 410px, 50vw"
+                      }
+                      className="rounded-media object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
-      </section>
-    </>
+      </div>
+    </Section>
   );
 }

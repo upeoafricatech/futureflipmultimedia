@@ -1,11 +1,17 @@
 "use client";
 
 import { createPortal } from "react-dom";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { X } from "lucide-react";
+import { Download, X } from "lucide-react";
 import {
   AudiomackIcon,
   FacebookIcon,
@@ -69,7 +75,7 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
-type InstallMode = "pending" | "ready" | "ios" | "installed";
+type InstallMode = "manual" | "ios" | "installed";
 
 type MobileMenuProps = {
   open: boolean;
@@ -98,7 +104,7 @@ function readInstallBaseline(): InstallMode {
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-  return ios ? "ios" : "pending";
+  return ios ? "ios" : "manual";
 }
 
 function useInstallMode() {
@@ -106,47 +112,77 @@ function useInstallMode() {
   const baseline = useSyncExternalStore(
     subscribeNever,
     readInstallBaseline,
-    () => "pending" as InstallMode,
+    () => "manual" as InstallMode,
   );
-  const [override, setOverride] = useState<InstallMode | null>(null);
+  const [installed, setInstalled] = useState(false);
 
   useEffect(() => {
     function onPrompt(event: Event) {
       event.preventDefault();
       promptRef.current = event as BeforeInstallPromptEvent;
-      setOverride("ready");
+    }
+
+    function onInstalled() {
+      promptRef.current = null;
+      setInstalled(true);
     }
 
     window.addEventListener("beforeinstallprompt", onPrompt);
-    return () => window.removeEventListener("beforeinstallprompt", onPrompt);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onPrompt);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
   }, []);
 
   async function install() {
     const prompt = promptRef.current;
-    if (!prompt) {
-      return;
-    }
-    await prompt.prompt();
-    const choice = await prompt.userChoice;
+    if (!prompt) return "unavailable";
+
     promptRef.current = null;
-    if (choice.outcome === "accepted") {
-      setOverride("installed");
+    try {
+      await prompt.prompt();
+      const { outcome } = await prompt.userChoice;
+      if (outcome === "accepted") setInstalled(true);
+      return outcome;
+    } catch {
+      return "unavailable";
     }
   }
 
-  return { mode: override ?? baseline, install };
+  return { mode: installed ? "installed" : baseline, install } as const;
 }
 
 function MenuPanel({
   pathname,
   onClose,
+  installMode,
 }: {
   pathname: string;
   onClose: () => void;
+  installMode: ReturnType<typeof useInstallMode>;
 }) {
   const reduceMotion = useReducedMotion();
   const panelRef = useRef<HTMLDivElement>(null);
-  const { mode, install } = useInstallMode();
+  const guideId = useId();
+  const [showInstallGuide, setShowInstallGuide] = useState(false);
+  const [installing, setInstalling] = useState(false);
+  const { mode, install } = installMode;
+
+  async function handleInstall() {
+    if (installing) return;
+    setInstalling(true);
+    const outcome = await install();
+    setInstalling(false);
+    if (outcome === "accepted") onClose();
+    if (outcome === "unavailable") setShowInstallGuide((shown) => !shown);
+  }
+
+  useEffect(() => {
+    if (showInstallGuide) {
+      document.getElementById(guideId)?.scrollIntoView({ block: "nearest" });
+    }
+  }, [guideId, showInstallGuide]);
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
@@ -216,12 +252,12 @@ function MenuPanel({
       exit={reduceMotion ? undefined : { opacity: 0 }}
       transition={{ duration: 0.22 }}
     >
-      <div className="relative h-36 shrink-0 overflow-hidden sm:h-44 lg:h-auto lg:w-[42%]">
+      <div className="relative hidden shrink-0 overflow-hidden lg:block lg:w-[42%]">
         <Image
           src="/images/heroes/nav-atmosphere.jpg"
           alt=""
           fill
-          sizes="(min-width: 1024px) 42vw, 100vw"
+          sizes="42vw"
           className="object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-night via-night/55 to-night/20 lg:bg-gradient-to-r lg:from-transparent lg:via-night/35 lg:to-night" />
@@ -230,9 +266,18 @@ function MenuPanel({
         </p>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-5 py-4 sm:px-8 lg:px-12 lg:py-8">
-        <div className="flex items-center justify-between gap-4">
-          <h2 id="site-menu-title" className="font-display text-2xl text-paper">
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain scroll-pt-16 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] [color-scheme:dark] sm:px-8 lg:scroll-pt-0 lg:px-12 lg:py-8 lg:[color-scheme:normal]">
+        <div className="sticky top-0 z-10 -mx-5 flex shrink-0 items-center justify-between gap-4 border-b border-paper/10 bg-night px-5 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 sm:-mx-8 sm:px-8 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
+          <p
+            aria-hidden
+            className="text-xl font-semibold tracking-tight lg:hidden"
+          >
+            FutureFlip
+          </p>
+          <h2
+            id="site-menu-title"
+            className="sr-only lg:not-sr-only lg:font-display lg:text-2xl lg:text-paper"
+          >
             Menu
           </h2>
           <button
@@ -240,13 +285,13 @@ function MenuPanel({
             data-menu-close
             onClick={onClose}
             aria-label="Close menu"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center text-paper"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-pill bg-paper text-pl-purple transition-colors hover:bg-paper/90 lg:bg-transparent lg:text-paper lg:hover:bg-transparent"
           >
-            <X className="h-6 w-6" aria-hidden />
+            <X className="size-5 lg:size-6" aria-hidden />
           </button>
         </div>
 
-        <nav className="mt-6" aria-label="Menu">
+        <nav className="mt-4 lg:mt-6" aria-label="Menu">
           <ul>
             {links.map((link, index) => {
               const active = isActive(pathname, link.href);
@@ -257,54 +302,65 @@ function MenuPanel({
                     aria-current={active ? "page" : undefined}
                     onClick={onClose}
                     className={cn(
-                      "flex min-h-12 items-baseline gap-4 border-b border-paper/10 py-2",
-                      active ? "text-mic-gold" : "text-paper hover:text-mic-gold",
+                      "flex min-h-12 items-center gap-4 border-b border-paper/10 py-2 lg:items-baseline",
+                      active
+                        ? "text-mic-gold"
+                        : "text-paper hover:text-mic-gold",
                     )}
                   >
-                    <span className="w-8 shrink-0 font-sans text-sm text-muted">
+                    <span
+                      aria-hidden
+                      className="hidden w-8 shrink-0 font-sans text-sm text-muted lg:block"
+                    >
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    <span className="font-display text-[2rem] leading-none sm:text-4xl">
+                    <span className="font-display text-2xl leading-tight lg:text-4xl lg:leading-none">
                       {link.label}
                     </span>
                   </Link>
                 </motion.li>
               );
             })}
-            <motion.li {...reveal(links.length)}>
-              <div className="py-2">
-                {mode === "ready" ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void install();
-                    }}
-                    className="flex min-h-12 w-full items-baseline gap-4 text-left text-paper hover:text-mic-gold"
+            {mode !== "installed" ? (
+              <motion.li className="py-2" {...reveal(links.length)}>
+                <button
+                  type="button"
+                  onClick={handleInstall}
+                  aria-disabled={installing || undefined}
+                  aria-expanded={showInstallGuide}
+                  aria-controls={guideId}
+                  className="flex min-h-12 w-full items-center gap-4 rounded-control text-left text-paper hover:text-mic-gold lg:items-baseline"
+                >
+                  <span
+                    aria-hidden
+                    className="hidden w-8 shrink-0 font-sans text-sm text-muted lg:block"
                   >
-                    <span className="w-8 shrink-0 font-sans text-sm text-muted">
-                      08
-                    </span>
-                    <span className="font-display text-[2rem] leading-none sm:text-4xl">
-                      Install app
-                    </span>
-                  </button>
-                ) : (
-                  <div className="flex min-h-12 items-baseline gap-4">
-                    <span className="w-8 shrink-0 font-sans text-sm text-muted">
-                      08
-                    </span>
-                    <span className="font-display text-[2rem] leading-none text-paper sm:text-4xl">
-                      Install app
-                    </span>
-                  </div>
-                )}
-              </div>
-            </motion.li>
+                    {String(links.length + 1).padStart(2, "0")}
+                  </span>
+                  <span className="inline-flex items-center gap-2 font-display text-2xl leading-tight lg:text-4xl lg:leading-none">
+                    Install app
+                    <Download
+                      aria-hidden
+                      className="size-4 shrink-0 text-mic-gold"
+                    />
+                  </span>
+                </button>
+                <p
+                  id={guideId}
+                  hidden={!showInstallGuide}
+                  className="max-w-md rounded-control border border-paper/15 bg-studio p-3 text-base leading-relaxed text-paper lg:ml-12"
+                >
+                  {mode === "ios"
+                    ? "In Safari, tap Share, then Add to Home Screen. Turn on Open as Web App if it appears, then tap Add."
+                    : "Open your browser menu and choose Install app or Add to Home screen. If you’re inside another app, open this page in Chrome first."}
+                </p>
+              </motion.li>
+            ) : null}
           </ul>
         </nav>
 
-        <div className="mt-4 border-t border-paper/15 pt-5">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-5 sm:pl-12">
+        <div className="mt-2 border-t border-paper/15 pt-3 lg:mt-4 lg:pt-5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-5 lg:pl-12">
             {socials.map(({ href, label, Icon }) => (
               <a
                 key={label}
@@ -330,6 +386,7 @@ function MenuPanel({
 
 export function MobileMenu({ open, pathname, onClose }: MobileMenuProps) {
   const isClient = useIsClient();
+  const installMode = useInstallMode();
 
   if (!isClient) {
     return null;
@@ -338,7 +395,12 @@ export function MobileMenu({ open, pathname, onClose }: MobileMenuProps) {
   return createPortal(
     <AnimatePresence>
       {open ? (
-        <MenuPanel key="site-menu" pathname={pathname} onClose={onClose} />
+        <MenuPanel
+          key="site-menu"
+          pathname={pathname}
+          onClose={onClose}
+          installMode={installMode}
+        />
       ) : null}
     </AnimatePresence>,
     document.body,
