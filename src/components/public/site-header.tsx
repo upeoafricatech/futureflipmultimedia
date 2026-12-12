@@ -27,7 +27,6 @@ function useClosedOnNavigate(pathname: string) {
 const utility = [
   { href: "/news", label: "News" },
   { href: "/about", label: "About" },
-  { href: "/about/mamud-jalloh", label: "Mamud Jalloh" },
   { href: "/partners", label: "Partners" },
   { href: "/contact", label: "Contact" },
 ] as const;

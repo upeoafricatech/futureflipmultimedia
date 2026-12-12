@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MamudProfile } from "@/components/public/about/mamud-profile";
 import { ProgrammeList } from "@/components/public/about/programme-list";
 import { Reveal } from "@/components/motion/reveal";
 import { MediaSlot } from "@/components/public/media-slot";
@@ -50,7 +51,7 @@ export default function AboutPage() {
         priority
         actions={
           <>
-            <Link href="/about/mamud-jalloh" className={primaryLink}>
+            <Link href="#mamud" className={primaryLink}>
               Mamud Jalloh
             </Link>
             <Link href="/partners" className={secondaryLink}>
@@ -129,39 +130,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section aria-labelledby="mamud-heading" className="bg-studio">
-        <div className="mx-auto grid max-w-[var(--content-max)] items-center gap-10 px-4 py-16 md:px-6 md:py-24 lg:grid-cols-[minmax(220px,320px)_minmax(0,1fr)]">
-          <Reveal>
-            <MediaSlot
-              alt="Mamud Jalloh. Photograph to come."
-              className="aspect-[4/5] w-full"
-              sizes="(min-width: 1024px) 320px, 100vw"
-            >
-              <span className="absolute bottom-4 left-4 text-sm text-paper">
-                Photograph to come
-              </span>
-            </MediaSlot>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <h2
-              id="mamud-heading"
-              className="text-4xl leading-none text-paper md:text-6xl"
-            >
-              Mamud Jalloh
-            </h2>
-            <p className="mt-5 max-w-2xl text-lg text-muted">
-              A broadcast and multimedia professional with over 15 years across
-              television, radio and digital media in Sierra Leone, The Gambia
-              and Senegal, and the lead trainer of the masterclass.
-            </p>
-            <div className="mt-8">
-              <Link href="/about/mamud-jalloh" className={primaryLink}>
-                Read the full profile
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <MamudProfile />
 
       <section aria-label="Contact details">
         <div className="mx-auto max-w-[var(--content-max)] px-4 py-16 md:px-6 md:py-24">

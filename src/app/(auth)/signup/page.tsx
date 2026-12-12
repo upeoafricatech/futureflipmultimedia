@@ -14,6 +14,7 @@ import {
   isGoogleSignInConfigured,
   safeNextPath,
 } from "@/lib/auth";
+import { classFromNext } from "@/content/masterclass";
 import { startGoogleSignIn } from "../login/actions";
 
 export const metadata: Metadata = {
@@ -34,6 +35,7 @@ export default async function SignUpPage({
 }) {
   const params = await searchParams;
   const next = safeNextPath(firstParam(params.next));
+  const selectedClass = classFromNext(next);
   const claims = await getClaims();
   if (claims?.sub) redirect(next);
 
@@ -46,7 +48,16 @@ export default async function SignUpPage({
     : `/signup?next=${encodeURIComponent(next)}`;
 
   return (
-    <AuthShell mode="join" next={next} title="Join FutureFlip">
+    <AuthShell
+      mode="join"
+      next={next}
+      title="Join FutureFlip"
+      subtitle={
+        selectedClass
+          ? `You are joining ${selectedClass.title}. After this, that class is the first place your dashboard opens.`
+          : undefined
+      }
+    >
       {inAppBrowser ? (
         <section className="rounded-2xl bg-pl-purple/60 p-4">
           <h2 className="text-xl font-bold">Open this page in Chrome or Safari</h2>

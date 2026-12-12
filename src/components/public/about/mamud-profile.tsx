@@ -9,11 +9,6 @@ import {
 } from "lucide-react";
 import { Reveal } from "@/components/motion/reveal";
 import { MediaSlot } from "@/components/public/media-slot";
-import { JoinButton } from "@/components/ui/join-button";
-
-const phoneDisplay = "+232 79 04 51 09";
-const phoneHref = "tel:+23279045109";
-const whatsappHref = "https://wa.me/23279045109";
 
 const experience = [
   {
@@ -81,15 +76,10 @@ const skills: readonly { label: string; icon: LucideIcon }[] = [
   { label: "Camera operation", icon: Camera },
 ];
 
-const socialNetworks = ["Facebook", "Instagram", "Threads", "TikTok"] as const;
-
-const linkClass =
-  "inline-flex min-h-11 items-center font-display text-3xl tracking-tight text-paper underline-offset-4 transition-colors hover:text-mic-gold hover:underline";
-
 export function MamudProfile() {
   return (
     <>
-      <section aria-labelledby="bio-heading">
+      <section id="mamud" aria-labelledby="bio-heading" className="scroll-mt-28">
         <div className="mx-auto grid max-w-[var(--content-max)] items-center gap-10 px-4 py-16 md:px-6 md:py-24 lg:grid-cols-[minmax(240px,380px)_minmax(0,1fr)] lg:gap-16">
           <Reveal>
             <MediaSlot
@@ -107,7 +97,7 @@ export function MamudProfile() {
               id="bio-heading"
               className="text-4xl leading-none text-paper md:text-6xl"
             >
-              Biography
+              Mamud Jalloh
             </h2>
             <div className="mt-6 max-w-2xl space-y-4 text-lg text-muted">
               <p>
@@ -273,6 +263,10 @@ export function MamudProfile() {
                 <dd className="mt-2 text-base text-muted">Fluent</dd>
               </div>
             </dl>
+            <p className="mt-8 max-w-2xl text-base text-muted">
+              Social media he works with: Facebook, Instagram, Threads and
+              TikTok. Profile links to be announced.
+            </p>
           </Reveal>
         </div>
       </section>
@@ -320,80 +314,6 @@ export function MamudProfile() {
                 </MediaSlot>
               </div>
             </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section
-        aria-labelledby="mamud-contact-heading"
-        className="border-t border-paper/10"
-      >
-        <div className="mx-auto max-w-[var(--content-max)] px-4 py-16 md:px-6 md:py-24">
-          <Reveal>
-            <h2
-              id="mamud-contact-heading"
-              className="text-4xl leading-none text-paper md:text-6xl"
-            >
-              Contact
-            </h2>
-            <dl className="mt-8 border-b border-paper/10">
-              <div className="grid gap-1 border-t border-paper/10 py-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-baseline">
-                <dt className="text-sm text-muted">Phone</dt>
-                <dd>
-                  <a href={phoneHref} className={linkClass}>
-                    {phoneDisplay}
-                  </a>
-                </dd>
-              </div>
-              <div className="grid gap-1 border-t border-paper/10 py-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-baseline">
-                <dt className="text-sm text-muted">WhatsApp</dt>
-                <dd>
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={linkClass}
-                  >
-                    {phoneDisplay}
-                    <span className="sr-only"> (opens in a new tab)</span>
-                  </a>
-                </dd>
-              </div>
-              <div className="grid gap-1 border-t border-paper/10 py-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-baseline">
-                <dt className="text-sm text-muted">Email</dt>
-                <dd className="space-y-1 text-lg tracking-tight text-paper">
-                  <a
-                    href="mailto:info@futureflipmultimedia.com"
-                    className="block hover:text-mic-gold"
-                  >
-                    info@futureflipmultimedia.com
-                  </a>
-                  <a
-                    href="mailto:support@futureflipmultimedia.com"
-                    className="block hover:text-mic-gold"
-                  >
-                    support@futureflipmultimedia.com
-                  </a>
-                </dd>
-              </div>
-              <div className="grid gap-1 border-t border-paper/10 py-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-baseline">
-                <dt className="text-sm text-muted">Address</dt>
-                <dd className="text-lg tracking-tight text-paper">
-                  Blackhall Road, Freetown, Sierra Leone
-                </dd>
-              </div>
-              <div className="grid gap-2 border-t border-paper/10 py-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:items-baseline">
-                <dt className="text-sm text-muted">Social media</dt>
-                <dd className="text-lg text-paper">
-                  {socialNetworks.join(" · ")}. Links to be announced.
-                </dd>
-              </div>
-            </dl>
-            <p className="mt-8">
-              <JoinButton href="/contact" size="md">
-                Contact FutureFlip
-              </JoinButton>
-            </p>
           </Reveal>
         </div>
       </section>

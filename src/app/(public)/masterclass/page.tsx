@@ -1,53 +1,48 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AudienceGains } from "@/components/public/masterclass/audience-gains";
-import { CurriculumStrip } from "@/components/public/masterclass/curriculum-strip";
-import {
-  EventDetails,
-  RegisterBand,
-} from "@/components/public/masterclass/event-details";
-import { FacilitatorBand } from "@/components/public/masterclass/facilitator-band";
+import { ClassStage } from "@/components/public/masterclass/class-stage";
 import { Reveal } from "@/components/motion/reveal";
-import { PageHero } from "@/components/public/page-hero";
+import { SmallHero } from "@/components/public/small-hero";
+import { masterclassTopics } from "@/content/masterclass";
+import { bodyLeadClass, sectionTitleClass, subsectionTitleClass } from "@/lib/typography";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "The Skills Advantage Masterclass",
   description:
-    "Hands-on training in camera, photography, editing, live streaming, broadcast set-up and AI tools. Date, venue and fee are to be announced.",
-  openGraph: {
-    images: [
-      {
-        url: "/images/heroes/home.jpg",
-        alt: "FutureFlip Multimedia stage atmosphere",
-      },
-    ],
-  },
+    "Hands-on classes in photography, audio-video editing, broadcast set-up, and AI workflows, built to take your content from raw capture to live broadcast.",
 };
 
-const primaryLink =
-  "inline-flex min-h-12 items-center justify-center rounded-[var(--radius-control)] bg-mic-gold px-6 text-base font-semibold text-night transition-colors hover:bg-[#ffc94a]";
+const audiences = [
+  {
+    title: "Creators & Social Media Managers",
+    copy: "Looking to speed up production and improve visual and audio quality.",
+  },
+  {
+    title: "Journalists & Media Students",
+    copy: "Building hands-on technical skills in capture, editing, and live broadcast.",
+  },
+  {
+    title: "Business Owners & Brand Builders",
+    copy: "Bringing content creation and live streaming in-house.",
+  },
+] as const;
 
-const secondaryLink =
-  "inline-flex min-h-12 items-center justify-center rounded-[var(--radius-control)] border border-paper/30 px-6 text-base font-semibold text-paper transition-colors hover:border-mic-gold hover:text-mic-gold";
+const textLink =
+  "inline-flex min-h-12 items-center text-base font-semibold text-paper underline decoration-mic-gold decoration-2 underline-offset-[6px] transition-colors hover:text-mic-gold";
 
 export default function MasterclassPage() {
   return (
     <>
-      <PageHero
+      <SmallHero
+        align="center"
+        divider
         title="The Skills Advantage Masterclass"
-        description="Learn to create, edit and broadcast professional content, from the first shot to the live stream."
-        imageSrc="/images/heroes/home.jpg"
-        imageAlt="FutureFlip Multimedia stage atmosphere"
-        priority
+        description="Hands-on classes in photography, audio-video editing, broadcast set-up, and AI workflows, built to take your content from raw capture to live broadcast."
         actions={
-          <>
-            <Link href="/contact" className={primaryLink}>
-              Tell me when registration opens
-            </Link>
-            <Link href="#modules" className={secondaryLink}>
-              See the seven modules
-            </Link>
-          </>
+          <Link href="#classes" className={textLink}>
+            See the classes
+          </Link>
         }
       />
 
@@ -56,28 +51,105 @@ export default function MasterclassPage() {
           <Reveal>
             <h2
               id="about-class-heading"
-              className="max-w-3xl text-4xl leading-none text-paper md:text-6xl"
+              className={cn(sectionTitleClass, "mx-auto max-w-3xl text-center")}
             >
-              Hands-on training in content and production
+              What this training is
             </h2>
-            <p className="mt-6 max-w-3xl text-lg text-muted">
-              A practical, hands-on training for anyone who wants real skills in
-              digital content creation and media production. Whether you are a
-              beginner picking up a camera for the first time or a creator
-              sharpening your craft, you will learn to plan, capture, edit and
-              share content with confidence. The programme brings together core
-              production skills and modern AI tools so you can work faster and
-              produce better results.
+            <p className={cn("mx-auto mt-6 max-w-3xl text-center", bodyLeadClass)}>
+              Practical, session-based training covering the full production
+              pipeline: camera operation, photography, audio and video editing,
+              live streaming, studio broadcast set-up, and AI-assisted
+              workflows. Each class focuses on usable techniques you can apply
+              immediately, whether you are setting up a live stream or cutting
+              a final edit.
             </p>
+          </Reveal>
+
+          <Reveal delay={0.08}>
+            <h3 className={cn(sectionTitleClass, "mt-16 text-center md:mt-20")}>
+              Built for
+            </h3>
+            <ul className="mt-8 grid border-y border-paper/15 md:grid-cols-3">
+              {audiences.map((item, index) => (
+                <li
+                  key={item.title}
+                  className="border-b border-paper/15 py-8 last:border-b-0 md:border-b-0 md:px-8 md:py-10 md:first:pl-0 md:last:pr-0 md:[&:not(:first-child)]:border-l"
+                >
+                  <p className="font-display text-4xl leading-none text-mic-gold">
+                    0{index + 1}
+                  </p>
+                  <h4 className={cn(subsectionTitleClass, "mt-4 max-w-[16ch]")}>
+                    {item.title}
+                  </h4>
+                  <p className="mt-3 max-w-xs text-base leading-relaxed text-muted">
+                    {item.copy}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </Reveal>
         </div>
       </section>
 
-      <CurriculumStrip />
-      <AudienceGains />
-      <EventDetails />
-      <FacilitatorBand />
-      <RegisterBand />
+      <section
+        id="classes"
+        aria-labelledby="classes-heading"
+        className="scroll-mt-28 border-t border-paper/10"
+      >
+        <div className="mx-auto max-w-[var(--content-max)] px-4 py-16 md:px-6 md:py-24">
+          <Reveal>
+            <h2 id="classes-heading" className={sectionTitleClass}>
+              The classes
+            </h2>
+          </Reveal>
+          <ClassStage topics={masterclassTopics} />
+        </div>
+      </section>
+
+      <section aria-labelledby="moderators-heading" className="bg-studio">
+        <div className="mx-auto max-w-[var(--content-max)] px-4 py-16 md:px-6 md:py-24">
+          <Reveal>
+            <h2 id="moderators-heading" className={sectionTitleClass}>
+              Moderators
+            </h2>
+            <p className={`mt-4 max-w-2xl ${bodyLeadClass}`}>
+              Meet the lead trainers behind the curriculum and the specialists
+              guiding each session.
+            </p>
+          </Reveal>
+          <ul className="mt-10 border-b border-paper/10">
+            <li className="grid gap-3 border-t border-paper/10 py-8 md:grid-cols-[minmax(16rem,0.8fr)_minmax(0,1.2fr)] md:items-start md:gap-12">
+              <div>
+                <p className="text-2xl font-medium tracking-tight text-paper">
+                  Mamud Jalloh
+                </p>
+                <p className="mt-1 text-sm text-mic-gold">Lead trainer</p>
+              </div>
+              <p className="text-lg leading-relaxed text-muted">
+                Oversees The Skills Advantage Masterclass, bringing practical
+                experience in broadcast production, digital storytelling, and
+                youth media training. Learn more about his background on the{" "}
+                <Link
+                  href="/about#mamud"
+                  className="text-paper underline decoration-mic-gold decoration-2 underline-offset-[5px] transition-colors hover:text-mic-gold"
+                >
+                  About page
+                </Link>.
+              </p>
+            </li>
+            <li className="grid gap-3 border-t border-paper/10 py-8 md:grid-cols-[minmax(16rem,0.8fr)_minmax(0,1.2fr)] md:items-start md:gap-12">
+              <p className="text-2xl font-medium leading-snug tracking-tight text-paper">
+                Session Moderators · Guest & Specialist Trainers
+              </p>
+              <p className="text-lg leading-relaxed text-muted">
+                Individual free and paid sessions are led by working media
+                practitioners. Specific moderators are announced as each new
+                session opens for registration.
+              </p>
+            </li>
+          </ul>
+        </div>
+      </section>
     </>
   );
 }

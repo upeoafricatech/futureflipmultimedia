@@ -9,6 +9,9 @@ type SmallHeroProps = {
   description?: string;
   actions?: ReactNode;
   className?: string;
+  align?: "start" | "center";
+  /** Hairline under the hero, before the next section. */
+  divider?: boolean;
   /** When false, the title is in place immediately. */
   animate?: boolean;
 };
@@ -17,15 +20,29 @@ function HeroCopy({
   title,
   description,
   actions,
-}: Pick<SmallHeroProps, "title" | "description" | "actions">) {
+  align = "start",
+}: Pick<SmallHeroProps, "title" | "description" | "actions" | "align">) {
+  const centered = align === "center";
   return (
-    <>
-      <h1 className={cn("max-w-3xl", pageTitleClass)}>{title}</h1>
+    <div className={cn(centered && "mx-auto text-center")}>
+      <h1 className={cn(centered ? "mx-auto max-w-4xl" : "max-w-3xl", pageTitleClass)}>
+        {title}
+      </h1>
       {description ? (
-        <p className={cn("mt-5 max-w-xl", bodyLeadClass)}>{description}</p>
+        <p
+          className={cn(
+            "mt-5",
+            centered ? "mx-auto max-w-2xl" : "max-w-xl",
+            bodyLeadClass,
+          )}
+        >
+          {description}
+        </p>
       ) : null}
-      {actions ? <div className="mt-8">{actions}</div> : null}
-    </>
+      {actions ? (
+        <div className={cn("mt-8", centered && "flex justify-center")}>{actions}</div>
+      ) : null}
+    </div>
   );
 }
 
@@ -35,29 +52,46 @@ export function SmallHero({
   description,
   actions,
   className,
+  align = "start",
+  divider = false,
   animate = true,
 }: SmallHeroProps) {
+  const copy = (
+    <HeroCopy
+      title={title}
+      description={description}
+      actions={actions}
+      align={align}
+    />
+  );
+
   return (
     <section className="relative overflow-hidden">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[28rem] bg-[radial-gradient(ellipse_at_12%_0%,rgba(149,59,255,0.18),transparent_55%)]"
+        className={cn(
+          "pointer-events-none absolute inset-x-0 top-0 h-[28rem]",
+          align === "center"
+            ? "bg-[radial-gradient(ellipse_at_50%_0%,rgba(149,59,255,0.2),transparent_58%)]"
+            : "bg-[radial-gradient(ellipse_at_12%_0%,rgba(149,59,255,0.18),transparent_55%)]",
+        )}
       />
       <HeroDotWave />
       <div
         className={cn(
-          "relative mx-auto max-w-[var(--content-max)] px-4 pt-16 pb-12 md:px-6 md:pt-20 md:pb-16",
+          "relative mx-auto max-w-[var(--content-max)] px-4 pt-16 md:px-6 md:pt-20",
+          divider ? "pb-16 md:pb-20" : "pb-12 md:pb-16",
           className,
         )}
       >
-        {animate ? (
-          <Reveal y={36}>
-            <HeroCopy title={title} description={description} actions={actions} />
-          </Reveal>
-        ) : (
-          <HeroCopy title={title} description={description} actions={actions} />
-        )}
+        {animate ? <Reveal y={36}>{copy}</Reveal> : copy}
       </div>
+      {divider ? (
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0">
+          <div className="h-10 bg-gradient-to-b from-transparent to-black/30" />
+          <div className="h-px bg-gradient-to-r from-transparent via-mic-gold to-transparent" />
+        </div>
+      ) : null}
     </section>
   );
 }

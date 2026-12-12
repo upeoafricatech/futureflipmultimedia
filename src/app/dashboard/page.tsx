@@ -1,13 +1,25 @@
 import type { Metadata } from "next";
 import { EmptyPanel } from "@/components/dashboard/empty-panel";
+import { masterclassTopic } from "@/content/masterclass";
 import { getOwnProfile, getUserRoles, requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Dashboard",
 };
 
-export default async function DashboardPage() {
-  await requireUser("/dashboard");
+function firstParam(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ class?: string | string[] }>;
+}) {
+  const selected = masterclassTopic(firstParam((await searchParams).class));
+  await requireUser(
+    selected ? `/dashboard?class=${selected.slug}` : "/dashboard",
+  );
   const [roles, profile] = await Promise.all([
     getUserRoles(),
     getOwnProfile(),
@@ -33,10 +45,18 @@ export default async function DashboardPage() {
       ) : null}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <EmptyPanel
-          title="Next class"
-          description="When you have a class, the countdown and join button will show here."
-        />
+        {selected ? (
+          <EmptyPanel
+            title={selected.title}
+            status="Your class"
+            description={`${selected.gain} The session opens here when the team publishes it. It will be free or paid.`}
+          />
+        ) : (
+          <EmptyPanel
+            title="Next class"
+            description="When you have a class, the countdown and join button will show here."
+          />
+        )}
         <EmptyPanel
           title="Open voting"
           description="Open rounds will show here. There is nothing to vote on yet."

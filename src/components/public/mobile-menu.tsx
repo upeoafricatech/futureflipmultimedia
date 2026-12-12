@@ -32,7 +32,6 @@ const links = [
   { href: "/dance-plus", label: "Dance Plus" },
   { href: "/news", label: "News" },
   { href: "/about", label: "About" },
-  { href: "/about/mamud-jalloh", label: "Mamud Jalloh" },
   { href: "/partners", label: "Partner with us" },
   { href: "/contact", label: "Contact" },
 ] as const;

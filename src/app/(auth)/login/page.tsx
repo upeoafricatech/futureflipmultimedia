@@ -14,6 +14,7 @@ import {
   isGoogleSignInConfigured,
   safeNextPath,
 } from "@/lib/auth";
+import { classFromNext } from "@/content/masterclass";
 import { startGoogleSignIn } from "./actions";
 
 export const metadata: Metadata = {
@@ -55,6 +56,7 @@ export default async function LoginPage({
 }) {
   const params = await searchParams;
   const next = safeNextPath(firstParam(params.next));
+  const selectedClass = classFromNext(next);
   const errorCode = firstParam(params.error);
   const errorMessage =
     errorCode && Object.hasOwn(LOGIN_ERRORS, errorCode)
@@ -69,7 +71,16 @@ export default async function LoginPage({
   const googleReady = isGoogleSignInConfigured();
 
   return (
-    <AuthShell mode="signin" next={next} title="Sign in">
+    <AuthShell
+      mode="signin"
+      next={next}
+      title="Sign in"
+      subtitle={
+        selectedClass
+          ? `You are joining ${selectedClass.title}. After this, that class is the first place your dashboard opens.`
+          : undefined
+      }
+    >
       {inAppBrowser ? (
         <section className="rounded-2xl bg-pl-purple/60 p-4">
           <h2 className="text-xl font-bold text-paper">
