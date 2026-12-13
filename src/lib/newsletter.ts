@@ -9,6 +9,32 @@ export function normalizeEmail(raw: unknown) {
 }
 
 export function csvCell(value: string) {
+  if (/^[=+@-]/.test(value)) value = "'" + value;
   if (/[",\n]/.test(value)) return `"${value.replace(/"/g, '""')}"`;
   return value;
+}
+
+export const sources: Record<string, string> = {
+  footer: "Footer",
+  contact: "Contact",
+  partnership: "Partnership",
+  account: "Member account",
+  console: "Console",
+  checkout: "Checkout",
+};
+export function filters(q: unknown, source: unknown) {
+  const term =
+    typeof q === "string"
+      ? q
+          .trim()
+          .slice(0, 254)
+          .replace(/[%_]/g, (c) => "\\" + c)
+      : "";
+  return {
+    term,
+    origin:
+      typeof source === "string" && Object.hasOwn(sources, source)
+        ? source
+        : "",
+  };
 }

@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+import { cache } from "react";
 import sanitizeHtml from "sanitize-html";
 import { createClient, createPublicClient } from "@/lib/console-supabase/server";
 import { publicRead } from "@/lib/public-cache";
@@ -85,7 +87,7 @@ export function renderArticleBody(body: string) {
 }
 
 const CARD_COLUMNS =
-  "id, title, slug, excerpt, cover_path, category, tags, published_at, updated_at, reading_minutes, featured, author_name";
+  "id, title, slug, excerpt, cover_path, cover_alt, category, tags, published_at, updated_at, reading_minutes, featured, author_name";
 
 export type ArticleCard = {
   id: string;
@@ -93,6 +95,7 @@ export type ArticleCard = {
   slug: string;
   excerpt: string;
   cover_path: string | null;
+  cover_alt: string | null;
   category: string | null;
   tags: string[];
   published_at: string | null;
@@ -107,6 +110,7 @@ function cleanQuery(q: string) {
 }
 
 async function _getLiveArticles(opts: { category?: string; q?: string; page?: number; excludeId?: string } = {}) {
+  await connection();
   const supabase = createPublicClient();
   const page = Math.max(1, opts.page ?? 1);
   const from = (page - 1) * BLOG_PAGE_SIZE;
@@ -116,13 +120,16 @@ async function _getLiveArticles(opts: { category?: string; q?: string; page?: nu
     .is("deleted_at", null)
     .not("published_at", "is", null)
     .lte("published_at", new Date().toISOString())
+    .order("featured", { ascending: false })
     .order("published_at", { ascending: false })
+    .order("id")
     .range(from, from + BLOG_PAGE_SIZE - 1);
   if (opts.category) q = q.eq("category", opts.category);
   if (opts.excludeId) q = q.neq("id", opts.excludeId);
   const term = opts.q ? cleanQuery(opts.q) : "";
   if (term) q = q.or(`title.ilike.%${term}%,excerpt.ilike.%${term}%`);
-  const { data, count } = await q;
+  const { data, count, error } = await q;
+  if (error) throw new Error("Unable to load news");
   return { posts: (data ?? []) as ArticleCard[], total: count ?? 0, page, pages: Math.max(1, Math.ceil((count ?? 0) / BLOG_PAGE_SIZE)) };
 }
 
@@ -172,15 +179,17 @@ async function _getBlogCategories() {
 }
 
 async function _getLiveArticleBySlug(slug: string) {
+  await connection();
   const supabase = createPublicClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("articles")
-    .select("*")
+    .select("id, title, slug, excerpt, cover_path, cover_alt, category, tags, published_at, updated_at, reading_minutes, featured, author_name, author_photo_path, body, cover_caption, cta_label, cta_href, gallery, meta_title, meta_description, keywords, noindex, og_image_path, canonical_url")
     .eq("slug", slug)
     .is("deleted_at", null)
     .not("published_at", "is", null)
     .lte("published_at", new Date().toISOString())
     .maybeSingle();
+  if (error) throw new Error("Unable to load article");
   return data;
 }
 
@@ -236,10 +245,10 @@ export function formatBlogDate(iso: string | null | undefined) {
   return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 }
 
-export const getLiveArticles = publicRead("blog:getLiveArticles", _getLiveArticles);
+export const getLiveArticles = cache(_getLiveArticles);
 export const getAllLiveArticleCards = publicRead("blog:getAllLiveArticleCards", _getAllLiveArticleCards);
 export const getFeaturedArticle = publicRead("blog:getFeaturedArticle", _getFeaturedArticle);
 export const getBlogCategories = publicRead("blog:getBlogCategories", _getBlogCategories);
-export const getLiveArticleBySlug = publicRead("blog:getLiveArticleBySlug", _getLiveArticleBySlug);
-export const getRelatedArticles = publicRead("blog:getRelatedArticles", _getRelatedArticles);
+export const getLiveArticleBySlug = cache(_getLiveArticleBySlug);
+export const getRelatedArticles = cache(_getRelatedArticles);
 export const getSitemapArticles = publicRead("blog:getSitemapArticles", _getSitemapArticles);

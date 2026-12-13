@@ -2,16 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ExternalLink } from "lucide-react";
-import {
-  AdminBtn,
-  Field,
-  Panel,
-  Pill,
-  PublishStatus,
-  inputClass,
-} from "@/components/admin/ui";
-import { CurrencyPicker } from "@/components/admin/CurrencyPicker";
+
+import { AdminBtn, Field, Panel, inputClass } from "@/components/admin/ui";
 import { FileField } from "@/components/admin/FileField";
 import { GalleryField } from "@/components/admin/events/GalleryField";
 import {
@@ -22,16 +14,11 @@ import {
   AgendaEditor,
   type AgendaDraft,
 } from "@/components/admin/events/AgendaEditor";
+
 import { WizardSteps } from "@/components/admin/WizardSteps";
 import { RichEditor } from "@/components/admin/blog/RichEditor";
 import { toHtml } from "@/components/blog/analysis";
 import {
-  TicketsEditor,
-  emptyTicket,
-  type TicketDraft,
-} from "@/components/admin/events/TicketsEditor";
-import {
-  defaultStartInput,
   fromFreetownInput,
   toFreetownInput,
 } from "@/components/admin/events/time";
@@ -39,77 +26,41 @@ import { newKey } from "@/components/admin/events/RowTools";
 import {
   EVENT_CATEGORIES,
   EVENT_MODES,
-  isEventOver,
   parseAgenda,
   parseSpeakers,
+  formatEventWhen,
 } from "@/components/events/utils";
-import { createClient } from "@/lib/console-supabase/client";
+import { slugify } from "@/lib/constants";
+import type { Event } from "@/lib/cms";
+import { saveEvent } from "@/app/console/(console)/events/actions";
 import {
-  formatMoney,
-  priceCurrency,
-  slugify,
-  type PriceCurrency,
-} from "@/lib/constants";
-import { company } from "@/lib/content";
-import { cn } from "@/lib/utils";
-import type { Event, TicketType } from "@/lib/cms";
-import { refreshSite } from "@/lib/refresh-site";
-import { startNavProgress } from "@/components/ui/NavProgress";
-
-const META_TITLE_MAX = 60;
-const META_DESC_MAX = 160;
-const STEPS = ["Event", "Schedule", "Tickets", "Programme", "Publish"];
-
-function Counter({ value, max }: { value: string; max: number }) {
-  return (
-    <span
-      className={cn(
-        "tabular-nums",
-        value.length > max ? "text-brand-600" : "text-muted",
-      )}
-    >
-      {value.length}/{max}
-    </span>
-  );
-}
-
-function intOrNull(value: string) {
-  return value.trim() === "" ? null : Number(value);
-}
-
-export function EventEditor({
-  initial,
-  tickets: initialTickets = [],
-  orderCounts = {},
-  summary,
-}: {
-  initial?: Event;
-  tickets?: TicketType[];
-  orderCounts?: Record<string, number>;
-  summary?: { sold: number; revenue: number; checkedIn: number };
-}) {
+  publicationState,
+  eventSchema,
+  type EventInput,
+} from "@/lib/event-schedule";
+import { Admission } from "./events/Admission";
+import { tiers } from "@/lib/tickets";
+const STEPS = ["Details", "Schedule", "Tickets", "Lineup", "Publish"];
+export function EventEditor({ initial }: { initial?: Event }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
+  const [items, setItems] = useState(() => tiers(initial?.ticket_tiers));
+  const [methods, setMethods] = useState(initial?.ticket_methods ?? []);
+  const [note, setNote] = useState(initial?.ticket_instructions ?? "");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [category, setCategory] = useState(initial?.category ?? "");
   const [summaryText, setSummaryText] = useState(initial?.summary ?? "");
   const [body, setBody] = useState(initial?.body ?? "");
-  const [startsAt, setStartsAt] = useState(
-    () => toFreetownInput(initial?.starts_at) || defaultStartInput(),
+  const [startsAt, setStartsAt] = useState(() =>
+    toFreetownInput(initial?.starts_at),
   );
   const [endsAt, setEndsAt] = useState(toFreetownInput(initial?.ends_at));
   const [regCloses, setRegCloses] = useState(
     toFreetownInput(initial?.registration_closes_at),
   );
-  const [mode, setMode] = useState(initial?.mode ?? "mombasa");
+  const [mode, setMode] = useState(initial?.mode ?? "in_person");
   const [venue, setVenue] = useState(initial?.venue ?? "");
-  const [capacity, setCapacity] = useState(
-    initial?.capacity != null ? String(initial.capacity) : "",
-  );
-  const [currency, setCurrency] = useState<PriceCurrency>(
-    priceCurrency(initial?.currency),
-  );
   const [cover, setCover] = useState(initial?.cover_path ?? "");
   const [gallery, setGallery] = useState<string[]>(initial?.gallery ?? []);
   const [speakers, setSpeakers] = useState<SpeakerDraft[]>(() =>
@@ -128,277 +79,85 @@ export function EventEditor({
       detail: a.detail ?? "",
     })),
   );
-  const [tickets, setTickets] = useState<TicketDraft[]>(() =>
-    initialTickets.length
-      ? initialTickets.map((t) => ({
-          key: t.id,
-          id: t.id,
-          name: t.name,
-          description: t.description,
-          price_kes: String(t.price_kes),
-          quota: t.quota != null ? String(t.quota) : "",
-          sales_start: toFreetownInput(t.sales_start),
-          sales_end: toFreetownInput(t.sales_end),
-          max_per_order: String(t.max_per_order),
-          promo: t.promo_price_kes != null,
-          promo_price_kes:
-            t.promo_price_kes != null ? String(t.promo_price_kes) : "",
-          promo_label: t.promo_label ?? "",
-          promo_starts: toFreetownInput(t.promo_starts_at),
-          promo_ends: toFreetownInput(t.promo_ends_at),
-        }))
-      : [emptyTicket("General")],
-  );
-  const [savedTicketIds, setSavedTicketIds] = useState(() =>
-    initialTickets.map((t) => t.id),
-  );
+
+  const [actionUrl, setActionUrl] = useState(initial?.action_url ?? "");
+  const [cancelled, setCancelled] = useState(initial?.cancelled ?? false);
   const [metaTitle, setMetaTitle] = useState(initial?.meta_title ?? "");
   const [metaDescription, setMetaDescription] = useState(
     initial?.meta_description ?? "",
   );
-  const [published, setPublished] = useState(Boolean(initial?.published_at));
-  const [publishedAt, setPublishedAt] = useState(initial?.published_at ?? null);
-  const [eventId, setEventId] = useState(initial?.id);
-  const [err, setErr] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [publication, setPublication] = useState<EventInput["publication"]>(
+    () => publicationState(initial?.published_at ?? null),
+  );
+  const [when, setWhen] = useState(
+    publication === "scheduled" ? toFreetownInput(initial?.published_at) : "",
+  );
+  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-
-  const past = initial ? isEventOver(initial.starts_at) : false;
-  const status = !published ? "Draft" : past ? "Past" : "Live";
-
-  function stepProblem(index: number) {
-    if (index === 0) {
-      if (!title.trim()) return "Add a title.";
-      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))
-        return "Use lowercase letters, numbers and dashes in the slug.";
-    }
-    if (index === 1) {
-      const start = fromFreetownInput(startsAt);
-      if (!start) return "Set a start date and time.";
-      const end = fromFreetownInput(endsAt);
-      if (end && end <= start) return "The end must be after the start.";
-      const reg = fromFreetownInput(regCloses);
-      if (reg && end && reg > end)
-        return "Registration must close before the event ends.";
-    }
-    if (index === 2) {
-      for (const t of tickets) {
-        if (!t.name.trim()) return "Every ticket type needs a name.";
-        if (t.max_per_order === "" || Number(t.max_per_order) < 1)
-          return `${t.name}: max per order must be at least 1.`;
-        const s = fromFreetownInput(t.sales_start);
-        const e = fromFreetownInput(t.sales_end);
-        if (s && e && e <= s)
-          return `${t.name}: sales must end after they start.`;
-        if (t.promo) {
-          const list = Number(t.price_kes) || 0;
-          const sale = Number(t.promo_price_kes);
-          if (list <= 0)
-            return `${t.name}: set a ticket price before a promotion.`;
-          if (
-            t.promo_price_kes.trim() === "" ||
-            !Number.isInteger(sale) ||
-            sale < 0 ||
-            sale >= list
-          )
-            return `${t.name}: the offer price must be below the ticket price.`;
-          const offerStart = fromFreetownInput(t.promo_starts);
-          const offerEnd = fromFreetownInput(t.promo_ends);
-          if ((t.promo_starts && !offerStart) || (t.promo_ends && !offerEnd))
-            return `${t.name}: the offer dates are not valid.`;
-          if (offerStart && offerEnd && offerEnd <= offerStart)
-            return `${t.name}: the offer must end after it starts.`;
-        }
-      }
-      if (published && tickets.length === 0)
-        return "Add at least one ticket type before publishing.";
-    }
-    return null;
-  }
-
-  function validate() {
-    for (let index = 0; index < 3; index += 1) {
-      const problem = stepProblem(index);
-      if (problem) return problem;
-    }
-    return null;
-  }
-
+  const start = fromFreetownInput(startsAt),
+    end = fromFreetownInput(endsAt);
   function go(next: number) {
-    if (next > step) {
-      for (let index = step; index < next; index += 1) {
-        const problem = stepProblem(index);
-        if (problem) {
-          setErr(problem);
-          setStep(index);
-          return;
-        }
-      }
+    setError("");
+    if (next > step && (!title.trim() || !slug)) {
+      setStep(0);
+      setError("Add a title and slug");
+      return;
     }
-    setErr(null);
-    setStep(Math.max(0, Math.min(STEPS.length - 1, next)));
+    if (next > step && next > 1 && (!start || (end && end <= start))) {
+      setStep(1);
+      setError("Check the start and end times");
+      return;
+    }
+    setStep(next);
+    window.scrollTo(0, 0);
   }
-
-  async function save() {
-    setErr(null);
-    setNotice(null);
-    const problem = validate();
-    if (problem) {
-      for (let index = 0; index < 3; index += 1) {
-        if (stepProblem(index)) {
-          setStep(index);
-          break;
-        }
-      }
-      return setErr(problem);
+  async function save(status: EventInput["publication"]) {
+    const parsed = eventSchema.safeParse({
+      title,
+      slug,
+      category,
+      body,
+      summary: summaryText,
+      mode,
+      venue,
+      cover_path: cover,
+      gallery,
+      speakers,
+      agenda,
+      starts_at: start,
+      ends_at: end,
+      registration_closes_at: fromFreetownInput(regCloses),
+      ticket_methods: items.some((t) => t.price > 0) ? methods : [],
+      ticket_tiers: items,
+      ticket_instructions: items.some((t) => t.price > 0) ? note : "",
+      action_url: actionUrl,
+      cancelled,
+      meta_title: metaTitle,
+      meta_description: metaDescription,
+      publication: status,
+      publishAt: fromFreetownInput(when),
+    });
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      setError([issue.path[0], issue.message].filter(Boolean).join(" · "));
+      return;
     }
     setBusy(true);
-    const supabase = createClient();
-    const nextPublishedAt = published
-      ? publishedAt || new Date().toISOString()
-      : null;
-    const row = {
-      title: title.trim(),
-      slug,
-      category: category.trim() || null,
-      summary: summaryText.trim(),
-      body,
-      starts_at: fromFreetownInput(startsAt)!,
-      ends_at: fromFreetownInput(endsAt),
-      registration_closes_at: fromFreetownInput(regCloses),
-      mode,
-      venue: venue.trim() || null,
-      capacity: intOrNull(capacity),
-      currency,
-      cover_path: cover || null,
-      gallery,
-      speakers: speakers
-        .filter((s) => s.name.trim())
-        .map((s) => ({
-          name: s.name.trim(),
-          role: s.role.trim(),
-          ...(s.photo_path ? { photo_path: s.photo_path } : {}),
-        })),
-      agenda: agenda
-        .filter((a) => a.title.trim())
-        .map((a) => ({
-          time: a.time.trim(),
-          title: a.title.trim(),
-          ...(a.detail.trim() ? { detail: a.detail.trim() } : {}),
-        })),
-      meta_title: metaTitle.trim() || null,
-      meta_description: metaDescription.trim() || null,
-      published_at: nextPublishedAt,
-    };
-
-    let id = eventId;
-    if (id) {
-      const { error } = await supabase.from("events").update(row).eq("id", id);
-      if (error) {
+    setError("");
+    try {
+      const result = await saveEvent(initial?.id ?? null, parsed.data);
+      if (result.error) {
+        setError(result.error);
         setBusy(false);
-        return setErr(
-          error.code === "23505"
-            ? "Another event already uses this slug."
-            : error.message,
-        );
+        return;
       }
-    } else {
-      const { data, error } = await supabase
-        .from("events")
-        .insert(row)
-        .select("id")
-        .single();
-      if (error || !data) {
-        setBusy(false);
-        return setErr(
-          error?.code === "23505"
-            ? "Another event already uses this slug."
-            : error?.message || "Could not save the event.",
-        );
-      }
-      id = data.id;
-      setEventId(id);
+      router.replace("/console/events");
+      router.refresh();
+    } catch {
+      setError("Unable to save. Try again.");
+      setBusy(false);
     }
-
-    const problems: string[] = [];
-    const keptIds = tickets.map((t) => t.id).filter(Boolean) as string[];
-    for (const oldId of savedTicketIds) {
-      if (keptIds.includes(oldId) || (orderCounts[oldId] ?? 0) > 0) continue;
-      const { error } = await supabase
-        .from("ticket_types")
-        .delete()
-        .eq("id", oldId);
-      if (error) problems.push(error.message);
-    }
-    const nextTickets = [...tickets];
-    for (let i = 0; i < nextTickets.length; i++) {
-      const t = nextTickets[i];
-      const payload = {
-        event_id: id!,
-        name: t.name.trim(),
-        description: t.description.trim(),
-        price_kes: Number(t.price_kes) || 0,
-        quota: intOrNull(t.quota),
-        sales_start: fromFreetownInput(t.sales_start),
-        sales_end: fromFreetownInput(t.sales_end),
-        max_per_order: Math.max(1, Number(t.max_per_order) || 1),
-        sort_order: i,
-        promo_price_kes:
-          t.promo && t.promo_price_kes !== ""
-            ? Number(t.promo_price_kes)
-            : null,
-        promo_label: t.promo ? t.promo_label.trim() || null : null,
-        promo_starts_at: t.promo ? fromFreetownInput(t.promo_starts) : null,
-        promo_ends_at: t.promo ? fromFreetownInput(t.promo_ends) : null,
-      };
-      if (t.id) {
-        const { error } = await supabase
-          .from("ticket_types")
-          .update(payload)
-          .eq("id", t.id);
-        if (error) problems.push(`${t.name}: ${error.message}`);
-      } else {
-        const { data, error } = await supabase
-          .from("ticket_types")
-          .insert(payload)
-          .select("id")
-          .single();
-        if (error || !data)
-          problems.push(`${t.name}: ${error?.message ?? "not saved"}`);
-        else nextTickets[i] = { ...t, id: data.id };
-      }
-    }
-    setTickets(nextTickets);
-    setSavedTicketIds(nextTickets.map((t) => t.id).filter(Boolean) as string[]);
-
-    if (nextPublishedAt && !publishedAt) {
-      await fetch("/api/admin/publish", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: "event",
-          title: row.title,
-          url: `${company.domain}/events/${row.slug}`,
-          excerpt: row.summary,
-        }),
-      }).catch(() => {});
-    }
-    setPublishedAt(nextPublishedAt);
-    setBusy(false);
-
-    if (problems.length) {
-      setErr(`Event saved. Some tickets did not save: ${problems.join("; ")}`);
-    } else {
-      setNotice("Saved.");
-    }
-    refreshSite();
-    if (!initial) {
-      startNavProgress();
-      router.replace(`/console/events/${id}`);
-    }
-    router.refresh();
   }
-
   return (
     <div className="space-y-6">
       <WizardSteps steps={STEPS} current={step} onPick={go} />
@@ -458,8 +217,8 @@ export function EventEditor({
 
           {step === 1 ? (
             <>
-              <Panel title="Schedule" meta="Freetown time (EAT)">
-                <div className="grid gap-4 sm:grid-cols-3">
+              <Panel title="Schedule" meta="Freetown time (GMT)">
+                <div className="grid gap-4 md:grid-cols-2">
                   <Field label="Starts">
                     <input
                       className={inputClass}
@@ -508,17 +267,36 @@ export function EventEditor({
                       value={venue}
                       placeholder={
                         mode === "online"
-                          ? "Google Meet"
+                          ? "YouTube"
                           : "Blackhall Road, Freetown"
                       }
                       onChange={(e) => setVenue(e.target.value)}
                     />
                   </Field>
                 </div>
+                <Field label="Registration or viewing link (optional)">
+                  <input
+                    className={inputClass}
+                    value={actionUrl}
+                    placeholder="/watch/live"
+                    onChange={(e) => setActionUrl(e.target.value)}
+                  />
+                </Field>
               </Panel>
             </>
           ) : null}
 
+          {step === 2 && (
+            <Admission
+              items={items}
+              onChange={setItems}
+              note={note}
+              methods={methods}
+              setMethods={setMethods}
+              setNote={setNote}
+              demo={!!initial?.ticket_demo}
+            />
+          )}
           {step === 3 ? (
             <>
               <Panel title="Media">
@@ -544,160 +322,118 @@ export function EventEditor({
             </>
           ) : null}
 
-          {step === 2 ? (
-            <Panel
-              title="Tickets"
-              meta="The offer price is what Get it now charges while the promotion is open."
-            >
-              <div className="mb-4 space-y-4">
-                <CurrencyPicker value={currency} onChange={setCurrency} />
-                <div className="max-w-[200px]">
-                  <Field label="Event capacity">
+          {step === 4 && (
+            <Panel title="Publication">
+              <div className="space-y-4">
+                <Field label="Visibility">
+                  <select
+                    className={inputClass}
+                    value={publication}
+                    onChange={(e) =>
+                      setPublication(
+                        e.target.value as EventInput["publication"],
+                      )
+                    }
+                  >
+                    <option value="draft">Draft</option>
+                    <option value="published">Published</option>
+                    <option value="scheduled">Schedule publication</option>
+                  </select>
+                </Field>
+                {publication === "scheduled" && (
+                  <Field label="Publish at (GMT)">
                     <input
+                      type="datetime-local"
                       className={inputClass}
-                      inputMode="numeric"
-                      placeholder="No limit"
-                      value={capacity}
-                      onChange={(e) =>
-                        setCapacity(e.target.value.replace(/[^\d]/g, ""))
-                      }
+                      value={when}
+                      onChange={(e) => setWhen(e.target.value)}
                     />
                   </Field>
-                </div>
-              </div>
-              <TicketsEditor
-                value={tickets}
-                currency={currency}
-                onChange={setTickets}
-                orderCounts={orderCounts}
-              />
-            </Panel>
-          ) : null}
-
-          {step === 4 ? (
-            <Panel title="SEO">
-              <div className="space-y-4">
-                <Field label="Meta title">
+                )}
+                <label className="flex items-center gap-2 text-sm">
                   <input
-                    className={inputClass}
-                    value={metaTitle}
-                    placeholder={title}
-                    onChange={(e) => setMetaTitle(e.target.value)}
+                    type="checkbox"
+                    checked={cancelled}
+                    onChange={(e) => setCancelled(e.target.checked)}
                   />
-                  <span className="mt-1 block text-right text-xs">
-                    <Counter value={metaTitle} max={META_TITLE_MAX} />
-                  </span>
-                </Field>
-                <Field label="Meta description">
-                  <textarea
-                    className={inputClass + " min-h-20"}
-                    value={metaDescription}
-                    placeholder={summaryText}
-                    onChange={(e) => setMetaDescription(e.target.value)}
-                  />
-                  <span className="mt-1 block text-right text-xs">
-                    <Counter value={metaDescription} max={META_DESC_MAX} />
-                  </span>
-                </Field>
+                  Show as cancelled
+                </label>
+                <details>
+                  <summary className="cursor-pointer text-sm font-medium">
+                    Search & sharing
+                  </summary>
+                  <Field label="SEO title">
+                    <input
+                      className={inputClass}
+                      value={metaTitle}
+                      onChange={(e) => setMetaTitle(e.target.value)}
+                    />
+                  </Field>
+                  <Field label="Search description">
+                    <textarea
+                      className={inputClass}
+                      value={metaDescription}
+                      onChange={(e) => setMetaDescription(e.target.value)}
+                    />
+                  </Field>
+                </details>
               </div>
             </Panel>
-          ) : null}
+          )}
         </div>
-
-        <aside className="lg:sticky lg:top-6 lg:self-start">
-          <Panel
-            title="Publish"
-            action={
-              <Pill
-                tone={
-                  status === "Live"
-                    ? "success"
-                    : status === "Past"
-                      ? "ink"
-                      : "neutral"
-                }
-              >
-                {status}
-              </Pill>
-            }
-          >
-            <div className="space-y-4">
-              <PublishStatus
-                value={published ? "live" : "draft"}
-                onChange={(next) => setPublished(next === "live")}
-              />
-              <p className="text-[13px] text-body">
-                {published
-                  ? "Live on the events page."
-                  : "Draft. Hidden from the events page until you set it live."}
-              </p>
-
-              {summary ? (
-                <dl className="grid grid-cols-3 gap-2 border-y border-line py-3 text-center">
-                  <div>
-                    <dt className="text-[11px] text-muted">Sold</dt>
-                    <dd className="font-display text-base font-semibold tabular-nums text-ink-900">
-                      {summary.sold}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[11px] text-muted">Checked in</dt>
-                    <dd className="font-display text-base font-semibold tabular-nums text-ink-900">
-                      {summary.checkedIn}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-[11px] text-muted">Revenue</dt>
-                    <dd className="truncate font-display text-base font-semibold tabular-nums text-ink-900">
-                      {formatMoney(summary.revenue, "KES").replace("KES ", "")}
-                    </dd>
-                  </div>
-                </dl>
-              ) : null}
-
-              {err ? <p className="text-sm text-red-600">{err}</p> : null}
-              {notice ? (
-                <p className="text-sm text-emerald-700">{notice}</p>
-              ) : null}
-
+        <aside className="min-w-0 lg:sticky lg:top-6">
+          <Panel title="Event summary">
+            <div className="space-y-4 text-sm text-body wrap-anywhere">
+              <h2 className="text-lg font-semibold text-ink-900">
+                {title || "Untitled event"}
+              </h2>
+              {start && <p>{formatEventWhen(start, end)}</p>}
+              <p>{venue}</p>
+              {step === 4 && (
+                <p className="text-xs">
+                  {publication === "draft"
+                    ? "Visible only to staff"
+                    : "Members see this in Notifications once published. Newsletters are sent separately."}
+                </p>
+              )}
+              {error && (
+                <p role="alert" className="text-red-700">
+                  {error}
+                </p>
+              )}
               <div className="flex flex-wrap gap-2">
-                {step > 0 ? (
-                  <AdminBtn variant="ghost" onClick={() => go(step - 1)}>
+                {step > 0 && (
+                  <AdminBtn
+                    disabled={busy}
+                    variant="ghost"
+                    onClick={() => go(step - 1)}
+                  >
                     Back
                   </AdminBtn>
-                ) : null}
-                {step < STEPS.length - 1 ? (
+                )}
+                {step < 4 ? (
                   <AdminBtn onClick={() => go(step + 1)}>Continue</AdminBtn>
                 ) : (
-                  <AdminBtn onClick={save} pending={busy}>
-                    {busy
-                      ? "Saving..."
-                      : published
-                        ? publishedAt
-                          ? "Save"
-                          : "Publish"
-                        : "Save draft"}
+                  <AdminBtn pending={busy} onClick={() => save(publication)}>
+                    {publication === "draft"
+                      ? "Save draft"
+                      : publication === "scheduled"
+                        ? "Schedule"
+                        : initial?.published_at
+                          ? "Save changes"
+                          : "Publish"}
                   </AdminBtn>
                 )}
               </div>
-              {step < STEPS.length - 1 ? (
-                <AdminBtn variant="ghost" onClick={save} pending={busy}>
-                  {busy ? "Saving..." : published ? "Save" : "Save draft"}
+              {step < 4 && start && !initial?.published_at && (
+                <AdminBtn
+                  variant="ghost"
+                  pending={busy}
+                  onClick={() => save("draft")}
+                >
+                  Save draft
                 </AdminBtn>
-              ) : null}
-              <div className="flex flex-col gap-2">
-                {publishedAt && slug ? (
-                  <a
-                    href={`/events/${slug}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 text-[13px] font-medium text-brand-600 hover:underline"
-                  >
-                    View public page
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                  </a>
-                ) : null}
-              </div>
+              )}
             </div>
           </Panel>
         </aside>

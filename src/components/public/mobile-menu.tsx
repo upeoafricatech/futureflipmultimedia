@@ -37,6 +37,7 @@ const links = [
   { href: "/rap-rampage", label: "Rap Rampage" },
   { href: "/dance-plus", label: "Dance Plus" },
   { href: "/news", label: "News" },
+  { href: "/events", label: "Events" },
   { href: "/about", label: "About" },
   { href: "/partners", label: "Partner with us" },
   { href: "/contact", label: "Contact" },

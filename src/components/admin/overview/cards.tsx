@@ -199,22 +199,24 @@ function EventRow({ event }: { event: UpcomingEvent }) {
             {event.published ? null : <Pill>Draft</Pill>}
           </span>
           <span className="block truncate text-xs text-muted">
-            {timeShort.format(new Date(event.starts_at))}
+            {timeShort.format(new Date(event.starts_at))} GMT
             {where ? ` · ${where}` : ""}
           </span>
-          <span className="mt-2 flex items-center gap-2">
-            <span className="h-1.5 flex-1 rounded-full bg-surface-3">
-              <span
-                className="block h-1.5 rounded-full bg-brand-500"
-                style={{ width: `${pct}%` }}
-              />
+          {event.capacity || event.sold ? (
+            <span className="mt-2 flex items-center gap-2">
+              <span className="h-1.5 flex-1 rounded-full bg-surface-3">
+                <span
+                  className="block h-1.5 rounded-full bg-brand-500"
+                  style={{ width: `${pct}%` }}
+                />
+              </span>
+              <span className="shrink-0 text-[11px] tabular-nums text-body">
+                {event.capacity
+                  ? `${event.sold}/${event.capacity}`
+                  : `${event.sold} sold`}
+              </span>
             </span>
-            <span className="shrink-0 text-[11px] tabular-nums text-body">
-              {event.capacity
-                ? `${event.sold}/${event.capacity}`
-                : `${event.sold} sold`}
-            </span>
-          </span>
+          ) : null}
         </span>
       </Link>
     </li>

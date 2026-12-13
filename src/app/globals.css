@@ -129,6 +129,23 @@ h4 {
   color-scheme: light;
 }
 .ff-desk .desk-nav { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-paper) 22%, transparent) transparent; }
+.ff-desk :is(.desk-label, label:has(> .desk-control)) {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-ink-600);
+}
+.ff-desk label:focus-within > .desk-label,
+.ff-desk label:has(> .desk-control:focus) {
+  color: var(--color-brand-600);
+}
+.ff-desk .desk-control {
+  font-weight: 400;
+  line-height: 1.5;
+}
+.ff-desk .desk-control:user-invalid:focus {
+  border-color: var(--color-red-700);
+}
 .ff-desk button:enabled { cursor: pointer; }
 .ff-desk :focus-visible { outline-color: var(--dance-violet); }
 @media print {

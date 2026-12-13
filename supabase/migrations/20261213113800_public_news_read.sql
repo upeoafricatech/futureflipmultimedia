@@ -1,0 +1,2 @@
+-- RLS limits visitors to live, untrashed stories. Omit staff identifiers and editorial scores.
+grant select (id, title, slug, excerpt, cover_path, cover_alt, category, tags, published_at, updated_at, reading_minutes, featured, author_name, author_photo_path, body, cover_caption, cta_label, cta_href, gallery, meta_title, meta_description, keywords, noindex, og_image_path, canonical_url, deleted_at) on public.articles to anon;

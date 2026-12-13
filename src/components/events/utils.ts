@@ -6,12 +6,12 @@ export const EVENT_TZ = "Africa/Freetown";
 export const EVENT_OVER_GRACE_MS = 12 * 60 * 60 * 1000;
 
 export const EVENT_MODES = [
-  { value: "mombasa", label: "In person" },
+  { value: "in_person", label: "In person" },
   { value: "online", label: "Online" },
   { value: "hybrid", label: "Hybrid" },
 ] as const;
 
-export const EVENT_CATEGORIES = ["Talk", "Workshop", "Bootcamp", "Online session", "Meetup"] as const;
+export const EVENT_CATEGORIES = ["Rap Rampage", "Dance Plus", "Masterclass", "Auditions", "Live stream", "Workshop", "Community"] as const;
 
 export type Speaker = { name: string; role: string; photo_path?: string };
 export type AgendaItem = { time: string; title: string; detail?: string };
@@ -46,11 +46,11 @@ export function formatEventTime(iso: string) {
 
 export function formatEventWhen(startsAt: string, endsAt?: string | null) {
   const start = `${formatEventDate(startsAt)}, ${formatEventTime(startsAt)}`;
-  if (!endsAt) return `${start} EAT`;
+  if (!endsAt) return `${start} GMT`;
   const sameDay = formatEventDate(startsAt) === formatEventDate(endsAt);
   return sameDay
-    ? `${start} to ${formatEventTime(endsAt)} EAT`
-    : `${start} to ${formatEventDate(endsAt)}, ${formatEventTime(endsAt)} EAT`;
+    ? `${start} to ${formatEventTime(endsAt)} GMT`
+    : `${start} to ${formatEventDate(endsAt)}, ${formatEventTime(endsAt)} GMT`;
 }
 
 export function durationLabel(startsAt: string, endsAt?: string | null) {
@@ -119,10 +119,10 @@ export function parseAgenda(value: Json | null | undefined): AgendaItem[] {
     .filter((a) => a.title.trim());
 }
 
-export function priceLabel(prices: number[], currency: "KES" | "USD" = "KES") {
+export function priceLabel(prices: number[], currency: "SLE" | "USD" = "SLE") {
   if (prices.length === 0) return null;
   const min = Math.min(...prices);
   if (min <= 0) return prices.some((p) => p > 0) ? "Free and paid" : "Free";
-  const amount = currency === "USD" ? `USD ${min.toLocaleString("en-US")}` : `KES ${min.toLocaleString("en-KE")}`;
+  const amount = currency === "USD" ? `USD ${min.toLocaleString("en-US")}` : `SLE ${min.toLocaleString("en-SL")}`;
   return prices.length > 1 && Math.max(...prices) > min ? `From ${amount}` : amount;
 }

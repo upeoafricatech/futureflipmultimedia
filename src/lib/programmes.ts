@@ -36,8 +36,20 @@ export type Contestant = ContestantInput & {
   revision: number;
   created_at: string;
 };
+export const moduleList = z
+  .array(
+    z.object({
+      title: z.string().trim().min(1).max(150),
+      videoId: z
+        .string()
+        .regex(/^[a-zA-Z0-9_-]{11}$/, "Enter a YouTube video link"),
+    }),
+  )
+  .max(50);
+export type Lesson = z.infer<typeof moduleList>[number];
 export const classSchema = z
   .object({
+    modules: moduleList.default([]),
     topic: z
       .string()
       .refine((v) => !!masterclassTopic(v), "Choose a curriculum topic"),
@@ -80,7 +92,7 @@ export type Masterclass = ClassInput & {
 };
 export type Session = Omit<
   Masterclass,
-  "session_url" | "instructions" | "created_at"
+  "session_url" | "instructions" | "created_at" | "modules"
 > & {
   session_url: string | null;
   instructions: string | null;

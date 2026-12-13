@@ -9,7 +9,7 @@ import {
   Pill,
   Stat,
 } from "@/components/admin/ui";
-import { formatKes } from "@/lib/constants";
+import { formatSle } from "@/lib/constants";
 import { InvoiceRowActions } from "@/components/admin/money/InvoiceRowActions";
 import { SearchForm } from "@/components/admin/money/SearchForm";
 import {
@@ -116,7 +116,7 @@ export default async function InvoicesPage({
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
           label="Outstanding"
-          value={formatKes(stats.outstanding)}
+          value={formatSle(stats.outstanding)}
           trend={`${stats.outstandingCount} open ${stats.outstandingCount === 1 ? "invoice" : "invoices"}`}
           icon={<Wallet className="h-4 w-4" />}
           href={withParams("/console/invoices", { status: "sent" })}
@@ -126,7 +126,7 @@ export default async function InvoicesPage({
           value={stats.overdue}
           trend={
             stats.overdue
-              ? `${formatKes(stats.overdueKes)} past due`
+              ? `${formatSle(stats.overdueKes)} past due`
               : "All on time"
           }
           tone={stats.overdue ? "down" : "neutral"}
@@ -135,7 +135,7 @@ export default async function InvoicesPage({
         />
         <Stat
           label="Paid this month"
-          value={formatKes(stats.paidMonth)}
+          value={formatSle(stats.paidMonth)}
           trend={`${stats.paidMonthCount} ${stats.paidMonthCount === 1 ? "invoice" : "invoices"}`}
           tone={stats.paidMonth > 0 ? "up" : "neutral"}
           icon={<CircleCheck className="h-4 w-4" />}
@@ -221,10 +221,10 @@ export default async function InvoicesPage({
             {inv.due_on ? formatDay(inv.due_on) : "—"}
           </span>,
           <span key="t" className="whitespace-nowrap font-medium tabular-nums">
-            {formatKes(inv.total)}
+            {formatSle(inv.total)}
           </span>,
           <span key="p" className="whitespace-nowrap tabular-nums text-body">
-            {inv.paid ? formatKes(inv.paid) : "—"}
+            {inv.paid ? formatSle(inv.paid) : "—"}
           </span>,
           <Pill key="s" tone={invoiceTone(inv.state)}>
             {inv.state}

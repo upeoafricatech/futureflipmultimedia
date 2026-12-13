@@ -35,7 +35,7 @@ export default async function LeadsPage({
   let list = supabase.from("leads").select("*");
   let tally = supabase.from("leads").select("status");
   if (term) {
-    const match = `name.ilike.%${term}%,email.ilike.%${term}%,company.ilike.%${term}%`;
+    const match = `name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%,company.ilike.%${term}%`;
     list = list.or(match);
     tally = tally.or(match);
   }

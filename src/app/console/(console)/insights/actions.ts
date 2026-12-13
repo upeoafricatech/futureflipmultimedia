@@ -1,5 +1,6 @@
 "use server";
 
+import { validNewsLink } from "@/content/news";
 import { z } from "zod";
 
 import { revalidatePath, revalidateTag } from "next/cache";
@@ -20,6 +21,10 @@ export type ArticleInput = {
   tags: string[];
   audience: string;
   author_name: string;
+  cover_alt: string;
+  cover_caption: string;
+  cta_label: string;
+  cta_href: string;
   cover_path: string;
   og_image_path: string;
   gallery: string[];
@@ -65,6 +70,10 @@ export async function saveArticle(
         tags: z.array(z.string()),
         audience: z.string(),
         author_name: z.string(),
+        cover_alt: z.string().max(500),
+        cover_caption: z.string().max(500),
+        cta_label: z.string().max(500),
+        cta_href: z.string().max(500),
         cover_path: z.string(),
         og_image_path: z.string(),
         gallery: z.array(z.string()),
@@ -75,7 +84,7 @@ export async function saveArticle(
         canonical_url: z.string(),
         noindex: z.boolean(),
         featured: z.boolean(),
-        published_at: z.string().nullable(),
+        published_at: z.iso.datetime({ offset: true }).nullable(),
       })
       .safeParse(input).success
   )
@@ -91,6 +100,16 @@ export async function saveArticle(
     return { ok: false, error: "Canonical URL must start with https://" };
   }
 
+  if (
+    Boolean(blank(input.cta_label)) !== Boolean(blank(input.cta_href)) ||
+    (blank(input.cta_href) && !validNewsLink(input.cta_href.trim()))
+  ) {
+    return {
+      ok: false,
+      error:
+        "Enter both a button label and a site path such as /watch, or leave both blank.",
+    };
+  }
   const body = sanitizeArticleHtml(input.body);
   const report = analyzeSeo({
     title,
@@ -119,6 +138,10 @@ export async function saveArticle(
     author_name: usesProfile ? ownName || null : typedName,
     author_id: usesProfile ? staff.id : null,
     author_photo_path: usesProfile ? staff.avatar_path : null,
+    cover_alt: blank(input.cover_alt),
+    cover_caption: blank(input.cover_caption),
+    cta_label: blank(input.cta_label),
+    cta_href: blank(input.cta_href),
     cover_path: blank(input.cover_path),
     og_image_path: blank(input.og_image_path),
     gallery: input.gallery,
@@ -168,6 +191,8 @@ export async function saveArticle(
   }
 
   revalidateTag(PUBLIC_TAG, { expire: 0 });
+  revalidatePath("/");
+  revalidatePath("/console/newsletter/compose");
   revalidatePath("/news");
   revalidatePath(`/news/${res.data.slug}`);
   revalidatePath("/sitemap.xml");
@@ -237,6 +262,8 @@ async function requireEditor() {
 
 function refreshArticles(slugs: string[]) {
   revalidateTag(PUBLIC_TAG, { expire: 0 });
+  revalidatePath("/");
+  revalidatePath("/console/newsletter/compose");
   revalidatePath("/news");
   revalidatePath("/sitemap.xml");
   revalidatePath("/feed.xml");
@@ -491,7 +518,7 @@ export async function quickEditArticle(
         tags: z.array(z.string()),
         featured: z.boolean(),
         status: z.enum(["draft", "scheduled", "live"]),
-        published_at: z.string().nullable(),
+        published_at: z.iso.datetime({ offset: true }).nullable(),
       })
       .safeParse(input).success
   )

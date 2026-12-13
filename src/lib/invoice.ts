@@ -3,12 +3,12 @@ import type { SiteSettings } from "@/lib/cms";
 
 export type InvoiceLine = { description: string; qty: number; unit: number };
 
-export function kes(n: number) {
+export function roundMoney(n: number) {
   return Math.round((Number(n) || 0) * 100) / 100;
 }
 
 export function lineAmount(line: InvoiceLine) {
-  return kes((Number(line.qty) || 0) * (Number(line.unit) || 0));
+  return roundMoney((Number(line.qty) || 0) * (Number(line.unit) || 0));
 }
 
 export function invoiceTotals(opts: {
@@ -22,17 +22,17 @@ export function invoiceTotals(opts: {
   shipping: number;
   amountPaid: number;
 }) {
-  const subtotal = kes(opts.lines.reduce((s, l) => s + lineAmount(l), 0));
+  const subtotal = roundMoney(opts.lines.reduce((s, l) => s + lineAmount(l), 0));
   const discount = !opts.showDiscount
     ? 0
     : opts.discountKind === "percent"
-      ? kes(subtotal * ((Number(opts.discountValue) || 0) / 100))
-      : kes(opts.discountValue);
-  const afterDiscount = kes(Math.max(0, subtotal - discount));
-  const tax = opts.showTax ? kes(afterDiscount * ((Number(opts.taxPercent) || 0) / 100)) : 0;
-  const shipping = opts.showShipping ? kes(opts.shipping) : 0;
-  const total = kes(afterDiscount + tax + shipping);
-  const paid = kes(opts.amountPaid);
+      ? roundMoney(subtotal * ((Number(opts.discountValue) || 0) / 100))
+      : roundMoney(opts.discountValue);
+  const afterDiscount = roundMoney(Math.max(0, subtotal - discount));
+  const tax = opts.showTax ? roundMoney(afterDiscount * ((Number(opts.taxPercent) || 0) / 100)) : 0;
+  const shipping = opts.showShipping ? roundMoney(opts.shipping) : 0;
+  const total = roundMoney(afterDiscount + tax + shipping);
+  const paid = roundMoney(opts.amountPaid);
   return {
     subtotal,
     discount,
@@ -40,7 +40,7 @@ export function invoiceTotals(opts: {
     shipping,
     total,
     paid,
-    balance: kes(total - paid),
+    balance: roundMoney(total - paid),
   };
 }
 
@@ -77,7 +77,7 @@ export function formatInvoiceDate(iso: string | null | undefined) {
   if (!iso) return "";
   const d = new Date(iso.length === 10 ? `${iso}T12:00:00` : iso);
   if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString("en-KE", { month: "short", day: "numeric", year: "numeric" });
+  return d.toLocaleDateString("en-SL", { month: "short", day: "numeric", year: "numeric" });
 }
 
 export function statusBanner(status: string, balance: number) {

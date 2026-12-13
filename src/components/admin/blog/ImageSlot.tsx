@@ -4,7 +4,10 @@
 import { useState } from "react";
 import { ImagePlus } from "lucide-react";
 import { publicMediaUrl } from "@/lib/constants";
-import { MediaPicker } from "@/components/admin/blog/MediaPicker";
+import {
+  MediaPicker,
+  type PickedMedia,
+} from "@/components/admin/blog/MediaPicker";
 
 export function ImageSlot({
   label,
@@ -14,7 +17,7 @@ export function ImageSlot({
 }: {
   label: string;
   value: string;
-  onChange: (path: string) => void;
+  onChange: (path: string, image?: PickedMedia) => void;
   aspect?: string;
 }) {
   const [open, setOpen] = useState(false);
@@ -64,7 +67,7 @@ export function ImageSlot({
         onClose={() => setOpen(false)}
         onPick={(items) => {
           setOpen(false);
-          if (items[0]) onChange(items[0].path);
+          if (items[0]) onChange(items[0].path, items[0]);
         }}
       />
     </div>

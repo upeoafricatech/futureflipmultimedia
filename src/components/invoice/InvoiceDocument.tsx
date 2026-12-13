@@ -1,6 +1,6 @@
 "use client";
 
-import { formatKesMoney } from "@/lib/constants";
+import { formatSleMoney } from "@/lib/constants";
 import { formatInvoiceDate, lineAmount, type InvoiceLine } from "@/lib/invoice";
 
 const box =
@@ -164,7 +164,7 @@ export function InvoiceDocument({
                   aria-label="Quantity"
                 />
                 <div className="flex items-center border-l border-[#e5e7eb] px-2 text-sm">
-                  <span className="mr-1 text-muted">KSh</span>
+                  <span className="mr-1 text-muted">SLE</span>
                   <input
                     className="w-full outline-none"
                     type="number"
@@ -176,7 +176,7 @@ export function InvoiceDocument({
                   />
                 </div>
                 <div className="relative flex items-center justify-end border-l border-[#e5e7eb] px-3 text-sm tabular-nums">
-                  {formatKesMoney(lineAmount(line))}
+                  {formatSleMoney(lineAmount(line))}
                   <button
                     type="button"
                     className="absolute -right-2 top-1 hidden h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-ink-900 text-xs text-white group-hover:flex"
@@ -198,8 +198,8 @@ export function InvoiceDocument({
               <>
                 <p className="whitespace-pre-wrap px-3 py-3 text-sm">{line.description}</p>
                 <p className="px-2 py-3 text-center text-sm tabular-nums">{line.qty}</p>
-                <p className="px-2 py-3 text-sm tabular-nums">{formatKesMoney(line.unit)}</p>
-                <p className="px-3 py-3 text-right text-sm tabular-nums">{formatKesMoney(lineAmount(line))}</p>
+                <p className="px-2 py-3 text-sm tabular-nums">{formatSleMoney(line.unit)}</p>
+                <p className="px-3 py-3 text-right text-sm tabular-nums">{formatSleMoney(lineAmount(line))}</p>
               </>
             )}
           </div>
@@ -255,7 +255,7 @@ export function InvoiceDocument({
         </div>
 
         <div className="text-sm">
-          <Row label="Subtotal" value={formatKesMoney(values.subtotal)} />
+          <Row label="Subtotal" value={formatSleMoney(values.subtotal)} />
           {values.showDiscount ? (
             <div className="flex items-center justify-between gap-2 border-b border-[#e5e7eb] py-2">
               <span>Discount</span>
@@ -267,7 +267,7 @@ export function InvoiceDocument({
                     onChange={(e) => set({ discountKind: e.target.value as "amount" | "percent" })}
                     aria-label="Discount type"
                   >
-                    <option value="amount">KSh</option>
+                    <option value="amount">SLE</option>
                     <option value="percent">%</option>
                   </select>
                   <input
@@ -284,7 +284,7 @@ export function InvoiceDocument({
                   </button>
                 </span>
               ) : (
-                <span className="tabular-nums">-{formatKesMoney(values.discount)}</span>
+                <span className="tabular-nums">-{formatSleMoney(values.discount)}</span>
               )}
             </div>
           ) : null}
@@ -303,13 +303,13 @@ export function InvoiceDocument({
                     aria-label="Tax percent"
                   />
                   <span className="text-muted">%</span>
-                  <span className="w-20 text-right tabular-nums">{formatKesMoney(values.tax)}</span>
+                  <span className="w-20 text-right tabular-nums">{formatSleMoney(values.tax)}</span>
                   <button type="button" className="cursor-pointer text-muted" onClick={() => set({ showTax: false, taxPercent: 0 })} aria-label="Remove tax">
                     ×
                   </button>
                 </span>
               ) : (
-                <span className="tabular-nums">{formatKesMoney(values.tax)}</span>
+                <span className="tabular-nums">{formatSleMoney(values.tax)}</span>
               )}
             </div>
           ) : null}
@@ -332,7 +332,7 @@ export function InvoiceDocument({
                   </button>
                 </span>
               ) : (
-                <span className="tabular-nums">{formatKesMoney(values.shipping)}</span>
+                <span className="tabular-nums">{formatSleMoney(values.shipping)}</span>
               )}
             </div>
           ) : null}
@@ -357,13 +357,13 @@ export function InvoiceDocument({
           ) : null}
           <div className="flex items-center justify-between py-2 font-semibold">
             <span>Total</span>
-            <span className="tabular-nums">{formatKesMoney(values.total)}</span>
+            <span className="tabular-nums">{formatSleMoney(values.total)}</span>
           </div>
           <div className="flex items-center justify-between gap-2 border-t border-[#e5e7eb] py-2">
             <span>Amount Paid</span>
             {edit ? (
               <span className="flex items-center gap-1">
-                <span className="text-muted">KSh</span>
+                <span className="text-muted">SLE</span>
                 <input
                   className="w-28 rounded-[5px] border border-[#e5e7eb] px-2 py-1 text-right"
                   type="number"
@@ -375,12 +375,12 @@ export function InvoiceDocument({
                 />
               </span>
             ) : (
-              <span className="tabular-nums">{formatKesMoney(values.amountPaid)}</span>
+              <span className="tabular-nums">{formatSleMoney(values.amountPaid)}</span>
             )}
           </div>
           <div className="flex items-center justify-between py-2 font-display text-base font-bold">
             <span>Balance Due</span>
-            <span className="tabular-nums">{formatKesMoney(values.balance)}</span>
+            <span className="tabular-nums">{formatSleMoney(values.balance)}</span>
           </div>
         </div>
       </div>

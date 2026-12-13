@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import {
   ArrowUpRight,
+  ChevronRight,
   Check,
   CloudUpload,
   Disc3,
@@ -213,13 +214,19 @@ function Editor({ page }: { page: Page }) {
                 window.scrollTo(0, 0);
               }}
               className={cn(
-                "min-h-11 rounded-lg px-3 text-left text-sm font-medium",
+                "flex min-h-11 items-center justify-between gap-1 rounded-lg px-3 text-left text-sm font-medium transition-colors",
                 section === key
-                  ? "bg-brand-50 text-brand-600"
+                  ? "bg-pl-purple text-paper"
                   : "text-body hover:bg-white",
               )}
             >
               {sections[key]}
+              {section === key && (
+                <ChevronRight
+                  aria-hidden
+                  className="size-4 shrink-0 text-mic-gold"
+                />
+              )}
             </button>
           ))}
           <span className="mt-3 border-t border-line px-3 pt-3 text-xs text-muted">
@@ -227,7 +234,10 @@ function Editor({ page }: { page: Page }) {
           </span>
         </nav>
         <select
-          className={cn(inputClass, "xl:hidden")}
+          className={cn(
+            inputClass,
+            "border-brand-600 bg-brand-100 text-brand-800 xl:hidden",
+          )}
           aria-label="Page section"
           value={section}
           onChange={(e) => setSection(e.target.value)}

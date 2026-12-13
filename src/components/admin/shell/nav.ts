@@ -39,7 +39,7 @@ export type NavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
-  badge?: keyof DeskBadges;
+  badge?: keyof DeskBadges | "tickets";
 };
 
 export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
@@ -96,7 +96,11 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: "Content",
     items: [
-      { href: "/console/events", label: "Events", icon: CalendarDays },
+      {
+        href: "/console/events",
+        label: "Events & scheduling",
+        icon: CalendarDays,
+      },
       { href: "/console/insights", label: "News", icon: Newspaper },
       { href: "/console/media", label: "Media", icon: ImageIcon },
       { href: "/console/videos", label: "Videos", icon: Clapperboard },
@@ -146,6 +150,12 @@ export const MEMBER_GROUPS: typeof NAV_GROUPS = [
     items: [
       { href: "/dashboard/votes", label: "Vote history", icon: Vote },
       { href: "/dashboard/support", label: "My support", icon: HeartHandshake },
+      {
+        href: "/dashboard/tickets",
+        label: "My tickets",
+        icon: Ticket,
+        badge: "tickets",
+      },
       { href: "/dashboard/payments", label: "Payments", icon: Receipt },
     ],
   },

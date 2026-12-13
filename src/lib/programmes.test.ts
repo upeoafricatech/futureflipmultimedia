@@ -69,3 +69,19 @@ it("requires payment instructions, valid amounts and positive limits", () => {
     false,
   );
 });
+
+it("preserves module order and validates titles and YouTube IDs", () => {
+  const modules = [
+    { title: "First", videoId: "JliTptW6Sl0" },
+    { title: "Second", videoId: "p2S98wf2ZYE" },
+  ];
+  expect(classSchema.parse({ ...session, modules }).modules).toEqual(modules);
+  expect(classSchema.parse(session).modules).toEqual([]);
+  for (const change of [{ title: " " }, { videoId: "bad" }])
+    expect(
+      classSchema.safeParse({
+        ...session,
+        modules: [{ ...modules[0], ...change }],
+      }).success,
+    ).toBe(false);
+});

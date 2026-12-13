@@ -16,6 +16,7 @@ const primaryNav = [
   { href: "/watch", label: "Watch" },
   { href: "/vote", label: "Vote" },
   { href: "/news", label: "News" },
+  { href: "/events", label: "Events" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ] as const;

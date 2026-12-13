@@ -68,7 +68,7 @@ export function Broadcasts({
                 {v ? (
                   <>
                     {preview(v)}
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-body">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-body">
                       {v.endsAt
                         ? "Listed until " + sessionTime(v.endsAt)
                         : "Pinned ahead of uploads"}
@@ -89,7 +89,7 @@ export function Broadcasts({
                     </div>
                   </>
                 ) : (
-                  <p className="text-sm text-body">
+                  <p className="text-xs text-body">
                     {slot === "live"
                       ? "The live player links to the Rap Rampage channel."
                       : "Watch follows the latest published videos."}
@@ -162,9 +162,9 @@ export function Broadcasts({
               </label>
             )}
             {mode === "live" && (
-              <p className="col-span-full font-normal text-body">
-                Start the public stream on YouTube first. Ending the listing
-                only removes the live notice on FutureFlip.
+              <p className="col-span-full text-xs font-normal text-body">
+                Start on YouTube first. Ending this listing leaves the stream
+                running.
               </p>
             )}
             <AdminBtn
@@ -192,7 +192,7 @@ export function Broadcasts({
             <h2 className="text-lg font-semibold">
               {feed.fallback ? "Channel highlights" : "Latest from Rap Rampage"}
             </h2>
-            <p className="text-sm text-body">
+            <p className="text-xs text-body">
               {feed.fallback
                 ? "YouTube is unavailable. Showing saved highlights."
                 : "New uploads appear automatically. The feed refreshes every five minutes."}

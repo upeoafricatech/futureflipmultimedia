@@ -1,5 +1,10 @@
 "use server";
 
+import { headers } from "next/headers";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { createPublicClient } from "@/lib/console-supabase/server";
+import { rateLimit, verifyTurnstile } from "@/lib/notify";
 import { enquirySchema } from "@/features/content/schema";
 
 export type EnquiryField = "name" | "contact" | "topic" | "detail" | "message";
@@ -51,17 +56,90 @@ export async function submitEnquiry(
     };
   }
 
-  // Validated only. Nothing is stored.
-  // TODO: Verify Cloudflare Turnstile with TURNSTILE_SECRET_KEY before accept.
-  // Turnstile is not live. Do not tell the visitor that spam protection ran.
-  // TODO: Insert into public.enquiries (name, contact, topic, message, handled_at).
-  // detail and updatesOptIn are collected here; fold detail into message until a column exists.
-  void parsed.data;
-
+  const v = parsed.data;
+  const problem = await storeSubmission(
+    {
+      p_contact: v.contact,
+      p_name: v.name,
+      p_topic: v.topic,
+      p_detail: v.detail ?? "",
+      p_message: v.message,
+      p_opt_in: v.updatesOptIn,
+    },
+    readText(formData, "challenge"),
+  );
+  if (problem) return { status: "error", fieldErrors: {}, message: problem };
   return {
     status: "accepted",
-    message:
-      "Thank you for contacting us. Our team will get in touch with you within 24 hours.",
+    message: "Your message has been received.",
     fieldErrors: {},
   };
+}
+
+async function storeSubmission(
+  data: {
+    p_contact: string;
+    p_topic: string;
+    p_name: string;
+    p_detail: string;
+    p_message: string;
+    p_opt_in: boolean;
+  },
+  token: string,
+) {
+  const action = data.p_topic ? "contact" : "newsletter";
+  const h = await headers();
+  const ip =
+    h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    h.get("x-real-ip") ||
+    "local";
+  if (!rateLimit(action + ":" + ip))
+    return "Too many requests. Please try again in a few minutes.";
+  if (
+    (process.env.TURNSTILE_SECRET_KEY ||
+      process.env.TURNSTILE_SECRET ||
+      process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) &&
+    !(await verifyTurnstile(token, ip, action))
+  )
+    return "Please complete the spam check and try again.";
+  const failure = "We couldn't save this. Try again in a moment.";
+  try {
+    const { error } = await createPublicClient().rpc(
+      "submit_public_form",
+      data,
+    );
+    if (error) return failure;
+  } catch {
+    return failure;
+  }
+  if (data.p_topic) revalidatePath("/console/leads");
+  if (data.p_opt_in) revalidatePath("/console/newsletter");
+  revalidatePath("/console");
+  return "";
+}
+
+export async function subscribeToUpdates(raw: unknown) {
+  const result = z
+    .object({
+      email: z
+        .string()
+        .trim()
+        .max(254)
+        .pipe(z.email())
+        .transform((v) => v.toLowerCase()),
+      token: z.string().max(2048),
+    })
+    .safeParse(raw);
+  if (!result.success) return "Enter a valid email address.";
+  return storeSubmission(
+    {
+      p_contact: result.data.email,
+      p_topic: "",
+      p_name: "",
+      p_detail: "",
+      p_message: "",
+      p_opt_in: true,
+    },
+    result.data.token,
+  );
 }

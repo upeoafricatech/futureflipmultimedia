@@ -37,7 +37,7 @@ export default async function EditInsightPage({
     >
       {data.deleted_at ? (
         <p className="mb-4 rounded-[5px] border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-ink-900">
-          This article is in the trash. Restore it from the blog list before it
+          This article is in the trash. Restore it from the News list before it
           can go live again.
         </p>
       ) : null}

@@ -4,7 +4,7 @@ import type { PriceCurrency } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const CHOICES: { code: PriceCurrency; label: string }[] = [
-  { code: "KES", label: "Kenyan shillings" },
+  { code: "SLE", label: "Sierra Leone leones" },
   { code: "USD", label: "US dollars" },
 ];
 
@@ -45,9 +45,9 @@ export function CurrencyPicker({
         })}
       </div>
       <p className="mt-1.5 text-xs text-muted">
-        {value === "KES"
-          ? "Get it now sends an M-Pesa prompt for this amount."
-          : "Shown in US dollars. M-Pesa checkout stays on shilling prices."}
+        {value === "SLE"
+          ? "Shown in Sierra Leone leones."
+          : "Shown in US dollars."}
       </p>
     </div>
   );

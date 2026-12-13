@@ -55,6 +55,6 @@ The additional FutureFlip menu entries reserve routes for site controls, shows a
 
 - No production changes or DNS changes are part of the local setup.
 - Imported publishing controls save console records. The public site still uses its existing content sources. Connect curated public queries and preview routes before using publishing, social webhooks or indexing for live content.
-- The imported commerce tools retain the source currency model and optional IntaSend integration. Do not use for live collection until FutureFlip currency, checkout, receipt, download and provider callbacks are implemented and tested.
+- Ticket checkout uses Console > Billing. See docs/MONIME.md for sandbox configuration.
 - Configure a verified sender and RESEND_API_KEY before sending email. Check unsubscribe, invoice and event links in staging first.
 - Test uploaded media against local Supabase Storage with both owner and editor roles. Check private downloads separately.

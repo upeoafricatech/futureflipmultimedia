@@ -5,7 +5,7 @@ import { ManageTable, type DeskItem } from "@/components/admin/ManageTable";
 import { billedTotal } from "@/components/admin/house/invoices";
 import { formatDay } from "@/components/admin/studio/format";
 import { getStaff } from "@/lib/cms";
-import { formatKes } from "@/lib/constants";
+import { formatSle } from "@/lib/constants";
 
 const TABS = [
   { id: "all", label: "All" },
@@ -56,7 +56,7 @@ export default async function ClientsListPage({
       details: [
         row.billing_email || "-",
         row.phone || "-",
-        list.length ? `${list.length} · ${formatKes(billedTotal(list))}` : "-",
+        list.length ? `${list.length} · ${formatSle(billedTotal(list))}` : "-",
       ],
       quickName: row.name,
       quickSlug: row.slug,

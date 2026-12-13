@@ -391,7 +391,7 @@ export function SettingsForm({
               className={cn(
                 "flex w-full min-w-0 items-center gap-2.5 rounded-[5px] px-3 py-2 text-left text-[13px] font-medium transition-colors",
                 section === "profile"
-                  ? "bg-brand-50 text-brand-700"
+                  ? "bg-pl-purple text-paper"
                   : "text-body hover:bg-surface-3 hover:text-ink-900",
               )}
             >
@@ -411,7 +411,7 @@ export function SettingsForm({
                   className={cn(
                     "flex w-full min-w-0 items-center gap-2.5 rounded-[5px] px-3 py-2 text-left text-[13px] font-medium transition-colors",
                     on
-                      ? "bg-brand-50 text-brand-700"
+                      ? "bg-pl-purple text-paper"
                       : "text-body hover:bg-surface-3 hover:text-ink-900",
                   )}
                 >
@@ -419,7 +419,7 @@ export function SettingsForm({
                   <span className="min-w-0">{s.label}</span>
                   {dirty(s.keys) ? (
                     <span
-                      className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500"
+                      className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-mic-gold"
                       aria-label="Unsaved"
                     />
                   ) : null}
@@ -512,7 +512,7 @@ export function SettingsForm({
                   rows={3}
                   value={form.payment_note}
                   disabled={ro}
-                  placeholder="M-Pesa Paybill 000000, account INV number"
+                  placeholder="Include your invoice number as the payment reference"
                   onChange={(e) => set("payment_note", e.target.value)}
                 />
               </Field>

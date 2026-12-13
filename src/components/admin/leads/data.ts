@@ -30,6 +30,8 @@ export function statusTone(status: string): PillTone {
 }
 
 export function formName(lead: Lead) {
+  if (lead.source === "contact_form" && lead.services?.length)
+    return lead.services[0];
   const d = lead.details as { form?: unknown } | null;
   return typeof d?.form === "string" && d.form
     ? d.form

@@ -37,6 +37,7 @@ const primary = [
   { href: "/masterclass", label: "Masterclass" },
   { href: "/watch", label: "Watch" },
   { href: "/vote", label: "Vote" },
+  { href: "/events", label: "Events" },
 ] as const;
 
 export type SiteViewer = {
@@ -169,11 +170,14 @@ export function SiteHeader({
       <div className="hidden border-b border-paper/10 bg-stage lg:block">
         <div className="mx-auto flex h-9 max-w-[var(--content-max)] items-center justify-between gap-4 px-6 text-xs text-paper/80">
           <nav className="flex items-center gap-5" aria-label="Secondary">
-            {utility.map((item) => (
+            {[...utility, { href: "/events", label: "Events" }].map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="transition-colors hover:text-paper"
+                className={cn(
+                  "transition-colors hover:text-paper",
+                  item.href === "/events" && "xl:hidden",
+                )}
               >
                 {item.label}
               </Link>
@@ -266,7 +270,9 @@ export function SiteHeader({
             ) : (
               <>
                 <JoinButton className="min-h-11 items-center">
-                  <span>Join<span className="max-[360px]:sr-only"> FutureFlip</span></span>
+                  <span>
+                    Join<span className="max-[360px]:sr-only"> FutureFlip</span>
+                  </span>
                 </JoinButton>
                 <Link
                   href="/login"

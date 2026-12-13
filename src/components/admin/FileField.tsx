@@ -86,7 +86,7 @@ export function FileField({
 
   return (
     <div>
-      <span className="mb-1.5 block text-[13px] font-medium text-ink-900">
+      <span className="desk-label mb-1.5 block">
         {label}
       </span>
       <div

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { createClient } from "@/lib/console-supabase/client";
+import { usePathname, useRouter } from "next/navigation";
 import {
   useId,
   useCallback,
@@ -52,12 +53,71 @@ function readNav() {
 }
 
 export function AdminShell({
+  nextExpiry,
+  ticketCount = 0,
+  eventCount = 0,
   profile,
   badges,
   children,
 }: (
   { profile: Profile; badges: DeskBadges } | { profile?: never; badges?: never }
-) & { children: React.ReactNode }) {
+) & {
+  children: React.ReactNode;
+  eventCount?: number;
+  ticketCount?: number;
+  nextExpiry?: number;
+}) {
+  const router = useRouter();
+  const staff = !!profile;
+  useEffect(() => {
+    // Refresh only when a new enquiry changes the count, or a member returns.
+    let stopped = false,
+      pending = false;
+    const check = async () => {
+      if (document.hidden || pending) return;
+      if (!staff) {
+        router.refresh();
+        return;
+      }
+      pending = true;
+      try {
+        const { count, error } = await createClient()
+          .from("leads")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "new");
+        if (!stopped && !error && count !== badges?.inbox) router.refresh();
+      } finally {
+        pending = false;
+      }
+    };
+    const interval = staff ? window.setInterval(check, 30000) : undefined;
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      stopped = true;
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [staff, badges?.inbox, router]);
+  useEffect(() => {
+    if (staff) return;
+    // Freetown runs on GMT year round.
+    let timer: number;
+    function nextDay() {
+      const now = Date.now();
+      const midnight = 86400000 - (now % 86400000);
+      timer = window.setTimeout(
+        () => {
+          if (!document.hidden) router.refresh();
+          nextDay();
+        },
+        (nextExpiry && nextExpiry > now
+          ? Math.min(midnight, nextExpiry - now)
+          : midnight) + 500,
+      );
+    }
+    nextDay();
+    return () => window.clearTimeout(timer);
+  }, [staff, router, nextExpiry]);
   const groups = profile ? NAV_GROUPS : MEMBER_GROUPS;
   const home = profile ? "/console" : "/dashboard";
   const pathname = usePathname();
@@ -133,6 +193,7 @@ export function AdminShell({
           groups={groups}
           pathname={pathname}
           badges={badges}
+          ticketCount={ticketCount}
           collapsed={collapsed}
         />
       </aside>
@@ -213,10 +274,15 @@ export function AdminShell({
             <div className="ml-auto flex items-center gap-1">
               <Link
                 href="/dashboard/notifications"
-                className="p-3"
-                aria-label="Notifications"
+                className="relative p-3"
+                aria-label={"Notifications, " + eventCount + " unread events"}
               >
                 <Bell size={18} />
+                {eventCount > 0 && (
+                  <span className="absolute right-0 top-0 min-w-5 rounded-full bg-brand-600 px-1 text-center text-xs font-semibold leading-5 text-white">
+                    {eventCount}
+                  </span>
+                )}
               </Link>
               <form action="/auth/sign-out" method="post">
                 <button
@@ -262,6 +328,7 @@ export function AdminShell({
               groups={groups}
               pathname={pathname}
               badges={badges}
+              ticketCount={ticketCount}
               collapsed={false}
               onNavigate={() => setMobileNav(false)}
             />
@@ -275,6 +342,7 @@ export function AdminShell({
 
 function ConsoleNav({
   groups,
+  ticketCount,
   pathname,
   badges,
   collapsed,
@@ -282,10 +350,17 @@ function ConsoleNav({
 }: {
   pathname: string;
   groups: typeof NAV_GROUPS;
+  ticketCount: number;
   badges?: DeskBadges;
   collapsed: boolean;
   onNavigate?: () => void;
 }) {
+  const countFor = (item: (typeof groups)[number]["items"][number]) =>
+    item.badge === "tickets"
+      ? ticketCount
+      : item.badge && badges
+        ? badges[item.badge]
+        : 0;
   return (
     <nav
       className="desk-nav min-h-0 flex-1 overflow-y-auto overscroll-contain pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
@@ -304,21 +379,22 @@ function ConsoleNav({
             group.items.some((item) => isActive(pathname, item.href)) ||
             (group.label === "Programmes" && pathname === "/console")
           }
-          count={group.items.reduce(
-            (n, item) => n + (badges && item.badge ? badges[item.badge] : 0),
-            0,
-          )}
+          count={group.items.reduce((n, item) => n + countFor(item), 0)}
         >
           {group.items.map((item) => {
             const Icon = item.icon;
             const active = isActive(pathname, item.href);
-            const count = item.badge && badges ? badges[item.badge] : 0;
+            const count = countFor(item);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 title={collapsed ? item.label : undefined}
-                aria-label={collapsed ? item.label : undefined}
+                aria-label={
+                  collapsed
+                    ? item.label + (count ? " (" + count + ")" : "")
+                    : undefined
+                }
                 aria-current={active ? "page" : undefined}
                 onClick={onNavigate}
                 className={cn(
@@ -340,15 +416,24 @@ function ConsoleNav({
                 {collapsed ? (
                   count > 0 ? (
                     <span
-                      className="absolute right-2.5 top-1.5 h-1.5 w-1.5 rounded-full bg-brand-400"
+                      className="absolute -right-1 -top-1 min-w-4 rounded-full bg-paper px-1 text-center text-[11px] font-bold text-night"
                       aria-hidden
-                    />
+                    >
+                      {count > 99 ? "99+" : count}
+                    </span>
                   ) : null
                 ) : (
                   <>
                     <span className="flex-1">{item.label}</span>
                     {count > 0 ? (
-                      <span className="min-w-5 rounded-[5px] bg-white/15 px-1.5 text-center font-display text-[10px] font-semibold tabular-nums">
+                      <span
+                        className={cn(
+                          "min-w-6 rounded-[5px] px-1.5 text-center text-xs leading-6 font-bold tabular-nums",
+                          active
+                            ? "bg-night text-paper"
+                            : "bg-mic-gold text-night",
+                        )}
+                      >
                         {count}
                       </span>
                     ) : null}

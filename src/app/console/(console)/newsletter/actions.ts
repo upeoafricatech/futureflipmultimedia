@@ -34,6 +34,8 @@ function escapeHtml(value: string) {
 
 function refresh() {
   revalidatePath("/console/newsletter");
+  revalidatePath("/console");
+  revalidatePath("/dashboard/notifications");
 }
 
 export async function addSubscriber(emailRaw: string) {
@@ -46,30 +48,19 @@ export async function addSubscriber(emailRaw: string) {
     return { ok: false as const, error: "Enter a valid email address." };
 
   const supabase = await createClient();
-  const { data: existing } = await supabase
+  const { error } = await supabase
     .from("newsletter_subscribers")
-    .select("id")
-    .eq("email", email)
-    .maybeSingle();
-
-  const write = existing
-    ? supabase
-        .from("newsletter_subscribers")
-        .update({
-          status: "subscribed",
-          unsubscribed_at: null,
-          source: "console",
-        })
-        .eq("id", existing.id)
-    : supabase
-        .from("newsletter_subscribers")
-        .insert({ email, status: "subscribed", source: "console" });
-
-  const { error } = await write;
+    .insert({ email, status: "subscribed", source: "console" });
+  if (error?.code === "23505")
+    return {
+      ok: false as const,
+      error:
+        "Already listed. Check the address under All before changing its status.",
+    };
   if (error)
     return { ok: false as const, error: "Could not add that address." };
   refresh();
-  return { ok: true as const, already: Boolean(existing) };
+  return { ok: true as const };
 }
 
 export async function setSubscriberStatus(
@@ -172,7 +163,7 @@ export async function sendCampaign(input: {
       .select("title, slug, excerpt")
       .eq("id", input.refId)
       .is("deleted_at", null)
-      .not("published_at", "is", null)
+      .lte("published_at", new Date().toISOString())
       .maybeSingle();
     if (!data)
       return { ok: false as const, error: "That article is not live." };
@@ -183,13 +174,13 @@ export async function sendCampaign(input: {
   if (input.kind === "event" && input.refId) {
     const { data } = await supabase
       .from("events")
-      .select("title, slug, summary")
+      .select("title, slug, summary,cancelled")
       .eq("id", input.refId)
       .is("deleted_at", null)
-      .not("published_at", "is", null)
+      .lte("published_at", new Date().toISOString())
       .maybeSingle();
     if (!data) return { ok: false as const, error: "That event is not live." };
-    heading = data.title;
+    heading = (data.cancelled ? "Cancelled · " : "") + data.title;
     linkUrl = `${company.domain}/events/${data.slug}`;
     linkLabel = "View the event";
   }
@@ -199,10 +190,15 @@ export async function sendCampaign(input: {
     .select("email, unsubscribe_token")
     .eq("status", "subscribed")
     .order("created_at", { ascending: true })
-    .limit(500);
+    .limit(501);
   if (listError)
     return { ok: false as const, error: "Could not read the mailing list." };
   const recipients = people ?? [];
+  if (recipients.length > 500)
+    return {
+      ok: false as const,
+      error: "Sending is limited to 500 recipients. No messages sent.",
+    };
   if (!recipients.length)
     return { ok: false as const, error: "There is nobody subscribed yet." };
 
@@ -211,7 +207,7 @@ export async function sendCampaign(input: {
   const introHtml = escapeHtml(intro).replace(/\n/g, "<br>");
 
   async function deliver(person: { email: string; unsubscribe_token: string }) {
-    const unsubscribe = `${company.domain}/api/newsletter/unsubscribe?token=${person.unsubscribe_token}`;
+    const unsubscribe = `${company.domain}/unsubscribe?token=${person.unsubscribe_token}`;
     const body = `${introHtml}<br><br><a href="${unsubscribe}" style="color:#6b7583">Unsubscribe</a>`;
     try {
       const result = await new Resend(key).emails.send({

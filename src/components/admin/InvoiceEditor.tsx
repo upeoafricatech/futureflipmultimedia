@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/console-supabase/client";
-import { formatKesMoney, publicMediaUrl } from "@/lib/constants";
+import { formatSleMoney, publicMediaUrl } from "@/lib/constants";
 import { company } from "@/lib/content";
 import {
   composeBillTo,
@@ -34,7 +34,6 @@ import {
   invoiceTone,
   paymentLabel,
   paymentTone,
-  toMsisdn,
   todayFreetown,
 } from "@/components/admin/money/format";
 import { cn } from "@/lib/utils";
@@ -88,9 +87,7 @@ export function InvoiceEditor({
     initial?.bill_phone || lead?.phone || preset?.phone || "",
   );
   const [status, setStatus] = useState(initial?.status || "draft");
-  const [stkPhone, setStkPhone] = useState(
-    toMsisdn(initial?.bill_phone || lead?.phone || preset?.phone) || "254",
-  );
+
   const [msg, setMsg] = useState<Msg>(null);
   const [busy, setBusy] = useState(false);
   const [doc, setDoc] = useState<
@@ -137,7 +134,7 @@ export function InvoiceEditor({
     amountPaid: Number(initial?.amount_paid_kes || 0),
   }));
 
-  // The send API and the IntaSend webhook change status and amount paid on the server.
+  // Server actions change status and amount paid on the server.
   const [seenUpdate, setSeenUpdate] = useState(initial?.updated_at);
   if (initial && initial.updated_at !== seenUpdate) {
     setSeenUpdate(initial.updated_at);
@@ -362,17 +359,6 @@ export function InvoiceEditor({
       setStatus("sent");
   }
 
-  async function collect() {
-    if (!initial) return;
-    const msisdn = toMsisdn(stkPhone);
-    if (!msisdn) return fail("Use a Safaricom number like 0712 345 678.");
-    await post(
-      "/api/admin/invoices/collect",
-      { invoiceId: initial.id, phone: msisdn },
-      "M-Pesa prompt sent.",
-    );
-  }
-
   return (
     <AdminPage
       title={initial ? initial.number : "New invoice"}
@@ -446,7 +432,6 @@ export function InvoiceEditor({
                         if (c.billing_email) setBillEmail(c.billing_email);
                         if (c.phone) {
                           setBillPhone(c.phone);
-                          setStkPhone(toMsisdn(c.phone) || c.phone);
                         }
                       }
                     }}
@@ -495,7 +480,7 @@ export function InvoiceEditor({
           {initial ? (
             <Panel
               title="Get paid"
-              meta={`Balance ${formatKesMoney(totals.balance)}`}
+              meta={`Balance ${formatSleMoney(totals.balance)}`}
             >
               <div className="space-y-3">
                 {!settled ? (
@@ -522,29 +507,7 @@ export function InvoiceEditor({
                       : "This invoice is void."}
                   </p>
                 )}
-                {!settled && totals.balance > 0 ? (
-                  <form
-                    className="border-t border-line pt-3"
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      collect();
-                    }}
-                  >
-                    <Field label="M-Pesa number">
-                      <div className="flex gap-2">
-                        <input
-                          className={inputClass}
-                          inputMode="tel"
-                          value={stkPhone}
-                          onChange={(e) => setStkPhone(e.target.value)}
-                        />
-                        <AdminBtn type="submit" disabled={busy}>
-                          Prompt
-                        </AdminBtn>
-                      </div>
-                    </Field>
-                  </form>
-                ) : null}
+
                 {initial.sent_at ? (
                   <p className="text-xs text-muted">
                     Last emailed {formatWhen(initial.sent_at)}
@@ -574,7 +537,7 @@ export function InvoiceEditor({
                 </ul>
               ) : (
                 <p className="px-5 pb-4 text-[13px] text-muted">
-                  No M-Pesa payments yet.
+                  No payments yet.
                 </p>
               )}
             </Panel>

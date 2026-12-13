@@ -7,9 +7,8 @@ import { feeLabel, sessionTime, type Contestant } from "@/lib/programmes";
 import { phase, shows, standings, type Ballot, type Round } from "@/lib/voting";
 import {
   Filter,
-  FormActions,
+  GuidedForm,
   panel,
-  formClass,
   pill,
   useMutation,
 } from "../editor-controls";
@@ -392,11 +391,19 @@ function Editor({
   const ids = roster.filter((c) => choices.includes(c.id)).map((c) => c.id);
   const live = seasons.find((s) => s.id === season)?.live;
   return (
-    <form
-      className={formClass}
-      onSubmit={(e) => {
-        e.preventDefault();
-        const f = new FormData(e.currentTarget);
+    <GuidedForm
+      title={item ? "Edit round" : "Create voting round"}
+      steps={["Round", "Lineup", "Pricing", "Schedule"]}
+      issues={[
+        "",
+        (!live && "Publish this season first.") ||
+          (ids.length < 2 && "Select at least two contestants."),
+      ]}
+      busy={busy}
+      cancel={close}
+      label={publish ? "Publish round" : "Save draft"}
+      error={error}
+      onSave={(f) => {
         if (
           publish &&
           !window.confirm(
@@ -427,186 +434,185 @@ function Editor({
         );
       }}
     >
-      <h2 className="col-span-full text-xl font-semibold">
-        {item ? "Edit round" : "Create voting round"}
-      </h2>
-      <label>
-        Show
-        <select
-          className={inputClass}
-          value={show}
-          onChange={(e) => {
-            setShow(e.target.value);
-            setSeason("");
-            setChoices([]);
-          }}
-        >
-          {Object.entries(shows).map(([id, name]) => (
-            <option value={id} key={id}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Season
-        <select
-          required
-          className={inputClass}
-          value={season}
-          onChange={(e) => {
-            setSeason(e.target.value);
-            setChoices([]);
-          }}
-        >
-          <option value="">Choose a season</option>
-          {seasons
-            .filter((s) => s.slug === show)
-            .map((s) => (
-              <option value={s.id} key={s.id}>
-                {s.label}
-                {s.live ? "" : " · Off page"}
+      <>
+        <label>
+          Show
+          <select
+            className={inputClass}
+            value={show}
+            onChange={(e) => {
+              setShow(e.target.value);
+              setSeason("");
+              setChoices([]);
+            }}
+          >
+            {Object.entries(shows).map(([id, name]) => (
+              <option value={id} key={id}>
+                {name}
               </option>
             ))}
-        </select>
-      </label>
-      <label className="col-span-full">
-        Round title
-        <input
-          className={inputClass}
-          required
-          name="title"
-          maxLength={120}
-          defaultValue={item?.title}
-        />
-      </label>
-      <label>
-        Opens (GMT)
-        <input
-          className={inputClass}
-          required
-          type="datetime-local"
-          name="opens"
-          defaultValue={item?.opens_at.slice(0, 16)}
-        />
-      </label>
-      <label>
-        Closes (GMT)
-        <input
-          className={inputClass}
-          required
-          type="datetime-local"
-          name="closes"
-          defaultValue={item?.closes_at.slice(0, 16)}
-        />
-      </label>
-      <label>
-        Voting type
-        <select
-          className={inputClass}
-          value={paid ? "paid" : "free"}
-          onChange={(e) => setPaid(e.target.value === "paid")}
-        >
-          <option value="free">Free</option>
-          <option value="paid">Paid · Manual verification</option>
-        </select>
-      </label>
-      <label>
-        Visibility
-        <select
-          className={inputClass}
-          value={publish ? "public" : "draft"}
-          onChange={(e) => setPublish(e.target.value === "public")}
-        >
-          <option value="draft">Draft</option>
-          <option value="public">Public · Follow schedule</option>
-        </select>
-      </label>
-      {paid && (
-        <>
-          <label>
-            Price per vote
-            <input
-              type="number"
-              min="0.01"
-              step="0.01"
-              required
-              name="fee"
-              className={inputClass}
-              defaultValue={item?.fee || ""}
-            />
-          </label>
-          <label>
-            Currency code
-            <input
-              name="currency"
-              className={inputClass}
-              required
-              pattern="[A-Z]{3}"
-              placeholder="SLE"
-              defaultValue={item?.fee ? item.currency : ""}
-            />
-          </label>
-          <label className="col-span-full">
-            Payment instructions
-            <textarea
-              className={inputClass}
-              name="instructions"
-              required
-              rows={3}
-              maxLength={1200}
-              defaultValue={item?.instructions}
-              placeholder="Include the accepted payment methods and recipient details."
-            />
-          </label>
-        </>
-      )}
-      <div className="col-span-full">
-        <h3 className="text-lg font-semibold">
-          Contestants · {ids.length} selected
-        </h3>
-        <p className="my-2 font-normal text-body">
-          {!season
-            ? "Choose a season to load its lineup."
-            : roster.length < 2
-              ? "Publish at least two contestants in this season."
-              : !live
-                ? "Publish the season on its show page before publishing this ballot."
-                : "Select at least two contestants. Each verified member gets one final vote."}
-        </p>
-        <div className="grid gap-2 lg:grid-cols-2">
-          {roster.map((c) => (
-            <label
-              key={c.id}
-              className="cursor-pointer grid-cols-[auto_1fr_auto] items-center rounded-lg border border-line p-3 has-checked:border-brand-500 has-checked:bg-brand-50"
-            >
-              <Thumb src={c.photo_src} className="size-11" />
-              <span className="break-words">
-                {c.stage_name}
-                <span className="block text-xs text-body">{c.act_type}</span>
-              </span>
+          </select>
+        </label>
+        <label>
+          Season
+          <select
+            required
+            className={inputClass}
+            value={season}
+            onChange={(e) => {
+              setSeason(e.target.value);
+              setChoices([]);
+            }}
+          >
+            <option value="">Choose a season</option>
+            {seasons
+              .filter((s) => s.slug === show)
+              .map((s) => (
+                <option value={s.id} key={s.id}>
+                  {s.label}
+                  {s.live ? "" : " · Off page"}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label className="col-span-full">
+          Round title
+          <input
+            className={inputClass}
+            required
+            name="title"
+            maxLength={120}
+            defaultValue={item?.title}
+          />
+        </label>
+      </>
+      <>
+        <div className="col-span-full">
+          <h3 className="text-lg font-semibold">
+            Contestants · {ids.length} selected
+          </h3>
+          <p className="my-2 text-xs font-normal text-body">
+            {!season
+              ? "Choose a season to load its lineup."
+              : roster.length < 2
+                ? "Publish at least two contestants in this season."
+                : !live
+                  ? "Publish the season on its show page before publishing this ballot."
+                  : "Select at least two contestants."}
+          </p>
+          <div className="grid gap-2 lg:grid-cols-2">
+            {roster.map((c) => (
+              <label
+                key={c.id}
+                className="cursor-pointer grid-cols-[auto_1fr_auto] items-center rounded-lg border border-line p-3 has-checked:border-brand-500 has-checked:bg-brand-50"
+              >
+                <Thumb src={c.photo_src} className="size-11" />
+                <span className="break-words">
+                  {c.stage_name}
+                  <span className="block text-xs text-body">{c.act_type}</span>
+                </span>
+                <input
+                  className="size-5 accent-brand-500"
+                  type="checkbox"
+                  checked={ids.includes(c.id)}
+                  onChange={(e) =>
+                    setChoices(
+                      e.target.checked
+                        ? [...ids, c.id]
+                        : ids.filter((x) => x !== c.id),
+                    )
+                  }
+                />
+              </label>
+            ))}
+          </div>
+        </div>
+      </>
+      <>
+        <label>
+          Voting type
+          <select
+            className={inputClass}
+            value={paid ? "paid" : "free"}
+            onChange={(e) => setPaid(e.target.value === "paid")}
+          >
+            <option value="free">Free</option>
+            <option value="paid">Paid · Manual verification</option>
+          </select>
+        </label>
+        {paid && (
+          <>
+            <label>
+              Price per vote
               <input
-                className="size-5 accent-brand-500"
-                type="checkbox"
-                checked={ids.includes(c.id)}
-                onChange={(e) =>
-                  setChoices(
-                    e.target.checked
-                      ? [...ids, c.id]
-                      : ids.filter((x) => x !== c.id),
-                  )
-                }
+                type="number"
+                min="0.01"
+                step="0.01"
+                required
+                name="fee"
+                className={inputClass}
+                defaultValue={item?.fee || ""}
               />
             </label>
-          ))}
-        </div>
-      </div>
-      <FormActions
-        busy={busy}
-        cancel={close}
-        label={publish ? "Publish round" : "Save draft"}
-        error={error}
-      />
-    </form>
+            <label>
+              Currency code
+              <input
+                name="currency"
+                className={inputClass}
+                required
+                pattern="[A-Z]{3}"
+                placeholder="SLE"
+                defaultValue={item?.fee ? item.currency : ""}
+              />
+            </label>
+            <label className="col-span-full">
+              Payment instructions
+              <textarea
+                className={inputClass}
+                name="instructions"
+                required
+                rows={3}
+                maxLength={1200}
+                defaultValue={item?.instructions}
+                placeholder="Include the accepted payment methods and recipient details."
+              />
+            </label>
+          </>
+        )}
+      </>
+      <>
+        <label>
+          Opens (GMT)
+          <input
+            className={inputClass}
+            required
+            type="datetime-local"
+            name="opens"
+            defaultValue={item?.opens_at.slice(0, 16)}
+          />
+        </label>
+        <label>
+          Closes (GMT)
+          <input
+            className={inputClass}
+            required
+            type="datetime-local"
+            name="closes"
+            defaultValue={item?.closes_at.slice(0, 16)}
+          />
+        </label>
+        <label>
+          Visibility
+          <select
+            className={inputClass}
+            value={publish ? "public" : "draft"}
+            onChange={(e) => setPublish(e.target.value === "public")}
+          >
+            <option value="draft">Draft</option>
+            <option value="public">Public · Follow schedule</option>
+          </select>
+        </label>
+      </>
+    </GuidedForm>
   );
 }

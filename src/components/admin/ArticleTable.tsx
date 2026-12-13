@@ -146,10 +146,6 @@ export function ArticleTable({
   function saveQuick(event: React.FormEvent) {
     event.preventDefault();
     if (!quick) return;
-    const published_at =
-      quick.status === "draft" || !quick.scheduleAt
-        ? null
-        : new Date(quick.scheduleAt).toISOString();
     if (
       quick.status !== "draft" &&
       quick.scheduleAt &&
@@ -158,6 +154,10 @@ export function ArticleTable({
       setQuickError("That date is not valid.");
       return;
     }
+    const published_at =
+      quick.status === "draft" || !quick.scheduleAt
+        ? null
+        : new Date(quick.scheduleAt).toISOString();
     setQuickError("");
     run(
       () =>
@@ -237,8 +237,8 @@ export function ArticleTable({
       ) : null}
 
       <div className="overflow-x-auto rounded-[5px] border border-line bg-white">
-        <table className="w-full text-left text-sm" style={{ minWidth: 760 }}>
-          <thead>
+        <table className="w-full text-left text-sm max-lg:block lg:min-w-[760px]">
+          <thead className="max-lg:hidden">
             <tr className="border-b border-line bg-surface-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
               {headers.map((header) => (
                 <th
@@ -268,7 +268,7 @@ export function ArticleTable({
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-lg:block">
             {rows.length === 0 ? (
               <tr>
                 <td
@@ -284,7 +284,7 @@ export function ArticleTable({
                 const open = quick?.id === row.id;
                 return (
                   <Fragment key={row.id}>
-                    <tr className="group border-b border-line align-top last:border-0">
+                    <tr className="group border-b border-line align-top last:border-0 max-lg:flex max-lg:flex-wrap max-lg:items-start max-lg:gap-2 max-lg:p-4 max-lg:[&>td]:p-0">
                       {canEdit ? (
                         <td className="px-4 py-3">
                           <input
@@ -297,16 +297,16 @@ export function ArticleTable({
                           />
                         </td>
                       ) : null}
-                      <td className="max-w-md px-4 py-3">
+                      <td className="max-w-md px-4 py-3 max-lg:min-w-0 max-lg:basis-[85%] max-lg:grow">
                         {canEdit && !trash ? (
                           <Link
                             href={`/console/insights/${row.id}`}
-                            className="block truncate font-medium text-ink-900 hover:text-brand-600"
+                            className="block truncate font-medium max-lg:whitespace-normal max-lg:wrap-anywhere text-ink-900 hover:text-brand-600"
                           >
                             {row.title}
                           </Link>
                         ) : (
-                          <span className="block truncate font-medium text-ink-900">
+                          <span className="block truncate font-medium max-lg:whitespace-normal max-lg:wrap-anywhere text-ink-900">
                             {row.title}
                           </span>
                         )}
@@ -314,9 +314,7 @@ export function ArticleTable({
                           /news/{publicPath(row.slug)}
                         </span>
                         {canEdit ? (
-                          <div
-                            className={`${open ? "flex" : "hidden"} mt-1 flex-wrap items-center text-[12px] group-hover:flex group-focus-within:flex max-sm:flex`}
-                          >
+                          <div className="mt-2 flex flex-wrap items-center gap-y-2 text-[13px]">
                             {trash ? (
                               <>
                                 <button
@@ -411,6 +409,15 @@ export function ArticleTable({
                                     >
                                       View
                                     </a>
+                                    <Link
+                                      href={
+                                        "/console/newsletter/compose?article=" +
+                                        row.id
+                                      }
+                                      className="ml-3 font-medium text-brand-700 hover:underline"
+                                    >
+                                      Prepare newsletter
+                                    </Link>
                                   </>
                                 ) : (
                                   <>
@@ -421,7 +428,7 @@ export function ArticleTable({
                                       |
                                     </span>
                                     <a
-                                      href={`/news/${row.slug}/preview`}
+                                      href={`/console/preview/${row.slug}`}
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       className="font-medium text-ink-900 hover:text-brand-600"
@@ -444,7 +451,7 @@ export function ArticleTable({
                           </a>
                         ) : null}
                       </td>
-                      <td className="px-4 py-3 text-body">
+                      <td className="px-4 py-3 text-body max-lg:text-xs">
                         {row.category || <span className="text-muted">—</span>}
                       </td>
                       <td className="px-4 py-3">
@@ -457,6 +464,7 @@ export function ArticleTable({
                         )}
                       </td>
                       <td className="px-4 py-3">
+                        <span className="text-xs lg:hidden">SEO </span>
                         {row.seo_score == null ? (
                           <span className="text-muted">—</span>
                         ) : (
@@ -479,8 +487,11 @@ export function ArticleTable({
                       </td>
                     </tr>
                     {open && quick ? (
-                      <tr className="border-b border-line bg-surface-2 last:border-0">
-                        <td colSpan={headers.length} className="px-4 py-4">
+                      <tr className="border-b border-line bg-surface-2 last:border-0 max-lg:block">
+                        <td
+                          colSpan={headers.length}
+                          className="px-4 py-4 max-lg:block"
+                        >
                           <form onSubmit={saveQuick}>
                             <div className="grid gap-3 sm:grid-cols-2">
                               <label className="block sm:col-span-2">
@@ -602,7 +613,7 @@ export function ArticleTable({
                                     })
                                   }
                                 />
-                                Featured on the blog
+                                Feature on News and Home
                               </label>
                             </div>
                             {quickError ? (

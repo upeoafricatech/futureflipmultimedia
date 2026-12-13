@@ -16,21 +16,6 @@ import { saveBilling } from "@/app/console/(console)/billing/actions";
 import type { BillingCard, BillingMethodId } from "@/lib/billing";
 
 const COPY: Record<BillingMethodId, { title: string; blurb: string }> = {
-  mpesa: {
-    title: "M-Pesa",
-    blurb:
-      "IntaSend sends the STK prompt. The same keys also cover card checkout.",
-  },
-  card: {
-    title: "Card",
-    blurb:
-      "Visa and Mastercard through the IntaSend checkout. Uses the M-Pesa keys.",
-  },
-  airtel: {
-    title: "Airtel Money",
-    blurb:
-      "Airtel Africa collection. The customer approves a prompt on their phone.",
-  },
   paypal: {
     title: "PayPal",
     blurb:
@@ -42,13 +27,7 @@ const COPY: Record<BillingMethodId, { title: string; blurb: string }> = {
   },
 };
 
-export function BillingDesk({
-  cards,
-  origin,
-}: {
-  cards: BillingCard[];
-  origin: string;
-}) {
+export function BillingDesk({ cards }: { cards: BillingCard[] }) {
   const router = useRouter();
   const [open, setOpen] = useState<BillingMethodId | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -136,63 +115,6 @@ export function BillingDesk({
               {COPY[current.id].blurb} Leave a secret blank to keep the one
               already saved.
             </p>
-            {current.id === "mpesa" ? (
-              <>
-                <Field label="Mode">
-                  <select
-                    className={inputClass}
-                    name="mode"
-                    defaultValue={current.publicConfig.mode || "test"}
-                  >
-                    <option value="test">Test</option>
-                    <option value="live">Live</option>
-                  </select>
-                </Field>
-                <Field label="Publishable key">
-                  <input
-                    className={inputClass}
-                    name="secret.publishable_key"
-                    autoComplete="off"
-                    placeholder={
-                      current.configured
-                        ? "Saved. Leave blank to keep it."
-                        : "ISPubKey_..."
-                    }
-                  />
-                </Field>
-                <Field label="Secret key">
-                  <input
-                    className={inputClass}
-                    name="secret.secret_key"
-                    type="password"
-                    autoComplete="new-password"
-                    placeholder={
-                      current.configured
-                        ? "Saved. Leave blank to keep it."
-                        : "ISSecretKey_..."
-                    }
-                  />
-                </Field>
-                <Field label="Webhook secret">
-                  <input
-                    className={inputClass}
-                    name="secret.webhook_secret"
-                    type="password"
-                    autoComplete="new-password"
-                    placeholder="Optional"
-                  />
-                </Field>
-                <p className="break-all text-xs text-muted">
-                  IntaSend webhook URL: {origin}/api/webhooks/intasend
-                </p>
-              </>
-            ) : null}
-            {current.id === "card" ? (
-              <p className="text-sm text-body">
-                Card checkout uses the IntaSend keys from M-Pesa. Set those up
-                first, then switch card payments on.
-              </p>
-            ) : null}
             {current.id === "paypal" ? (
               <>
                 <Field label="Mode">
@@ -226,44 +148,6 @@ export function BillingDesk({
                     }
                   />
                 </Field>
-              </>
-            ) : null}
-            {current.id === "airtel" ? (
-              <>
-                <Field label="Mode">
-                  <select
-                    className={inputClass}
-                    name="mode"
-                    defaultValue={current.publicConfig.mode || "sandbox"}
-                  >
-                    <option value="sandbox">Sandbox</option>
-                    <option value="live">Live</option>
-                  </select>
-                </Field>
-                <Field label="Client ID">
-                  <input
-                    className={inputClass}
-                    name="client_id"
-                    defaultValue={current.publicConfig.client_id || ""}
-                    autoComplete="off"
-                  />
-                </Field>
-                <Field label="Client secret">
-                  <input
-                    className={inputClass}
-                    name="secret.client_secret"
-                    type="password"
-                    autoComplete="new-password"
-                    placeholder={
-                      current.configured
-                        ? "Saved. Leave blank to keep it."
-                        : "Airtel secret"
-                    }
-                  />
-                </Field>
-                <p className="break-all text-xs text-muted">
-                  Airtel callback URL: {origin}/api/webhooks/airtel
-                </p>
               </>
             ) : null}
             {current.id === "bank" ? (

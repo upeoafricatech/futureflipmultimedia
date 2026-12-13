@@ -4,7 +4,6 @@ import { requireUser, getOwnProfile } from "@/lib/auth";
 
 const planned = new Set([
   "schedule",
-  "notifications",
   "music",
   "library",
   "classes",

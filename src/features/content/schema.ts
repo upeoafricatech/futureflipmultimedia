@@ -26,7 +26,8 @@ export const enquiryReasons: EnquiryReason[] = [
   {
     id: "General",
     title: "General",
-    blurb: "Studio questions, directions, or anything that does not fit a show desk.",
+    blurb:
+      "Studio questions, directions, or anything that does not fit a show desk.",
   },
   {
     id: "Masterclass",
@@ -89,7 +90,8 @@ const phoneOrEmail = z
   .min(5, "Enter a phone number or email.")
   .max(160, "That contact detail is too long.")
   .refine((value) => {
-    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return true;
+    if (z.email().safeParse(value).success) return true;
+    if (!/^[+]?[0-9 ().-]+$/.test(value)) return false;
     const digits = value.replace(/\D/g, "");
     return digits.length >= 8 && digits.length <= 15;
   }, "Enter a phone number or email.");
@@ -117,6 +119,12 @@ export const enquirySchema = z
     updatesOptIn: z.boolean(),
   })
   .superRefine((value, ctx) => {
+    if (value.updatesOptIn && !z.email().safeParse(value.contact).success)
+      ctx.addIssue({
+        code: "custom",
+        path: ["contact"],
+        message: "Enter an email for updates or untick the updates box.",
+      });
     const reason = enquiryReasons.find((item) => item.id === value.topic);
     if (!reason?.detailRequired) return;
     if (!value.detail || value.detail.length < 2) {
@@ -130,6 +138,8 @@ export const enquirySchema = z
 
 export type EnquiryInput = z.infer<typeof enquirySchema>;
 
-export function isEnquiryTopic(value: string | undefined | null): value is EnquiryTopic {
+export function isEnquiryTopic(
+  value: string | undefined | null,
+): value is EnquiryTopic {
   return Boolean(value && enquiryTopics.includes(value as EnquiryTopic));
 }

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { newsReadingTime, type NewsStory } from "@/content/news";
+import { type NewsStory } from "@/content/news";
 import { cn } from "@/lib/utils";
 
 export const newsTopicColor: Record<NewsStory["topic"], string> = {
@@ -55,7 +55,12 @@ export function NewsStoryCard({
               : "gap-2 px-3 py-3 sm:px-4",
           )}
         >
-          <p className={cn("text-sm font-medium", newsTopicColor[story.topic])}>
+          <p
+            className={cn(
+              "text-sm font-medium",
+              newsTopicColor[story.topic] ?? "text-mic-gold",
+            )}
+          >
             {story.topic}
           </p>
           <h3
@@ -77,7 +82,7 @@ export function NewsStoryCard({
             {story.summary}
           </p>
           <div className="flex items-center justify-between gap-2 text-sm text-muted">
-            <span>{newsReadingTime(story)} min read</span>
+            <span>{story.minutes} min read</span>
             <ArrowUpRight
               aria-hidden
               className={cn(

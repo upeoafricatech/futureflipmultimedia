@@ -9,12 +9,16 @@ import { submitToIndexNow } from "@/lib/indexnow";
  * in the same save.
  */
 export async function announceToSearchEngines(urls: string[]) {
+  if (process.env.NODE_ENV !== "production")
+    return { indexnow: 0, bing: false };
   const sitemap = `${company.domain}/sitemap.xml`;
-  const list = [...new Set([...urls, `${company.domain}/blogs`, `${company.domain}/feed.xml`, sitemap])];
+  const list = [...new Set([...urls, `${company.domain}/news`, sitemap])];
   const indexnow = await submitToIndexNow(list);
   let bing = false;
   try {
-    const res = await fetch(`https://www.bing.com/ping?sitemap=${encodeURIComponent(sitemap)}`);
+    const res = await fetch(
+      `https://www.bing.com/ping?sitemap=${encodeURIComponent(sitemap)}`,
+    );
     bing = res.ok;
   } catch {
     bing = false;

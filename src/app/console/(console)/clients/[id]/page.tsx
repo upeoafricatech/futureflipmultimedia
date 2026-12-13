@@ -7,7 +7,7 @@ import { ClientEditor } from "@/components/admin/ClientEditor";
 import { formatDay } from "@/components/admin/studio/format";
 import { INVOICE_TONE, billedTotal } from "@/components/admin/house/invoices";
 import { getStaff } from "@/lib/cms";
-import { formatKes } from "@/lib/constants";
+import { formatSle } from "@/lib/constants";
 
 export default async function ClientDetailPage({
   params,
@@ -45,7 +45,7 @@ export default async function ClientDetailPage({
 
         <Panel
           title="Invoices"
-          meta={list.length ? `${formatKes(billed)} billed` : undefined}
+          meta={list.length ? `${formatSle(billed)} billed` : undefined}
           flush
           className="self-start"
         >
@@ -73,7 +73,7 @@ export default async function ClientDetailPage({
                       {inv.status}
                     </Pill>
                     <span className="w-28 text-right font-display tabular-nums text-ink-900">
-                      {formatKes(Number(inv.total_kes))}
+                      {formatSle(Number(inv.total_kes))}
                     </span>
                   </Link>
                 </li>

@@ -200,47 +200,49 @@ export function LeadWorkspace({
           />
         </Panel>
 
-        <section id="reply" className="scroll-mt-6">
-          <Panel title="Reply" meta={`To ${lead.email}`}>
-            <div className="flex flex-wrap gap-1">
-              {TEMPLATES.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setBody(t.body)}
-                  className={cn(
-                    "cursor-pointer rounded-[5px] border px-2.5 py-1 text-xs",
-                    body === t.body
-                      ? "border-brand-500 text-brand-700"
-                      : "border-line hover:border-brand-300",
-                  )}
+        {lead.email && (
+          <section id="reply" className="scroll-mt-6">
+            <Panel title="Reply" meta={`To ${lead.email}`}>
+              <div className="flex flex-wrap gap-1">
+                {TEMPLATES.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setBody(t.body)}
+                    className={cn(
+                      "cursor-pointer rounded-[5px] border px-2.5 py-1 text-xs",
+                      body === t.body
+                        ? "border-brand-500 text-brand-700"
+                        : "border-line hover:border-brand-300",
+                    )}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+              <textarea
+                aria-label="Reply"
+                className={inputClass + " mt-3 min-h-32"}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+              />
+              <div className="mt-3 flex items-center gap-3">
+                <AdminBtn
+                  variant="primary"
+                  onClick={sendReply}
+                  disabled={!body.trim()}
+                  pending={sending}
+                  icon={<Send aria-hidden />}
                 >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-            <textarea
-              aria-label="Reply"
-              className={inputClass + " mt-3 min-h-32"}
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-            />
-            <div className="mt-3 flex items-center gap-3">
-              <AdminBtn
-                variant="primary"
-                onClick={sendReply}
-                disabled={!body.trim()}
-                pending={sending}
-                icon={<Send aria-hidden />}
-              >
-                {sending ? "Sending..." : "Send reply"}
-              </AdminBtn>
-              {replyMsg ? (
-                <p className="text-xs text-body">{replyMsg}</p>
-              ) : null}
-            </div>
-          </Panel>
-        </section>
+                  {sending ? "Sending..." : "Send reply"}
+                </AdminBtn>
+                {replyMsg ? (
+                  <p className="text-xs text-body">{replyMsg}</p>
+                ) : null}
+              </div>
+            </Panel>
+          </section>
+        )}
 
         <Panel title="Activity">
           <div
@@ -376,12 +378,14 @@ export function LeadWorkspace({
         <Panel title="Contact">
           <div className="space-y-3">
             <div className="text-sm">
-              <a
-                href={`mailto:${lead.email}`}
-                className="block truncate text-ink-900 hover:text-brand-600"
-              >
-                {lead.email}
-              </a>
+              {lead.email && (
+                <a
+                  href={`mailto:${lead.email}`}
+                  className="block truncate text-ink-900 hover:text-brand-600"
+                >
+                  {lead.email}
+                </a>
+              )}
               {lead.phone ? (
                 <p className="mt-0.5 text-body">{lead.phone}</p>
               ) : null}

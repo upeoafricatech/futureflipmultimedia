@@ -1,3 +1,4 @@
+import {EventSchedule} from "@/components/public/event-schedule";
 import { Radio } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -53,6 +54,7 @@ export default async function WatchPage() {
         </p>
         <ChannelStage videos={videos} eager className="mt-6 md:mt-8" />
       </section>
+      <EventSchedule compact/>
     </div>
   );
 }

@@ -180,7 +180,9 @@ function LeadPeek({ lead, received }: { lead: Lead; received: string }) {
           <AdminBtn variant="ghost" href={`/console/leads/${lead.id}`}>
             Open record
           </AdminBtn>
-          <AdminBtn href={`/console/leads/${lead.id}#reply`}>Reply</AdminBtn>
+          {lead.email && (
+            <AdminBtn href={`/console/leads/${lead.id}#reply`}>Reply</AdminBtn>
+          )}
         </div>
       </div>
     </div>

@@ -14,7 +14,7 @@ type Props = {
   onChange: (next: FieldsData) => void;
 };
 const labels: Record<string, string> = {
-  seoDescription: "Search & social description",
+  seoDescription: "Preview description",
   alt: "Image description",
   imageAlt: "Image description",
   photoAlt: "Photo description",
@@ -95,7 +95,46 @@ const rapSeason = {
   links: [],
 };
 
-export function Fields({ data, dance, onChange }: Props) {
+export function Fields({
+  data,
+  dance,
+  onChange,
+  grouped,
+}: Props & { grouped?: boolean }) {
+  if (!grouped && "seoDescription" in data) {
+    const groups = [
+      ["Page introduction", ["title", "description"]],
+      ["Artwork", ["imageSrc", "imageAlt"]],
+      ["Buttons", ["primaryLabel", "secondaryLabel"]],
+      ["Channel links", ["youtube", "audiomack"]],
+      ["Search & sharing", ["seoDescription"]],
+    ] as const;
+    return (
+      <div className="divide-y divide-line">
+        {groups.map(([heading, keys]) => {
+          const fields = Object.fromEntries(
+            keys.filter((k) => k in data).map((k) => [k, data[k]]),
+          );
+          return Object.keys(fields).length ? (
+            <section
+              key={heading}
+              className="space-y-4 py-6 first:pt-0 last:pb-0"
+            >
+              <h3 className="text-base font-semibold text-ink-900">
+                {heading}
+              </h3>
+              <Fields
+                grouped
+                data={fields}
+                dance={dance}
+                onChange={(values) => onChange({ ...data, ...values })}
+              />
+            </section>
+          ) : null;
+        })}
+      </div>
+    );
+  }
   return (
     <div className="grid min-w-0 gap-5 sm:grid-cols-2">
       {Object.entries(data).map(([key, value]) => {
@@ -269,16 +308,15 @@ function Rows({
         <span className="text-sm font-normal text-muted">({rows.length})</span>
       </h3>
       {name === "seasons" && (
-        <p className="mb-2 text-sm text-body">
+        <p className="mb-2 text-xs text-body">
           {dance
-            ? "The first season is public. Move a season to the top to switch its schedule and contestants."
-            : "All seasons appear in this order. Leave the champion pending until results are final. The subtitle and biography are always public."}
+            ? "Only the first season appears on Dance Plus."
+            : "All seasons are public. Keep champions pending until results are final."}
         </p>
       )}
       {name === "videos" && (
-        <p className="text-sm text-body">
-          Leave empty for the latest Rap Rampage uploads. Adding videos replaces
-          the automatic feed.
+        <p className="text-xs text-body">
+          Leave empty to use the YouTube feed.
         </p>
       )}
 

@@ -1,5 +1,8 @@
 "use client";
 
+import { TurnstileField } from "@/components/security/TurnstileField";
+import { subscribeToUpdates } from "@/features/content/actions";
+import Link from "next/link";
 import { Mail } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,7 +16,6 @@ type NewsletterOptInProps = {
   description?: string;
   submitLabel?: string;
   className?: string;
-  onSubscribe?: (email: string) => Promise<void>;
 };
 
 export function NewsletterOptIn({
@@ -22,13 +24,13 @@ export function NewsletterOptIn({
   description = "Voting rounds, live streams and masterclass registration openings.",
   submitLabel = "Notify me",
   className,
-  onSubscribe,
 }: NewsletterOptInProps) {
+  const [token, setToken] = useState("");
+  const [reset, setReset] = useState(0);
+  const [started, start] = useState(false);
   const generatedId = useId();
   const fieldId = id ?? generatedId;
-  const [status, setStatus] = useState<"idle" | "error" | "saved" | "held">(
-    "idle",
-  );
+  const [status, setStatus] = useState<"idle" | "error" | "saved">("idle");
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -43,26 +45,22 @@ export function NewsletterOptIn({
       return;
     }
 
-    if (!onSubscribe) {
-      setStatus("held");
-      setMessage(
-        "Thanks. This list is not open yet, so your email was not saved.",
-      );
-      return;
-    }
-
     setPending(true);
     try {
-      await onSubscribe(email);
+      const problem = await subscribeToUpdates({ email, token });
+      if (problem) {
+        setStatus("error");
+        setMessage(problem);
+        return;
+      }
       form.reset();
       setStatus("saved");
-      setMessage("You're on the list.");
-    } catch (error) {
+      setMessage("Thanks for signing up.");
+    } catch {
       setStatus("error");
-      setMessage(
-        error instanceof Error ? error.message : "Try again in a moment.",
-      );
+      setMessage("Try again in a moment.");
     } finally {
+      setReset((n) => n + 1);
       setPending(false);
     }
   }
@@ -93,14 +91,26 @@ export function NewsletterOptIn({
             inputMode="email"
             autoComplete="email"
             required
+            maxLength={254}
+            onFocus={() => start(true)}
             placeholder="Your email"
             className="block min-h-12 w-full rounded-[var(--radius-control)] border border-paper/20 bg-night px-4 text-base text-paper placeholder:text-muted"
           />
         </div>
         <Button type="submit" disabled={pending} size="lg">
           <Mail aria-hidden className="size-5 shrink-0" />
-          {pending ? "Sending" : submitLabel}
+          {pending ? "Saving" : submitLabel}
         </Button>
+        {started && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+          <div className="col-span-full">
+            <TurnstileField
+              action="newsletter"
+              theme="dark"
+              onToken={setToken}
+              resetSignal={reset}
+            />
+          </div>
+        )}
       </form>
       {message ? (
         <p
@@ -111,6 +121,15 @@ export function NewsletterOptIn({
           )}
         >
           {message}
+          {status === "saved" && (
+            <>
+              {" "}
+              Previously unsubscribed?{" "}
+              <Link className="underline" href="/dashboard/notifications">
+                Rejoin in your account
+              </Link>
+            </>
+          )}
         </p>
       ) : null}
     </div>

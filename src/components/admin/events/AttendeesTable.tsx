@@ -10,7 +10,7 @@ import {
   type PillTone,
 } from "@/components/admin/ui";
 import { createClient } from "@/lib/console-supabase/client";
-import { formatKes } from "@/lib/constants";
+import { formatSle } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 export type AttendeeRow = {
@@ -101,7 +101,7 @@ export function AttendeesTable({
       "Company",
       "Ticket",
       "Quantity",
-      "Amount KES",
+      "Amount SLE",
       "Code",
       "Status",
       "Checked in",
@@ -188,7 +188,7 @@ export function AttendeesTable({
             <div key="ticket">
               <p>{r.ticket}</p>
               <p className="text-xs text-muted">
-                {r.amount > 0 ? formatKes(r.amount) : "Free"}
+                {r.amount > 0 ? formatSle(r.amount) : "Free"}
               </p>
             </div>,
             <span key="qty" className="tabular-nums">

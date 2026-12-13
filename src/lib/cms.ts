@@ -142,29 +142,6 @@ async function _getProductBySlug(slug: string) {
   return data;
 }
 
-async function _getPublishedEvents() {
-  const supabase = createPublicClient();
-  const { data } = await supabase
-    .from("events")
-    .select("*")
-    .is("deleted_at", null)
-    .not("published_at", "is", null)
-    .order("starts_at", { ascending: true });
-  return data ?? [];
-}
-
-async function _getEventBySlug(slug: string) {
-  const supabase = createPublicClient();
-  const { data } = await supabase
-    .from("events")
-    .select("*")
-    .eq("slug", slug)
-    .is("deleted_at", null)
-    .not("published_at", "is", null)
-    .maybeSingle();
-  return data;
-}
-
 async function _getTicketTypes(eventId: string) {
   const supabase = createPublicClient();
   const { data } = await supabase
@@ -205,7 +182,7 @@ async function _getPublishedEventSlugs() {
     .from("events")
     .select("slug, updated_at, starts_at")
     .is("deleted_at", null)
-    .not("published_at", "is", null)
+    .lte("published_at",new Date().toISOString())
     .order("starts_at", { ascending: false });
   return data ?? [];
 }
@@ -259,8 +236,8 @@ export const getExpertBySlug = publicRead("cms:getExpertBySlug:v2", _getExpertBy
 export const getFeaturedClients = publicRead("cms:getFeaturedClients:v2", _getFeaturedClients);
 export const getPublishedProducts = publicRead("cms:getPublishedProducts:v6", _getPublishedProducts);
 export const getProductBySlug = publicRead("cms:getProductBySlug:v6", _getProductBySlug);
-export const getPublishedEvents = publicRead("cms:getPublishedEvents:v3", _getPublishedEvents);
-export const getEventBySlug = publicRead("cms:getEventBySlug:v3", _getEventBySlug);
+
+
 export const getTicketTypes = publicRead("cms:getTicketTypes:v2", _getTicketTypes);
 export const getTicketTypesForEvents = publicRead("cms:getTicketTypesForEvents:v2", _getTicketTypesForEvents);
 export const getPublishedEventSlugs = publicRead("cms:getPublishedEventSlugs:v2", _getPublishedEventSlugs);

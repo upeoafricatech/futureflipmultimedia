@@ -120,6 +120,8 @@ export async function getOverview() {
         count: "exact",
       })
       .is("deleted_at", null)
+      .lte("published_at",iso)
+      .eq("cancelled",false)
       .gte("starts_at", iso)
       .order("starts_at")
       .limit(3),

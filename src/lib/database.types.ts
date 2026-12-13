@@ -36,6 +36,10 @@ export type Database = {
           body: string
           canonical_url: string | null
           category: string | null
+          cover_alt: string | null
+          cover_caption: string | null
+          cta_label: string | null
+          cta_href: string | null
           cover_path: string | null
           created_at: string
           created_by: string | null
@@ -67,6 +71,10 @@ export type Database = {
           body?: string
           canonical_url?: string | null
           category?: string | null
+          cover_alt?: string | null
+          cover_caption?: string | null
+          cta_label?: string | null
+          cta_href?: string | null
           cover_path?: string | null
           created_at?: string
           created_by?: string | null
@@ -98,6 +106,10 @@ export type Database = {
           body?: string
           canonical_url?: string | null
           category?: string | null
+          cover_alt?: string | null
+          cover_caption?: string | null
+          cta_label?: string | null
+          cta_href?: string | null
           cover_path?: string | null
           created_at?: string
           created_by?: string | null
@@ -361,9 +373,27 @@ export type Database = {
           },
         ]
       }
+      event_passes: {
+        Row: {checkout_mode:string|null;checkout_session:string|null;checkout_event:string|null;payment_method:string|null;event_title:string;event_start:string;event_end:string|null;event_venue:string|null;event_cover:string|null;event_cancelled:boolean;id:string;event_id:string;member_id:string;email:string;tier_id:string;tier_name:string;price_sle:number;reference:string|null;state:"issued"|"used"|"review"|"rejected"|"pending";demo:boolean;created_at:string;issued_at:string|null;checked_at:string|null;checked_by:string|null;reviewed_by:string|null}
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      event_reads: {
+        Row: {member_id:string;event_id:string;version:string}
+        Insert: {member_id?:string;event_id:string;version:string}
+        Update: {member_id?:string;event_id?:string;version?:string}
+        Relationships: []
+      }
       events: {
         Row: {
           agenda: Json
+          action_url: string | null
+          cancelled: boolean
+          ticket_methods: string[]
+          ticket_tiers: Json
+          ticket_instructions: string
+          ticket_demo: boolean
           deleted_at: string | null
           body: string
           capacity: number | null
@@ -391,6 +421,12 @@ export type Database = {
         }
         Insert: {
           agenda?: Json
+          action_url?: string | null
+          cancelled?: boolean
+          ticket_methods?: string[]
+          ticket_tiers?: Json
+          ticket_instructions?: string
+          ticket_demo?: boolean
           body?: string
           capacity?: number | null
           category?: string | null
@@ -417,6 +453,12 @@ export type Database = {
         }
         Update: {
           agenda?: Json
+          action_url?: string | null
+          cancelled?: boolean
+          ticket_methods?: string[]
+          ticket_tiers?: Json
+          ticket_instructions?: string
+          ticket_demo?: boolean
           body?: string
           capacity?: number | null
           category?: string | null
@@ -1604,12 +1646,19 @@ export type Database = {
       }
     }
     Functions: {
+        book_event_pass:{Args:{p_event:string;p_tier:string;p_price:number;p_reference?:string;p_method?:string};Returns:string}
+        manage_event_pass:{Args:{p_pass:string;p_action:string};Returns:undefined}
+        ticket_availability:{Args:{p_event:string};Returns:{tier_id:string;reserved:number}[]}
       voting_board:{Args:never;Returns:Json}
       save_voting_round:{Args:import("zod").infer<typeof import("./voting").roundInput>; Returns:string}
       cast_vote:{Args:import("zod").infer<typeof import("./voting").ballotInput>;Returns:string}
       review_vote:{Args:{p_id:string;p_time:string;p_approve:boolean};Returns:undefined}
       manage_voting_round:{Args:{p_id:string;p_revision:number;p_action:string};Returns:undefined}
 
+      submit_public_form:{Args:{p_contact:string;p_topic:string;p_name:string;p_message:string;p_detail:string;p_opt_in:boolean};Returns:undefined}
+      leave_mailing_list:{Args:{p_token:string};Returns:boolean}
+      my_email_updates:{Args:{p_enabled?:boolean};Returns:boolean}
+      my_class_modules:{Args:never;Returns:{class_id:string;modules:Json}[]}
       available_classes:{Args:never;Returns:Session[]}
       enroll_class:{Args:{p_class:string;p_revision:number};Returns:string}
       submit_class_payment:{Args:{p_id:string;p_method:string;p_reference:string};Returns:undefined}

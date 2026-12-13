@@ -4,7 +4,11 @@ import { useState } from "react";
 import { ContactForm } from "@/components/public/contact-form";
 import { ContactReasons } from "@/components/public/contact-reasons";
 import { isEnquiryTopic, type EnquiryTopic } from "@/features/content/schema";
-import { bodyClass, sectionTitleClass, subsectionTitleClass } from "@/lib/typography";
+import {
+  bodyClass,
+  sectionTitleClass,
+  subsectionTitleClass,
+} from "@/lib/typography";
 import { cn } from "@/lib/utils";
 
 export function ContactEnquiry({
@@ -46,7 +50,11 @@ export function ContactEnquiry({
       >
         <h2 className={subsectionTitleClass}>Send a message</h2>
         <div className="mt-6">
-          <ContactForm topic={topic} onClearReason={() => setTopic(null)} />
+          <ContactForm
+            key={topic}
+            topic={topic}
+            onClearReason={() => setTopic(null)}
+          />
         </div>
       </div>
     </div>

@@ -5,14 +5,17 @@ import {
   feeLabel,
   sessionTime,
   type Enrollment,
+  type Lesson,
   type Session,
 } from "@/lib/programmes";
 import { register } from "./actions";
 export function SessionCard({
   session: c,
+  modules = [],
   entry: e,
 }: {
   session: Session;
+  modules?: Lesson[];
   entry?: Enrollment;
 }) {
   const [busy, start] = useTransition();
@@ -85,6 +88,23 @@ export function SessionCard({
             e.status === "confirmed" && (
               <p>Refresh at the scheduled start to join the live room.</p>
             )
+          )}
+          {c.session_url && modules.length > 0 && (
+            <ol className="divide-y divide-line" aria-label="Class modules">
+              {modules.map((m, i) => (
+                <li key={i}>
+                  <a
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href={"https://www.youtube.com/watch?v=" + m.videoId}
+                    className="flex min-h-11 items-center gap-3 py-2 text-sm font-medium text-brand-600 hover:underline"
+                  >
+                    <span className="text-xs text-muted">Module {i + 1}</span>
+                    {m.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
           )}
           {c.status !== "archived" && c.instructions && (
             <form

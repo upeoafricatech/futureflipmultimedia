@@ -11,8 +11,7 @@ import { cn } from "@/lib/utils";
 import { saveProgramme } from "../programmes";
 import {
   Filter,
-  FormActions,
-  formClass,
+  GuidedForm,
   panel,
   pill,
   useMutation,
@@ -59,11 +58,15 @@ export function Roster({
   }
   if (editing !== undefined)
     return (
-      <form
-        className={formClass}
-        onSubmit={(e) => {
-          e.preventDefault();
-          const f = new FormData(e.currentTarget);
+      <GuidedForm
+        title={editing ? "Edit contestant" : "Add contestant"}
+        steps={["Profile", "Media", "Publish"]}
+        issues={["", !photo && "Add a portrait before continuing."]}
+        busy={busy}
+        error={error}
+        cancel={close}
+        label="Save contestant"
+        onSave={(f) => {
           const values = {
             ...Object.fromEntries(f),
             show_slug: show,
@@ -85,150 +88,147 @@ export function Roster({
           );
         }}
       >
-        <h2 className="col-span-full text-xl font-semibold">
-          {editing ? "Edit contestant" : "Add contestant"}
-        </h2>
-        <label>
-          Show
-          <select
-            className={inputClass}
-            value={show}
-            onChange={(e) => {
-              select(e.target.value as ShowSlug);
-              assign("");
-              setSeason("");
-            }}
-          >
-            {Object.entries(names).map(([slug, title]) => (
-              <option key={slug} value={slug}>
-                {title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Season
-          <select
-            className={inputClass}
-            required
-            value={assigned}
-            onChange={(e) => assign(e.target.value)}
-          >
-            <option value="">Choose a season</option>
-            {options.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-                {s.live ? "" : " · Off page"}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Stage name
-          <input
-            name="stage_name"
-            className={inputClass}
-            required
-            maxLength={100}
-            defaultValue={editing?.stage_name}
-          />
-        </label>
-        <label>
-          Act type
-          <select
-            key={show}
-            className={inputClass}
-            name="act_type"
-            defaultValue={editing?.act_type}
-          >
-            {(show === "dance-plus"
-              ? ["Solo dancer", "Team"]
-              : ["Rapper", "Group"]
-            ).map((v) => (
-              <option key={v}>{v}</option>
-            ))}
-          </select>
-        </label>
-        <label className="col-span-full">
-          Biography
-          <textarea
-            name="bio"
-            required
-            maxLength={2500}
-            rows={4}
-            className={inputClass}
-            defaultValue={editing?.bio}
-          />
-          <span className="text-xs font-normal text-muted">
-            Keep phone numbers, school names and addresses private.
-          </span>
-        </label>
-        <div className="col-span-full">
-          <FileField
-            label="Portrait"
-            value={photo}
-            accept="image/jpeg,image/png,image/webp,image/avif"
-            folder="contestants"
-            hint="Public media library. Obtain permission before uploading."
-            onChange={(v) => pick(publicMediaUrl(v) || "")}
-          />
-        </div>
-        <label>
-          Image description
-          <input
-            name="photo_alt"
-            required
-            maxLength={300}
-            className={inputClass}
-            defaultValue={editing?.photo_alt}
-          />
-        </label>
-        <label>
-          Display order
-          <input
-            type="number"
-            min="0"
-            max="99999"
-            name="sort_order"
-            required
-            className={inputClass}
-            defaultValue={editing?.sort_order ?? 0}
-          />
-        </label>
-        <label className="col-span-full">
-          Performance link (optional)
-          <input
-            type="url"
-            name="video_url"
-            className={inputClass}
-            defaultValue={editing?.video_url}
-          />
-        </label>
-        <label className="col-span-full grid-cols-[auto_1fr]">
-          <input
-            type="checkbox"
-            name="consent"
-            defaultChecked={editing?.consent}
-            className="size-5 accent-brand-500"
-          />
-          Consent recorded, including guardian consent for anyone under 18
-        </label>
-        <label className="col-span-full grid-cols-[auto_1fr]">
-          <input
-            type="checkbox"
-            name="published"
-            defaultChecked={editing?.published}
-            className="size-5 accent-brand-500"
-          />
-          Show publicly when this season is on the page
-        </label>
-        <FormActions
-          busy={busy}
-          error={error}
-          cancel={close}
-          label="Save contestant"
-        />
-      </form>
+        <>
+          <label>
+            Show
+            <select
+              className={inputClass}
+              value={show}
+              onChange={(e) => {
+                select(e.target.value as ShowSlug);
+                assign("");
+                setSeason("");
+              }}
+            >
+              {Object.entries(names).map(([slug, title]) => (
+                <option key={slug} value={slug}>
+                  {title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Season
+            <select
+              className={inputClass}
+              required
+              value={assigned}
+              onChange={(e) => assign(e.target.value)}
+            >
+              <option value="">Choose a season</option>
+              {options.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                  {s.live ? "" : " · Off page"}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Stage name
+            <input
+              name="stage_name"
+              className={inputClass}
+              required
+              maxLength={100}
+              defaultValue={editing?.stage_name}
+            />
+          </label>
+          <label>
+            Act type
+            <select
+              key={show}
+              className={inputClass}
+              name="act_type"
+              defaultValue={editing?.act_type}
+            >
+              {(show === "dance-plus"
+                ? ["Solo dancer", "Team"]
+                : ["Rapper", "Group"]
+              ).map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </label>
+          <label className="col-span-full">
+            Biography
+            <textarea
+              name="bio"
+              required
+              maxLength={2500}
+              rows={4}
+              className={inputClass}
+              defaultValue={editing?.bio}
+            />
+            <span className="text-xs font-normal text-muted">
+              Keep phone numbers, school names and addresses private.
+            </span>
+          </label>
+        </>
+        <>
+          <div className="col-span-full">
+            <FileField
+              label="Portrait"
+              value={photo}
+              accept="image/jpeg,image/png,image/webp,image/avif"
+              folder="contestants"
+              hint="Public media library. Obtain permission before uploading."
+              onChange={(v) => pick(publicMediaUrl(v) || "")}
+            />
+          </div>
+          <label>
+            Image description
+            <input
+              name="photo_alt"
+              required
+              maxLength={300}
+              className={inputClass}
+              defaultValue={editing?.photo_alt}
+            />
+          </label>
+          <label className="col-span-full">
+            Performance link (optional)
+            <input
+              type="url"
+              name="video_url"
+              className={inputClass}
+              defaultValue={editing?.video_url}
+            />
+          </label>
+        </>
+        <>
+          <label>
+            Display order
+            <input
+              type="number"
+              min="0"
+              max="99999"
+              name="sort_order"
+              required
+              className={inputClass}
+              defaultValue={editing?.sort_order ?? 0}
+            />
+          </label>
+          <label className="col-span-full grid-cols-[auto_1fr]">
+            <input
+              type="checkbox"
+              name="consent"
+              defaultChecked={editing?.consent}
+              className="size-5 accent-brand-500"
+            />
+            Consent recorded, including guardian consent for anyone under 18
+          </label>
+          <label className="col-span-full grid-cols-[auto_1fr]">
+            <input
+              type="checkbox"
+              name="published"
+              defaultChecked={editing?.published}
+              className="size-5 accent-brand-500"
+            />
+            Show publicly when this season is on the page
+          </label>
+        </>
+      </GuidedForm>
     );
   return (
     <>

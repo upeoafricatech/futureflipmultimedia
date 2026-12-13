@@ -1,0 +1,51 @@
+import { z } from "zod";
+export const paymentMethods = [
+  "Monime",
+  "Orange Money",
+  "Afrimoney",
+  "Cash",
+] as const;
+export const ticketTiers = z
+  .array(
+    z
+      .object({
+        id: z.uuid(),
+        name: z.string().trim().min(1, "Name the ticket").max(50),
+        description: z.string().trim().max(180),
+        price: z.number().min(0).max(9999999).multipleOf(0.01),
+        limit: z.number().int().min(1).max(1000000),
+        opens: z.iso.datetime().nullable(),
+        closes: z.iso.datetime().nullable(),
+      })
+      .refine(
+        (t) => !t.opens || !t.closes || t.opens < t.closes,
+        "Sales must end after they open",
+      ),
+  )
+  .max(20)
+  .refine(
+    (a) =>
+      new Set(a.map((t) => t.name.toLowerCase())).size === a.length &&
+      new Set(a.map((t) => t.id)).size === a.length,
+    "Ticket names must be different",
+  );
+export type Tier = z.infer<typeof ticketTiers>[number];
+export function tiers(value: unknown) {
+  const result = ticketTiers.safeParse(value);
+  return result.success ? result.data : [];
+}
+export function ticketPrice(amount: number) {
+  return amount
+    ? "SLE " +
+        amount.toLocaleString("en-SL", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })
+    : "Free";
+}
+export function availability(t: Tier, reserved: number, now: number) {
+  if (t.closes && Date.parse(t.closes) <= now) return "Sales ended";
+  if (t.opens && Date.parse(t.opens) > now) return "Coming soon";
+  if (reserved >= t.limit) return "Sold out";
+  return null;
+}

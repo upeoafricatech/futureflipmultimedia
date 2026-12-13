@@ -50,7 +50,7 @@ export function GooglePreview({
   return (
     <div className="rounded-[5px] border border-line bg-white p-3">
       <p className="truncate text-xs text-[#4d5156]">
-        {host} › blogs › {slug || "slug"}
+        {host} › news › {slug || "slug"}
       </p>
       <p className="mt-0.5 line-clamp-1 text-[17px] leading-snug text-[#1a0dab]">
         {shownTitle}

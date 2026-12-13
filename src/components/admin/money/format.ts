@@ -46,15 +46,6 @@ export function cleanQuery(q: string | undefined) {
     .slice(0, 80);
 }
 
-/** Normalises 07XX / 7XX / +254 numbers to 2547XXXXXXXX for M-Pesa. */
-export function toMsisdn(phone: string | null | undefined) {
-  const digits = (phone ?? "").replace(/\D/g, "");
-  if (/^254\d{9}$/.test(digits)) return digits;
-  if (/^0\d{9}$/.test(digits)) return `254${digits.slice(1)}`;
-  if (/^\d{9}$/.test(digits)) return `254${digits}`;
-  return "";
-}
-
 export function orderTone(status: string): PillTone {
   if (status === "paid") return "success";
   if (status === "failed") return "danger";

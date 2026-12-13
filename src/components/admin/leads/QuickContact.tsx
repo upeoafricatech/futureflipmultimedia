@@ -16,10 +16,12 @@ export function QuickContact({
   const wa = whatsappHref(phone);
   return (
     <div className="flex flex-wrap gap-1.5">
-      <a href={`mailto:${email}`} className={linkClass} title={email}>
-        <Mail className="h-3.5 w-3.5 text-muted" aria-hidden />
-        Email
-      </a>
+      {email && (
+        <a href={`mailto:${email}`} className={linkClass} title={email}>
+          <Mail className="h-3.5 w-3.5 text-muted" aria-hidden />
+          Email
+        </a>
+      )}
       {tel ? (
         <a href={tel} className={linkClass} title={phone ?? ""}>
           <Phone className="h-3.5 w-3.5 text-muted" aria-hidden />

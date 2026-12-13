@@ -1,5 +1,6 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function WizardSteps({
@@ -16,7 +17,7 @@ export function WizardSteps({
       {steps.map((label, index) => {
         const active = index === current;
         const done = index < current;
-        const reached = active || done;
+
         return (
           <li
             key={label}
@@ -49,17 +50,19 @@ export function WizardSteps({
               <span
                 className={cn(
                   "flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold tabular-nums",
-                  reached
-                    ? "bg-brand-500 text-white"
-                    : "bg-white text-muted ring-1 ring-inset ring-line",
+                  active
+                    ? "bg-pl-purple text-paper ring-4 ring-brand-100"
+                    : done
+                      ? "bg-brand-100 text-brand-700"
+                      : "bg-white text-muted ring-1 ring-inset ring-line",
                 )}
               >
-                {index + 1}
+                {done ? <Check size={16} aria-hidden /> : index + 1}
               </span>
               <span
                 className={cn(
-                  "block text-xs font-medium sm:text-sm",
-                  reached ? "text-ink-900" : "text-body",
+                  "block text-xs font-medium wrap-anywhere sm:text-sm",
+                  active ? "font-semibold text-brand-700" : "text-body",
                 )}
               >
                 {label}

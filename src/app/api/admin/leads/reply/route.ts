@@ -36,6 +36,11 @@ export async function POST(request: Request) {
   if (!lead)
     return NextResponse.json({ error: "Lead not found." }, { status: 404 });
 
+  if (!lead.email)
+    return NextResponse.json(
+      { error: "Use the phone number for this enquiry." },
+      { status: 400 },
+    );
   const sent = await sendLeadReply({
     to: lead.email,
     name: lead.name,
@@ -56,19 +61,17 @@ export async function POST(request: Request) {
       ...(moved ? { status: "contacted" } : {}),
     })
     .eq("id", lead.id);
-  await supabase
-    .from("lead_activity")
-    .insert([
-      { lead_id: lead.id, kind: "email", body: text },
-      ...(moved
-        ? [
-            {
-              lead_id: lead.id,
-              kind: "status",
-              body: "Moved from new to contacted.",
-            },
-          ]
-        : []),
-    ]);
+  await supabase.from("lead_activity").insert([
+    { lead_id: lead.id, kind: "email", body: text },
+    ...(moved
+      ? [
+          {
+            lead_id: lead.id,
+            kind: "status",
+            body: "Moved from new to contacted.",
+          },
+        ]
+      : []),
+  ]);
   return NextResponse.json({ ok: true });
 }

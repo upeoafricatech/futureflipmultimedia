@@ -21,7 +21,7 @@ export function AdminPage({
             {title}
           </h1>
           {hint ? (
-            <p className="mt-1 max-w-2xl text-sm text-body">{hint}</p>
+            <p className="mt-1 max-w-2xl text-xs leading-5 text-body">{hint}</p>
           ) : null}
         </div>
         {action}
@@ -178,7 +178,7 @@ export function Field({
 }) {
   return (
     <label className="block min-w-0" htmlFor={htmlFor}>
-      <span className="mb-1.5 block text-[13px] font-medium text-ink-900">
+      <span className="desk-label mb-1.5 block">
         {label}
       </span>
       {children}
@@ -404,4 +404,4 @@ export function EmptyState({
 }
 
 export const inputClass =
-  "w-full min-w-0 max-w-full rounded-[5px] border border-line bg-white px-3 py-2.5 text-sm text-ink-900 outline-none transition-[border-color] duration-200 focus:border-brand-500";
+  "desk-control w-full min-w-0 max-w-full rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-base font-normal text-ink-900 outline-none transition-colors placeholder:text-muted focus:border-brand-500 focus:bg-white focus:ring-2 focus:ring-brand-100 disabled:opacity-70 sm:text-sm";

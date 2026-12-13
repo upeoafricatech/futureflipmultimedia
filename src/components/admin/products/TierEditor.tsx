@@ -96,7 +96,7 @@ export function TierEditor({
                   rows={4}
                   value={tier.features.join("\n")}
                   placeholder={
-                    "Unlimited projects\nM-Pesa checkout\nEmail support"
+                    "Unlimited projects\nMobile money checkout\nEmail support"
                   }
                   onChange={(e) =>
                     set(index, { features: e.target.value.split("\n") })

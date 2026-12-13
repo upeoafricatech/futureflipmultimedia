@@ -9,19 +9,30 @@ export type MailPiece = { id: string; title: string; detail: string };
 
 export function ComposeForm({
   articles,
+  articleId,
+  eventId,
   events,
   subscribers,
   canSend,
+  configured,
 }: {
+  articleId?: string;
+  eventId?: string;
   articles: MailPiece[];
   events: MailPiece[];
   subscribers: number;
   canSend: boolean;
+  configured: boolean;
 }) {
-  const [kind, setKind] = useState<"article" | "event" | "note">("article");
-  const [refId, setRefId] = useState(articles[0]?.id ?? "");
-  const [subject, setSubject] = useState("");
-  const [intro, setIntro] = useState("");
+  const initial = eventId
+    ? events.find((e) => e.id === eventId)
+    : articles.find((a) => a.id === articleId);
+  const [kind, setKind] = useState<"article" | "event" | "note">(
+    eventId ? "event" : "article",
+  );
+  const [refId, setRefId] = useState(initial?.id ?? articles[0]?.id ?? "");
+  const [subject, setSubject] = useState(initial?.title.slice(0, 140) ?? "");
+  const [intro, setIntro] = useState(initial?.detail.slice(0, 800) ?? "");
   const [confirm, setConfirm] = useState(false);
   const [notice, setNotice] = useState<{
     tone: "ok" | "error";
@@ -35,12 +46,13 @@ export function ComposeForm({
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (!configured || subscribers > 500) return;
     setNotice(null);
     start(async () => {
       const result = await sendCampaign({
         kind,
         refId: kind === "note" ? undefined : selected?.id,
-        subject: subject || selected?.title || "",
+        subject: subject || selected?.title.slice(0, 140) || "",
         intro,
       });
       if (!result.ok) {
@@ -82,6 +94,10 @@ export function ComposeForm({
               type="button"
               aria-pressed={kind === id}
               onClick={() => {
+                if (id === kind) return;
+                setConfirm(false);
+                setSubject("");
+                setIntro("");
                 setKind(id);
                 setRefId(
                   id === "article"
@@ -110,7 +126,13 @@ export function ComposeForm({
             <select
               className={`${inputClass} mt-1.5`}
               value={selected?.id ?? ""}
-              onChange={(event) => setRefId(event.target.value)}
+              onChange={(event) => {
+                const item = choices.find((a) => a.id === event.target.value);
+                setConfirm(false);
+                setSubject(item?.title.slice(0, 140) ?? "");
+                setIntro(item?.detail.slice(0, 800) ?? "");
+                setRefId(event.target.value);
+              }}
             >
               {choices.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -182,7 +204,11 @@ export function ComposeForm({
         type="submit"
         pending={pending}
         disabled={
-          !confirm || subscribers === 0 || (kind !== "note" && !selected)
+          !configured ||
+          subscribers > 500 ||
+          !confirm ||
+          subscribers === 0 ||
+          (kind !== "note" && !selected)
         }
         icon={<Send />}
       >

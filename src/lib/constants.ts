@@ -1,10 +1,3 @@
-export const BUDGET_BANDS = [
-  "Not sure yet",
-  "Under KES 150k",
-  "KES 150k to 500k",
-  "KES 500k to 2M",
-  "Over KES 2M",
-] as const;
 
 /** Shown when an address is refused. Does not name the allowed domains. */
 export const STAFF_ACCESS_DENIED =
@@ -69,29 +62,29 @@ export function slugify(value: string) {
 
 export function publicMediaUrl(path: string | null | undefined) {
   if (!path) return null;
-  if (path.startsWith("http")) return path;
+  if (path.startsWith("/images/") || path.startsWith("http")) return path;
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!base) return null;
   return `${base}/storage/v1/object/public/public-media/${path.replace(/^\/+/, "")}`;
 }
 
-export type PriceCurrency = "KES" | "USD";
+export type PriceCurrency = "SLE" | "USD";
 
 export function priceCurrency(value: string | null | undefined): PriceCurrency {
-  return value === "USD" ? "USD" : "KES";
+  return value === "USD" ? "USD" : "SLE";
 }
 
-export function formatKes(amount: number) {
-  return `KES ${amount.toLocaleString("en-KE")}`;
+export function formatSle(amount: number) {
+  return `SLE ${amount.toLocaleString("en-SL")}`;
 }
 
-export function formatMoney(amount: number, currency: string | null | undefined = "KES") {
+export function formatMoney(amount: number, currency: string | null | undefined = "SLE") {
   if (priceCurrency(currency) === "USD") return `USD ${amount.toLocaleString("en-US")}`;
-  return formatKes(amount);
+  return formatSle(amount);
 }
 
-export function formatKesMoney(amount: number) {
-  return `KES ${Number(amount || 0).toLocaleString("en-KE", {
+export function formatSleMoney(amount: number) {
+  return `SLE ${Number(amount || 0).toLocaleString("en-SL", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;

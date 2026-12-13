@@ -1,3 +1,4 @@
+import { PassRow } from "../../passes";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/console-supabase/server";
 import { AdminBtn, AdminPage, FilterTabs } from "@/components/admin/ui";
@@ -64,6 +65,39 @@ export default async function AttendeesPage({
   const rows = status === "all" ? all : all.filter((r) => r.status === status);
   const base = `/console/events/${id}/attendees`;
 
+  const { data: passes, error } = await supabase
+    .from("event_passes")
+    .select("*")
+    .eq("event_id", id)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error("Unable to load tickets");
+  if (!orders?.length)
+    return (
+      <AdminPage
+        title={event.title}
+        action={
+          <AdminBtn href="/console/events" variant="ghost">
+            All events
+          </AdminBtn>
+        }
+      >
+        <div className="rounded-xl border border-line bg-white p-5">
+          <h2 className="text-lg font-semibold">
+            Tickets and check-in · {passes.length}
+          </h2>
+          {!passes.length && (
+            <p className="mt-3 text-sm">No tickets booked yet.</p>
+          )}
+          {passes.map((pass) => (
+            <PassRow
+              key={pass.id}
+              pass={pass}
+              edit={!!staff && staff.role !== "sales"}
+            />
+          ))}
+        </div>
+      </AdminPage>
+    );
   return (
     <AdminPage
       title={`Attendees · ${event.title}`}
@@ -100,6 +134,13 @@ export default async function AttendeesPage({
           ]}
         />
       </div>
+      {passes.map((pass) => (
+        <PassRow
+          key={pass.id}
+          pass={pass}
+          edit={!!staff && staff.role !== "sales"}
+        />
+      ))}
       <AttendeesTable
         rows={rows}
         canCheckIn={Boolean(staff)}

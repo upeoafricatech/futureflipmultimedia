@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { useActionState } from "react";
+import { useState, useTransition } from "react";
+import { TurnstileField } from "@/components/security/TurnstileField";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { JoinSubmitButton } from "@/components/ui/join-button";
 import {
@@ -9,10 +10,7 @@ import {
   type EnquiryActionState,
   type EnquiryField,
 } from "@/features/content/actions";
-import {
-  enquiryReasons,
-  type EnquiryTopic,
-} from "@/features/content/schema";
+import { enquiryReasons, type EnquiryTopic } from "@/features/content/schema";
 import { cn } from "@/lib/utils";
 
 const initialState: EnquiryActionState = {
@@ -34,10 +32,10 @@ export function ContactForm({
   allowChange?: boolean;
 }) {
   const reduceMotion = useReducedMotion();
-  const [state, formAction, pending] = useActionState(
-    submitEnquiry,
-    initialState,
-  );
+  const [state, setState] = useState(initialState);
+  const [token, setToken] = useState("");
+  const [reset, setReset] = useState(0);
+  const [pending, start] = useTransition();
   const reason = topic
     ? enquiryReasons.find((item) => item.id === topic)
     : undefined;
@@ -65,7 +63,28 @@ export function ContactForm({
   return (
     <form
       key={topic}
-      action={formAction}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (pending) return;
+        const form = event.currentTarget;
+        const data = new FormData(form);
+        data.set("challenge", token);
+        start(async () => {
+          try {
+            const result = await submitEnquiry(initialState, data);
+            setState(result);
+            if (result.status === "accepted") form.reset();
+          } catch {
+            setState({
+              ...initialState,
+              status: "error",
+              message: "Unable to send. Try again.",
+            });
+          } finally {
+            setReset((n) => n + 1);
+          }
+        });
+      }}
       noValidate
       aria-label={`Message FutureFlip about ${reason.title}`}
       className="space-y-7 [color-scheme:dark]"
@@ -164,9 +183,17 @@ export function ContactForm({
           name="updatesOptIn"
           className="size-5 shrink-0 accent-mic-gold"
         />
-        <span>Keep me posted on shows and classes.</span>
+        <span>Email me about shows and masterclasses.</span>
       </label>
 
+      {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+        <TurnstileField
+          action="contact"
+          theme="dark"
+          onToken={setToken}
+          resetSignal={reset}
+        />
+      )}
       <JoinSubmitButton pending={pending} disabled={pending}>
         {pending ? "Sending…" : "Send message"}
       </JoinSubmitButton>
@@ -207,7 +234,10 @@ function Field({
 
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-sm font-semibold text-paper">
+      <label
+        htmlFor={id}
+        className="mb-2 block text-sm font-semibold text-paper"
+      >
         {label}
         {!required ? (
           <span className="ml-2 font-normal text-muted">Optional</span>

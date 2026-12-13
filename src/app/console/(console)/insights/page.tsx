@@ -41,7 +41,7 @@ export default async function InsightsListPage({
   const staff = await getStaff();
   const canEdit = staff?.role !== "sales";
   const supabase = await createClient();
-  const [{ data }, taxonomy] = await Promise.all([
+  const [{ data, error }, taxonomy] = await Promise.all([
     supabase
       .from("articles")
       .select(
@@ -51,6 +51,7 @@ export default async function InsightsListPage({
     getEditorTaxonomy(),
   ]);
 
+  if (error) throw new Error("Unable to load news in the console");
   const rows = (data ?? []).map((row) => ({
     ...row,
     status: articleStatus(row.published_at),
@@ -135,7 +136,9 @@ export default async function InsightsListPage({
         categories={taxonomy.categories}
         canEdit={canEdit}
         trash={active === "trash"}
-        publicOrigin={company.domain}
+        publicOrigin={
+          process.env.NODE_ENV === "development" ? "" : company.domain
+        }
         empty={empty}
       />
     </AdminPage>

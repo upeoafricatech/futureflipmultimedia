@@ -3,8 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Printer, Send, Smartphone } from "lucide-react";
-import { toMsisdn } from "@/components/admin/money/format";
+import { Printer, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const iconCls =
@@ -14,8 +13,6 @@ export function InvoiceRowActions({
   id,
   status,
   email,
-  phone,
-  balance,
 }: {
   id: string;
   status: string;
@@ -26,11 +23,8 @@ export function InvoiceRowActions({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [collecting, setCollecting] = useState(false);
-  const [stkPhone, setStkPhone] = useState(toMsisdn(phone) || "254");
   const open = status === "draft" || status === "sent";
   const canSend = open && Boolean(email);
-  const canCollect = status === "sent" && balance > 0;
 
   async function post(url: string, body: object, done: string) {
     setBusy(true);
@@ -89,49 +83,8 @@ export function InvoiceRowActions({
             <Send className="h-4 w-4" />
           </button>
         ) : null}
-        {canCollect ? (
-          <button
-            type="button"
-            className={cn(iconCls, collecting && "bg-brand-50 text-brand-700")}
-            disabled={busy}
-            onClick={() => setCollecting((v) => !v)}
-            title="Collect with M-Pesa"
-            aria-label="Collect with M-Pesa"
-            aria-expanded={collecting}
-          >
-            <Smartphone className="h-4 w-4" />
-          </button>
-        ) : null}
       </div>
-      {collecting ? (
-        <form
-          className="flex items-center gap-1"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const ok = await post(
-              "/api/admin/invoices/collect",
-              { invoiceId: id, phone: toMsisdn(stkPhone) || stkPhone },
-              "M-Pesa prompt sent",
-            );
-            if (ok) setCollecting(false);
-          }}
-        >
-          <input
-            value={stkPhone}
-            onChange={(e) => setStkPhone(e.target.value)}
-            inputMode="tel"
-            aria-label="M-Pesa number"
-            className="h-8 w-32 rounded-[5px] border border-line px-2 text-xs outline-none focus:border-brand-500"
-          />
-          <button
-            type="submit"
-            disabled={busy}
-            className="h-8 cursor-pointer rounded-[5px] bg-brand-500 px-2.5 text-xs font-medium text-white hover:bg-brand-600 disabled:opacity-50"
-          >
-            Prompt
-          </button>
-        </form>
-      ) : null}
+
       {msg ? (
         <span
           className={cn(
