@@ -78,4 +78,4 @@ export function brandedEmailHtml(opts: {
 
 export const RESEND_FROM =
   process.env.RESEND_FROM ||
-  "FutureFlip Multimedia <noreply@futureflipmultimedia.com>";
+  "FutureFlip Multimedia <no-reply@futureflipmultimedia.com>";

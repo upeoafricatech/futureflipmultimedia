@@ -1,3 +1,5 @@
+import { z } from "zod";
+import type { EnquiryTopic } from "@/features/content/schema";
 import { Resend } from "resend";
 import { formatMoney } from "@/lib/constants";
 import { company } from "@/lib/content";
@@ -19,10 +21,6 @@ export function rateLimit(key: string, max = 8, windowMs = 10 * 60 * 1000) {
 
 function escapeHtml(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-function fill(tpl: string, vars: Record<string, string>) {
-  return tpl.replace(/\{([a-z_]+)\}/gi, (_, k: string) => vars[k] ?? vars[k.toLowerCase()] ?? "");
 }
 
 async function deskDb() {
@@ -98,78 +96,32 @@ async function sendHtml(opts: {
   }
 }
 
-export async function notifyLead(payload: {
+export async function notifyLead(enquiry: {
   name: string;
-  email: string;
-  source: string;
-  summary: string;
-  leadId?: string;
+  contact: string;
+  topic: EnquiryTopic;
+  detail?: string;
+  message: string;
 }) {
-  const first = payload.name.split(" ")[0] || payload.name;
-  const kind =
-    payload.source === "inquiry"
-      ? "project enquiry"
-      : payload.source === "founders"
-        ? "Founder Zone enquiry"
-        : payload.source === "event"
-          ? "event enquiry"
-          : "contact";
-  const html = (s: string) =>
-    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\n/g, "<br />");
-  const db = await deskDb();
-  const { data: settings } = await db.from("console_settings").select("*").eq("id", 1).maybeSingle();
-  const hours = String(settings?.autoresponder_hours ?? 24);
-  const enabled = settings?.autoresponder_enabled !== false;
-  const subject =
-    settings?.autoresponder_subject || "We have your message. FutureFlip Multimedia";
-  const bodyTpl =
-    settings?.autoresponder_body ||
-    "Thank you for writing in. We have your brief, and the same team will be in touch within {hours} hours to agree the next step.";
-  const ackBody = fill(bodyTpl, { first_name: first, hours, name: payload.name });
-
-  await pushDeskEvent({
-    type: "lead",
-    title: `New ${kind}: ${payload.name}`,
-    body: payload.summary.slice(0, 180),
-    href: payload.leadId ? `/console/leads/${payload.leadId}` : "/console/leads",
-  }).catch(() => {});
-
-  const inbox = settings?.public_email || company.email;
-  const studio = await sendHtml({
-    to: inbox,
-    replyTo: payload.email,
-    subject: `New ${kind}: ${payload.name}`,
-    preview: `New ${kind} from ${payload.name}.`,
-    heading: `New ${kind}`,
-    body: html(payload.summary),
-    replyNote: "Reply to this email to write back to them.",
+  const email = z.email().safeParse(enquiry.contact);
+  const lines = [
+    "Name: " + enquiry.name,
+    (email.success ? "Email: " : "Phone: ") + enquiry.contact,
+    ...(enquiry.detail ? ["Details: " + enquiry.detail] : []),
+    "",
+    enquiry.message,
+  ];
+  return sendHtml({
+    to: company.email,
+    replyTo: email.success ? email.data : undefined,
+    subject: "New enquiry - " + enquiry.topic,
+    preview: "New FutureFlip enquiry about " + enquiry.topic,
+    heading: enquiry.topic + " enquiry",
+    body: escapeHtml(lines.join("\n")).replace(/\r?\n/g, "<br />"),
+    replyNote: email.success
+      ? "Reply to this email to contact the sender."
+      : "Use the phone number above to contact the sender.",
   });
-  await logOutboundEmail({
-    to: inbox,
-    template: "lead_studio",
-    subject: studio.error ? `Not delivered: ${studio.error}` : `New ${kind}: ${payload.name}`,
-    leadId: payload.leadId,
-    resendId: studio.id,
-  }).catch(() => {});
-
-  if (!enabled) return;
-
-  const ack = await sendHtml({
-    to: payload.email,
-    replyTo: inbox,
-    subject,
-    preview: `We have your brief and will be in touch within ${hours} hours.`,
-    heading: `Hello, ${escapeHtml(first)}.`,
-    body: html(ackBody),
-    replyNote: "Reply to this email and it reaches the team.",
-  });
-  await logOutboundEmail({
-    to: payload.email,
-    template: "lead_ack",
-    subject: ack.error ? `Not delivered: ${ack.error}` : subject,
-    leadId: payload.leadId,
-    resendId: ack.id,
-  }).catch(() => {});
 }
 
 export async function sendLeadReply(opts: {

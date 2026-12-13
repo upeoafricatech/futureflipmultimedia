@@ -21,10 +21,10 @@ The local file `env.vercel` is excluded from Git. Complete the three blank publi
 | NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Public key from the same project |
 | NEXT_PUBLIC_TURNSTILE_SITE_KEY | Public site key from the production Turnstile widget |
 | NEXT_PUBLIC_GOOGLE_SIGN_IN | Keep false until Google OAuth and redirects have been verified |
-| TURNSTILE_HOSTNAMES | Ordinary, comma-separated hostnames. No protocols or paths |
+| TURNSTILE_HOSTNAMES | Comma-separated local or production hosts. Preview uses the exact VERCEL_URL automatically. Register the new hostname in Cloudflare after each Preview deployment. |
 | SUPABASE_SECRET_KEY | Sensitive. Required server key from the same project |
 | TURNSTILE_SECRET_KEY | Sensitive. Required matching Turnstile secret |
-| RESEND_FROM / RESEND_API_KEY | Verified sender / Sensitive sending key. Needed for application email |
+| RESEND_FROM / RESEND_API_KEY | Use FutureFlip Multimedia <no-reply@futureflipmultimedia.com> and a Sensitive sending key. Saved inquiries go to info@futureflipmultimedia.com |
 | SOCIAL_PUBLISH_WEBHOOK_URL | Sensitive, only if enabled |
 | INDEXNOW_KEY | Optional. Published by design at /indexnow-key.txt |
 | MONIME_ACCOUNT_ORIGIN / MONIME_MODE | Ordinary. Keep checkout disabled at launch until [sandbox tests](MONIME.md) pass |

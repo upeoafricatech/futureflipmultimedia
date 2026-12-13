@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { submitPublic } from "@/lib/verified-forms";
 import { protectionRequired } from "@/lib/turnstile";
-import { rateLimit, verifyTurnstile } from "@/lib/notify";
+import { notifyLead, rateLimit, verifyTurnstile } from "@/lib/notify";
 import { enquirySchema } from "@/features/content/schema";
 
 export type EnquiryField = "name" | "contact" | "topic" | "detail" | "message";
@@ -70,6 +70,10 @@ export async function submitEnquiry(
     readText(formData, "challenge"),
   );
   if (problem) return { status: "error", fieldErrors: {}, message: problem };
+
+  // The enquiry is already saved. A mail failure must not prompt a duplicate submission.
+  const delivery = await notifyLead(v).catch(() => null);
+  if (!delivery?.id) console.error("Saved enquiry notification failed");
   return {
     status: "accepted",
     message: "Your message has been received.",

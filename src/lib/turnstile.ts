@@ -23,6 +23,12 @@ function remoteIp(ip: string) {
 }
 
 function allowedHostnames() {
+  // Preview URLs change per deployment. Trust only the hostname supplied by
+  // Vercel for this deployment, never a request header or a wildcard.
+  if (process.env.VERCEL_ENV === "preview") {
+    const host = process.env.VERCEL_URL?.trim().toLowerCase();
+    return new Set(host ? [host] : []);
+  }
   const fromEnv = process.env.TURNSTILE_HOSTNAMES;
   if (fromEnv) {
     return new Set(
