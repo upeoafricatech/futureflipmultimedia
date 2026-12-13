@@ -1492,6 +1492,27 @@ export type Database = {
           },
         ]
       }
+      youtube_slots: {
+        Row: {
+          slot: string;
+          video_id: string;
+          title: string;
+          ends_at: string | null;
+        };
+        Insert: {
+          slot: string;
+          video_id: string;
+          title: string;
+          ends_at: string | null;
+        };
+        Update: {
+          slot?: string;
+          video_id?: string;
+          title?: string;
+          ends_at?: string | null;
+        };
+        Relationships: [];
+      };
       videos: {
         Row: {
           case_study_id: string | null

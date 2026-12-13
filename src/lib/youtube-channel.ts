@@ -33,26 +33,38 @@ function readTitle(block: string) {
   return plain?.[1] ? decodeXml(plain[1].trim()) : "";
 }
 
-/** Latest uploads from the official Rap Rampage channel, newest first. */
-export async function latestRapRampageVideos(): Promise<ChannelVideo[]> {
+export function parseUploads(xml: string) {
+  const videos = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].flatMap(
+    (match) => {
+      const block = match[1] ?? "";
+      const id = block.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1];
+      const title = readTitle(block);
+      if (!id || !/^[a-zA-Z0-9_-]{11}$/.test(id) || !title) return [];
+      return [{ id, title }];
+    },
+  );
+  return videos.slice(0, 12);
+}
+export function lineup(...groups: ChannelVideo[][]) {
+  const seen = new Set<string>();
+  return groups.flat().filter((v) => {
+    if (seen.has(v.id)) return false;
+    seen.add(v.id);
+    return true;
+  });
+}
+export async function channelUploads() {
   try {
     const response = await fetch(
-      `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`,
-      { next: { revalidate: 1800 } },
+      "https://www.youtube.com/feeds/videos.xml?channel_id=" + CHANNEL_ID,
+      { next: { revalidate: 300 }, signal: AbortSignal.timeout(6000) },
     );
-    if (!response.ok) return fallback;
-    const xml = await response.text();
-    const videos = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].flatMap(
-      (match) => {
-        const block = match[1] ?? "";
-        const id = block.match(/<yt:videoId>([^<]+)<\/yt:videoId>/)?.[1];
-        const title = readTitle(block);
-        if (!id || !title) return [];
-        return [{ id, title }];
-      },
-    );
-    return videos.length > 0 ? videos.slice(0, 12) : fallback;
+    if (response.ok) {
+      const items = parseUploads(await response.text());
+      if (items.length) return { items, fallback: false };
+    }
   } catch {
-    return fallback;
+    /* Keep previously selected clips available when YouTube is unreachable. */
   }
+  return { items: fallback, fallback: true };
 }

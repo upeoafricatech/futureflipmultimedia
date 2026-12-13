@@ -24,16 +24,18 @@ export function Roster({
   seasons,
   contestants,
   selected,
+  initialSeason,
 }: {
   selected?: string;
+  initialSeason?: Season;
   seasons: Season[];
   contestants: Contestant[];
 }) {
   const initial = contestants.find((c) => c.id === selected);
   const [show, select] = useState<ShowSlug>(
-    initial?.show_slug ?? "rap-rampage",
+    initial?.show_slug ?? initialSeason?.slug ?? "rap-rampage",
   );
-  const [season, setSeason] = useState("");
+  const [season, setSeason] = useState(initialSeason?.id ?? "");
   const [query, search] = useState("");
   const [editing, edit] = useState<Contestant | null | undefined>(initial);
   const [photo, pick] = useState(initial?.photo_src ?? "");
@@ -283,17 +285,45 @@ export function Roster({
           </p>
         )}
         {!list.length && (
-          <div className="px-4 py-14 text-center">
+          <div className="p-5">
             <h2 className="text-lg font-semibold">
-              {query ? "No matching contestants" : "No contestants yet"}
+              {query ? "No matching contestants" : names[show] + " seasons"}
             </h2>
             <p className="mt-2 text-sm text-body">
               {query
                 ? "Try another stage name."
-                : "Add the first profile and choose a season for " +
-                  names[show] +
-                  "."}
+                : "Choose a season to add a contestant. Record consent before publishing."}
             </p>
+            {!query &&
+              options
+                .filter((o) => !season || o.id === season)
+                .map((o) => (
+                  <div
+                    key={o.id}
+                    className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4"
+                  >
+                    <div>
+                      <p className="font-semibold">{o.label}</p>
+                      <p className="text-sm text-body">
+                        {o.live ? "Published season" : "Off page"} · No
+                        contestants
+                      </p>
+                    </div>
+                    <AdminBtn
+                      variant="ghost"
+                      className="h-11"
+                      onClick={() => {
+                        open(null);
+                        assign(o.id);
+                      }}
+                    >
+                      Add to season
+                    </AdminBtn>
+                  </div>
+                ))}
+            {!query && !options.length && (
+              <AdminBtn href="/console/shows">Manage seasons</AdminBtn>
+            )}
           </div>
         )}
         {list.map((c) => {

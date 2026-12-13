@@ -1,3 +1,4 @@
+import { watchChannel } from "@/lib/youtube-server";
 import { publicRounds } from "@/lib/voting-server";
 import { phase, shows } from "@/lib/voting";
 import { sessionTime } from "@/lib/programmes";
@@ -26,10 +27,22 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const ballot = (await publicRounds())?.find((r) => phase(r) === "Open");
+  const [rounds, { live }] = await Promise.all([
+    publicRounds(),
+    watchChannel(),
+  ]);
+  const ballot = rounds?.find((r) => phase(r) === "Open");
   return (
     <>
-      {ballot ? (
+      {live ? (
+        <HomeOnAir
+          mode="live"
+          title={live.title}
+          detail="Streaming on YouTube"
+          href="/watch/live"
+          cta="Watch live"
+        />
+      ) : ballot ? (
         <HomeOnAir
           mode="voting"
           title={shows[ballot.show_slug] + " · " + ballot.title}

@@ -1,6 +1,7 @@
 import {
   Receipt,
   Tv,
+  Radio,
   MicVocal,
   Vote,
   Headphones,
@@ -52,6 +53,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { href: "/console/shows", label: "Shows & seasons", icon: Tv },
       { href: "/console/contestants", label: "Contestants", icon: MicVocal },
       { href: "/console/voting", label: "Voting & results", icon: Vote },
+      { href: "/console/broadcasts", label: "YouTube & live", icon: Radio },
     ],
   },
   {

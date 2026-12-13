@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useState } from "react";
 import Link from "next/link";
-import { Cookie, ShieldCheck } from "lucide-react";
+import { Cookie, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   allOptionalChoices,
@@ -49,16 +49,16 @@ const categories: {
 ];
 
 const choiceButton =
-  "inline-flex min-h-12 items-center justify-center rounded-control border px-4 py-2 text-center text-sm font-medium leading-tight transition-colors";
+  "inline-flex min-h-12 items-center justify-center rounded-control border px-4 py-2 text-center text-sm font-medium leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper";
 const quickChoiceButton = cn(
   choiceButton,
-  "border-paper/45 bg-paper/10 text-paper hover:border-paper/70 hover:bg-paper/20 sm:whitespace-nowrap",
+  "border-paper bg-paper px-2 text-night sm:px-4 hover:border-paper/90 hover:bg-paper/90 sm:whitespace-nowrap",
 );
 const preferencesButton = cn(
   choiceButton,
   "border-paper/35 bg-pl-purple text-paper hover:border-paper/70 hover:bg-studio",
 );
-const saveButton = cn(
+const accentButton = cn(
   choiceButton,
   "border-mic-gold bg-mic-gold text-night hover:bg-mic-gold/90",
 );
@@ -234,7 +234,7 @@ export function CookieConsent() {
               <button type="button" className={preferencesButton} onClick={closePreferences}>
                 Back
               </button>
-              <button type="button" className={saveButton} onClick={() => save(choices)}>
+              <button type="button" className={accentButton} onClick={() => save(choices)}>
                 Save preferences
               </button>
             </div>
@@ -279,7 +279,7 @@ export function CookieConsent() {
                   </Link>
                 </p>
               </div>
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-[repeat(2,minmax(0,1fr))_auto]">
+              <div className="grid gap-3 min-[24rem]:grid-cols-2 lg:grid-cols-[repeat(2,minmax(0,1fr))_auto]">
                 <button type="button" className={quickChoiceButton} onClick={() => save(emptyChoices())}>
                   Reject non-essential
                 </button>
@@ -292,9 +292,10 @@ export function CookieConsent() {
                 </button>
                 <button
                   type="button"
-                  className={cn(preferencesButton, "col-span-2 lg:col-span-1")}
+                  className={cn(accentButton, "gap-2 min-[24rem]:col-span-2 lg:col-span-1")}
                   onClick={() => setPanel(true)}
                 >
+                  <SlidersHorizontal aria-hidden className="size-4 shrink-0" />
                   Customise preferences
                 </button>
               </div>

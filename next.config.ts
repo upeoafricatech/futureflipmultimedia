@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
   allowedDevOrigins: ["127.0.0.1"],
+  // Avoid restoring stale module resolutions across Windows bind-mount restarts.
+  experimental: {
+    turbopackFileSystemCacheForDev: process.env.FUTUREFLIP_DOCKER !== "1",
+  },
   turbopack: {
     rules: {
       "*.css": {

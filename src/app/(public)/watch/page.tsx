@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChannelStage } from "@/components/public/rap-rampage/channel-stage";
 import { bodyLeadClass, pageTitleClass } from "@/lib/typography";
-import { latestRapRampageVideos } from "@/lib/youtube-channel";
+import { watchChannel } from "@/lib/youtube-server";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export default async function WatchPage() {
-  const videos = await latestRapRampageVideos();
+  const { videos, live } = await watchChannel();
 
   return (
     <div className="relative isolate overflow-x-clip">
@@ -43,11 +43,13 @@ export default async function WatchPage() {
             className="inline-flex min-h-11 items-center gap-2 rounded-control border border-paper/25 px-3 text-sm text-paper hover:bg-paper/5"
           >
             <Radio aria-hidden className="size-4" />
-            Live player
+            {live ? "Watch live" : "Live player"}
           </Link>
         </div>
         <p className={cn("mt-2 max-w-xl", bodyLeadClass)}>
-          The latest videos from Rap Rampage.
+          {live
+            ? "Live on YouTube · " + live.title
+            : "The latest videos from Rap Rampage."}
         </p>
         <ChannelStage videos={videos} eager className="mt-6 md:mt-8" />
       </section>

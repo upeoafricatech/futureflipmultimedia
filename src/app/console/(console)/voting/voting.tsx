@@ -31,6 +31,7 @@ export function Voting({
   payments,
   ...options
 }: Options & { rounds: Round[]; payments: Payment[] }) {
+  const [initial, setInitial] = useState<Options["seasons"][number]>();
   const [editing, edit] = useState<Round | null | undefined>();
   const [show, filter] = useState("");
   const [query, search] = useState("");
@@ -47,9 +48,11 @@ export function Voting({
     return (
       <Editor
         item={editing}
+        initial={initial}
         {...options}
         close={() => {
           edit(undefined);
+          setInitial(undefined);
           filter("");
           search("");
         }}
@@ -81,16 +84,62 @@ export function Voting({
         </AdminBtn>
       </div>
       {!list.length && (
-        <div className={panel + " p-10 text-center"}>
-          <Vote className="mx-auto mb-4 size-8 text-brand-600" />
-          <h2 className="text-xl font-semibold">
-            {rounds.length ? "No matching rounds" : "No voting rounds yet"}
-          </h2>
-          <p className="mt-2 text-sm text-body">
-            {rounds.length
-              ? "Try another search."
-              : "Publish at least two contestants in the same season to create a ballot."}
-          </p>
+        <div className={panel + " p-5"}>
+          <div className="pb-4">
+            <Vote className="mb-3 size-6 text-brand-600" />
+            <h2 className="text-xl font-semibold">
+              {rounds.length ? "No matching rounds" : "No voting rounds yet"}
+            </h2>
+            <p className="mt-2 text-sm text-body">
+              {rounds.length
+                ? "Try another search."
+                : "Publish at least two contestants in the same season to create a ballot."}
+            </p>
+          </div>
+          {!rounds.length &&
+            options.seasons
+              .filter((s) => s.live && (!show || s.slug === show))
+              .map((s) => {
+                const eligible = options.people.filter(
+                  (p) => p.show_slug === s.slug && p.season_id === s.id,
+                );
+                return (
+                  <div
+                    key={s.id}
+                    className="flex flex-wrap items-center justify-between gap-3 py-4 last:pb-0"
+                  >
+                    <div>
+                      <p className="text-sm text-brand-600">
+                        {shows[s.slug as keyof typeof shows]}
+                      </p>
+                      <p className="font-semibold">{s.label}</p>
+                      <p className="text-sm text-body">
+                        {eligible.length} eligible ·{" "}
+                        {eligible.length >= 2
+                          ? "Ready to vote"
+                          : 2 - eligible.length + " more needed"}
+                      </p>
+                    </div>
+                    {eligible.length >= 2 ? (
+                      <AdminBtn
+                        onClick={() => {
+                          setInitial(s);
+                          edit(null);
+                        }}
+                      >
+                        Set up round
+                      </AdminBtn>
+                    ) : (
+                      <AdminBtn
+                        variant="ghost"
+                        href={"/console/contestants?season=" + s.id}
+                      >
+                        Manage contestants
+                      </AdminBtn>
+                    )}
+                  </div>
+                );
+              })}
         </div>
       )}
       {list.map((r) => {
@@ -319,13 +368,20 @@ function Details({
   );
 }
 function Editor({
+  initial,
   item,
   close,
   seasons,
   people,
-}: Options & { item: Round | null; close: () => void }) {
-  const [show, setShow] = useState<string>(item?.show_slug ?? "rap-rampage");
-  const [season, setSeason] = useState(item?.season_id ?? "");
+}: Options & {
+  initial?: Options["seasons"][number];
+  item: Round | null;
+  close: () => void;
+}) {
+  const [show, setShow] = useState<string>(
+    item?.show_slug ?? initial?.slug ?? "rap-rampage",
+  );
+  const [season, setSeason] = useState(item?.season_id ?? initial?.id ?? "");
   const [paid, setPaid] = useState(!!item?.fee);
   const [publish, setPublish] = useState(!!item?.published);
   const [choices, setChoices] = useState(item?.choices.map((c) => c.id) ?? []);

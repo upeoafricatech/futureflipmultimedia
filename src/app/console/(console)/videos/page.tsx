@@ -71,8 +71,15 @@ export default async function VideosPage({
   ) : null;
 
   return (
-    <AdminPage title="Videos" action={addBtn}>
+    <AdminPage
+      title="Video library"
+      hint="Published YouTube links appear on Watch. Manage automatic uploads and live links under Programmes."
+      action={addBtn}
+    >
       <div className="space-y-4">
+        <AdminBtn href="/console/broadcasts" variant="ghost">
+          YouTube & live
+        </AdminBtn>
         <FilterTabs
           active={active}
           items={TABS.map((tab) => ({
@@ -105,7 +112,7 @@ export default async function VideosPage({
             active === "trash"
               ? "Trash is empty."
               : all.length === 0
-                ? "No videos yet. YouTube, Vimeo and uploaded films will be listed here."
+                ? "No manually added videos yet. Channel uploads are listed under YouTube & live."
                 : "Nothing in this view."
           }
         />

@@ -6,9 +6,9 @@ import { schemas, slugSchema } from "@/lib/shows/schema";
 export default async function ContestantsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ edit?: string }>;
+  searchParams: Promise<{ edit?: string; season?: string }>;
 }) {
-  const { edit } = await searchParams;
+  const { edit, season } = await searchParams;
   const db = await createClient();
   const [pages, roster] = await Promise.all([
     db.from("show_pages").select("slug,draft,published"),
@@ -48,7 +48,8 @@ export default async function ContestantsPage({
         <p role="alert">Could not load the roster. Reload to try again.</p>
       ) : seasons.length ? (
         <Roster
-          key={edit}
+          key={edit ?? season}
+          initialSeason={seasons.find((s) => s.id === season)}
           selected={edit}
           seasons={seasons}
           contestants={roster.data ?? []}

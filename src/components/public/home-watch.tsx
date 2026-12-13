@@ -1,12 +1,12 @@
 import { ArrowRight } from "lucide-react";
-import { latestRapRampageVideos } from "@/lib/youtube-channel";
+import { watchChannel } from "@/lib/youtube-server";
 import { ChannelStage } from "./rap-rampage/channel-stage";
 import { Section } from "./rap-rampage/section";
 import { SectionHeading } from "./rap-rampage/section-heading";
 import { ActionLink } from "./rap-rampage/action-link";
 
 export async function HomeWatch() {
-  const videos = await latestRapRampageVideos();
+  const { videos } = await watchChannel();
   return (
     <Section
       id="watch"
