@@ -1,3 +1,7 @@
+import { publicRounds } from "@/lib/voting-server";
+import { phase } from "@/lib/voting";
+import { publicRoster } from "@/lib/shows/public";
+import { ContestantBoard } from "../dance-plus/contestant-board";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { AudiomackIcon, YouTubeIcon } from "@/components/icons/brands";
@@ -9,41 +13,26 @@ import {
 } from "@/components/public/person-portrait-card";
 import { InvolvementCard } from "../involvement-card";
 import { ActionLink } from "./action-link";
-import { Brush } from "./brush";
+import { ShowCopy } from "../show-copy";
 import { AchievementCards } from "./achievement-cards";
 import { ImpactStories } from "./impact-stories";
 import { ChannelStage } from "./channel-stage";
 import { CypherGallery } from "./cypher-gallery";
-import {
-  about,
-  achievementLead,
-  armyFeature,
-  armyMembers,
-  armyReleases,
-  armyStory,
-  broadcast,
-  facts,
-  galleryLead,
-  galleryPresenters,
-  impact,
-  outbound,
-  prize,
-  type ShowNavId,
-} from "./content";
+import type { ShowNavId } from "./content";
+import type { RapPage } from "@/lib/shows/schema";
 import { FactRail } from "./fact-rail";
 import { LinkIndex } from "./link-index";
 import { SeasonStage } from "./season-stage";
-import { seasonViews } from "./season-views";
 import { Section } from "./section";
 import { SectionHeading } from "./section-heading";
 import { SectionJump } from "./section-jump";
-import { announcedWinner } from "@/lib/rap-rampage-round";
 import { sectionTitleClass } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 import type { ChannelVideo } from "@/lib/youtube-channel";
 
 type RapRampageExperienceProps = {
   videos: ChannelVideo[];
+  page: RapPage;
   tab?: string;
 };
 
@@ -57,35 +46,54 @@ function isShowNavId(value: string | undefined): value is ShowNavId {
   );
 }
 
-export function RapRampageExperience({
+export async function RapRampageExperience({
   videos,
+  page,
   tab,
 }: RapRampageExperienceProps) {
-  const seasons = seasonViews(announcedWinner());
+  const { hero, about, impact, achievements, winners, army, gallery, watch } =
+    page;
+  const [profiles, rounds] = await Promise.all([
+    publicRoster("rap-rampage"),
+    publicRounds(),
+  ]);
+  const ballot = rounds?.find(
+    (r) => r.show_slug === "rap-rampage" && phase(r) === "Open",
+  );
+  const seasons = winners.seasons.map((s) => ({
+    ...s,
+    id: s.seasonId ?? s.label,
+  }));
+  const rosters = seasons.map((s) => {
+    const group = profiles.filter((c) => c.seasonId === s.id);
+    return group.length ? (
+      <ContestantBoard
+        key={s.id}
+        title={s.label + " contestants"}
+        contestants={group}
+      />
+    ) : null;
+  });
 
   return (
     <>
       <SectionJump tab={isShowNavId(tab) ? tab : undefined} />
       <SplitHero
-        title="Rap Rampage"
-        description="Empowering Sierra Leone’s youth through music, and using the mic to fight drug abuse."
-        imageSrc="/images/rap-rampage/hero-collage.png"
-        imageAlt="Rap Rampage moments: stage, crowd and artists"
+        title={hero.title}
+        description={hero.description}
+        imageSrc={hero.imageSrc}
+        imageAlt={hero.imageAlt}
         mediaFit="contain"
         priority
         actions={
           <>
-            <ActionLink href={outbound.youtube} external>
+            <ActionLink href={hero.youtube} external>
               <YouTubeIcon className="size-5 transition-transform duration-200 group-hover:scale-110" />
-              Watch on YouTube
+              {hero.primaryLabel}
             </ActionLink>
-            <ActionLink
-              href={outbound.audiomackArmy}
-              variant="secondary"
-              external
-            >
+            <ActionLink href={hero.audiomack} variant="secondary" external>
               <AudiomackIcon className="h-5 transition-transform duration-200 group-hover:scale-110" />
-              Listen on Audiomack
+              {hero.secondaryLabel}
             </ActionLink>
           </>
         }
@@ -93,17 +101,11 @@ export function RapRampageExperience({
 
       <Section id="about" labelledBy="about-heading" className="scroll-mt-28">
         <Reveal>
-          <SectionHeading id="about-heading" title="About the show" />
+          <SectionHeading id="about-heading" title={about.title} />
           <div className="mt-8 grid gap-6 md:grid-cols-2">
-            {about.map((paragraph, index) => (
+            {[about.introduction, about.background].map((paragraph, index) => (
               <p key={index} className="text-lg leading-relaxed text-muted">
-                {paragraph.map((run) =>
-                  run.brush ? (
-                    <Brush key={run.text}>{run.text}</Brush>
-                  ) : (
-                    <span key={run.text}>{run.text}</span>
-                  ),
-                )}
+                <ShowCopy text={paragraph} />
               </p>
             ))}
           </div>
@@ -127,11 +129,11 @@ export function RapRampageExperience({
           </p>
         </Reveal>
         <div className="mt-10">
-          <FactRail facts={facts} />
+          <FactRail facts={impact.facts} />
         </div>
-        <ImpactStories />
+        <ImpactStories impact={impact} />
         <p className="mx-auto mt-10 max-w-2xl text-center text-lg leading-relaxed text-muted">
-          {prize.body}
+          {impact.prize}
         </p>
       </Section>
 
@@ -145,13 +147,13 @@ export function RapRampageExperience({
             id="achievements-heading"
             className={cn(sectionTitleClass, "mx-auto max-w-3xl text-center")}
           >
-            Beyond giving young people a stage to shine
+            {achievements.title}
           </h2>
           <p className="mx-auto mt-5 max-w-2xl text-center text-lg leading-relaxed text-muted">
-            {achievementLead}
+            {achievements.description}
           </p>
         </Reveal>
-        <AchievementCards />
+        <AchievementCards {...achievements} />
       </Section>
 
       <Section
@@ -163,14 +165,14 @@ export function RapRampageExperience({
           <div className="flex items-start justify-between gap-6">
             <SectionHeading
               id="seasons-heading"
-              title="Seasons and winners"
-              lede="Rap Rampage has crowned a new champion each season, and each winner has carried the Rap Rampage name into a growing music career."
+              title={winners.title}
+              lede={winners.description}
             />
             <Link
-              href="/vote"
+              href={ballot ? "/vote/" + ballot.id : winners.vote.href}
               className="group mt-1 inline-flex shrink-0 items-center gap-2 text-base font-medium text-paper underline decoration-mic-gold decoration-2 underline-offset-[6px] transition-colors hover:text-mic-gold"
             >
-              Vote
+              {winners.vote.label}
               <ArrowRight
                 className="size-4 transition duration-200 group-hover:translate-x-1"
                 aria-hidden
@@ -178,7 +180,7 @@ export function RapRampageExperience({
             </Link>
           </div>
         </Reveal>
-        <SeasonStage seasons={seasons} />
+        <SeasonStage seasons={seasons} rosters={rosters} />
       </Section>
 
       <Section
@@ -187,23 +189,23 @@ export function RapRampageExperience({
         className="scroll-mt-28 border-t border-paper/10"
       >
         <Reveal>
-          <SectionHeading id="army-heading" title="Rap Rampage ARMY" />
+          <SectionHeading id="army-heading" title={army.title} />
           <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted">
-            {armyStory.join(" ")}
+            {army.description}
           </p>
         </Reveal>
-        <LinkIndex items={armyReleases} />
+        <LinkIndex items={army.releases} />
         <ul className={`mt-8 ${personCardGridClass}`}>
-          {armyMembers.map((person) => (
-            <li key={person.id} className="min-w-0">
+          {army.members.map((person) => (
+            <li key={person.name} className="min-w-0">
               <PersonPortraitCard person={person} />
             </li>
           ))}
         </ul>
         <p className="mt-8 max-w-2xl text-lg text-paper">
-          {armyFeature.before}{" "}
-          <ActionLink href={armyFeature.href} variant="inline">
-            {armyFeature.label}
+          {army.feature.before}{" "}
+          <ActionLink href={army.feature.href} variant="inline">
+            {army.feature.label}
           </ActionLink>
         </p>
       </Section>
@@ -214,12 +216,12 @@ export function RapRampageExperience({
         className="scroll-mt-28 border-t border-paper/10"
       >
         <Reveal>
-          <SectionHeading id="action-heading" title="Rap Rampage in action" />
+          <SectionHeading id="action-heading" title={gallery.title} />
           <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted">
-            {galleryLead} {galleryPresenters.role}
+            {gallery.description}
           </p>
         </Reveal>
-        <CypherGallery />
+        <CypherGallery {...gallery} />
       </Section>
 
       <Section
@@ -228,22 +230,15 @@ export function RapRampageExperience({
         className="scroll-mt-28 border-t border-paper/10"
       >
         <Reveal>
-          <SectionHeading
-            id="watch-heading"
-            title="Watch and stream"
-          />
-          <p className="mt-4 max-w-3xl text-base text-muted">{broadcast.body}</p>
+          <SectionHeading id="watch-heading" title={watch.title} />
+          <p className="mt-4 max-w-3xl text-base text-muted">
+            {watch.description}
+          </p>
         </Reveal>
         <ChannelStage videos={videos} />
       </Section>
 
-      <InvolvementCard
-        id="join"
-        title="Get involved in Rap Rampage"
-        description="Ask how to compete or explore a partnership with the show."
-        primary={{ href: "/contact?reason=Rap%20Rampage#contact-form", label: "Ask about competing" }}
-        secondary={{ href: "/partners", label: "Partner with us" }}
-      />
+      <InvolvementCard id="join" {...page.join} />
     </>
   );
 }

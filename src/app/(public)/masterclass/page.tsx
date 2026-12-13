@@ -1,10 +1,16 @@
+import { connection } from "next/server";
+import { createPublicClient } from "@/lib/console-supabase/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ClassStage } from "@/components/public/masterclass/class-stage";
 import { Reveal } from "@/components/motion/reveal";
 import { SmallHero } from "@/components/public/small-hero";
 import { masterclassTopics } from "@/content/masterclass";
-import { bodyLeadClass, sectionTitleClass, subsectionTitleClass } from "@/lib/typography";
+import {
+  bodyLeadClass,
+  sectionTitleClass,
+  subsectionTitleClass,
+} from "@/lib/typography";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -31,7 +37,13 @@ const audiences = [
 const textLink =
   "inline-flex min-h-12 items-center text-base font-semibold text-paper underline decoration-mic-gold decoration-2 underline-offset-[6px] transition-colors hover:text-mic-gold";
 
-export default function MasterclassPage() {
+export default async function MasterclassPage() {
+  await connection();
+  const catalogue =
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+      ? await createPublicClient().rpc("available_classes")
+      : null;
   return (
     <>
       <SmallHero
@@ -55,13 +67,18 @@ export default function MasterclassPage() {
             >
               What this training is
             </h2>
-            <p className={cn("mx-auto mt-6 max-w-3xl text-center", bodyLeadClass)}>
+            <p
+              className={cn(
+                "mx-auto mt-6 max-w-3xl text-center",
+                bodyLeadClass,
+              )}
+            >
               Practical, session-based training covering the full production
               pipeline: camera operation, photography, audio and video editing,
               live streaming, studio broadcast set-up, and AI-assisted
               workflows. Each class focuses on usable techniques you can apply
-              immediately, whether you are setting up a live stream or cutting
-              a final edit.
+              immediately, whether you are setting up a live stream or cutting a
+              final edit.
             </p>
           </Reveal>
 
@@ -102,7 +119,11 @@ export default function MasterclassPage() {
               The classes
             </h2>
           </Reveal>
-          <ClassStage topics={masterclassTopics} />
+          <ClassStage
+            topics={masterclassTopics}
+            sessions={catalogue?.data ?? []}
+            unavailable={!!catalogue?.error}
+          />
         </div>
       </section>
 
@@ -134,7 +155,8 @@ export default function MasterclassPage() {
                   className="text-paper underline decoration-mic-gold decoration-2 underline-offset-[5px] transition-colors hover:text-mic-gold"
                 >
                   About page
-                </Link>.
+                </Link>
+                .
               </p>
             </li>
             <li className="grid gap-3 border-t border-paper/10 py-8 md:grid-cols-[minmax(16rem,0.8fr)_minmax(0,1.2fr)] md:items-start md:gap-12">

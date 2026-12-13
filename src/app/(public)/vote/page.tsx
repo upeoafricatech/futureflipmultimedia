@@ -7,7 +7,7 @@ import { VoteShell } from "@/components/public/vote/vote-shell";
 export const metadata: Metadata = {
   title: "Vote",
   description:
-    "Back your favourite Rap Rampage MC. Most rounds are free. Some rounds ask for a small contribution by mobile money.",
+    "Vote in Rap Rampage and Dance Plus and see published round results.",
   openGraph: {
     images: [
       {
@@ -31,8 +31,8 @@ export default function VotePage() {
   return (
     <>
       <SplitHero
-        title="Vote for your rapper"
-        description="Back your favourite Rap Rampage MC. One vote per person, and you can change it any time while voting is open."
+        title="Cast your vote"
+        description="Back your favourite performer in Rap Rampage or Dance Plus. Choose a round and check the voting window and price before confirming."
         imageSrc="/images/rap-rampage/hero-collage.png"
         imageAlt="Rap Rampage artists on stage"
         mediaFit="contain"
@@ -41,7 +41,7 @@ export default function VotePage() {
           <>
             <Link href="#candidates" className={primary}>
               <Mic2 className={heroIcon} aria-hidden />
-              See the rappers
+              See voting rounds
             </Link>
             <Link href="/vote/rules" className={secondary}>
               <ScrollText className={heroIcon} aria-hidden />

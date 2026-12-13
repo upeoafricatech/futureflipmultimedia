@@ -10,9 +10,17 @@ import { duration, easeOutExpo, spring } from "@/lib/motion";
 import { sectionTitleClass } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 
-export function SeasonStage({ seasons }: { seasons: SeasonView[] }) {
+export function SeasonStage({
+  seasons,
+  rosters,
+}: {
+  seasons: SeasonView[];
+  rosters: React.ReactNode[];
+}) {
   const reduceMotion = useReducedMotion();
-  const [seasonId, setSeasonId] = useState(seasons[0]?.id ?? "");
+  const [seasonId, setSeasonId] = useState(
+    seasons[rosters.findLastIndex(Boolean)]?.id ?? seasons[0]?.id ?? "",
+  );
   const [photoIndex, setPhotoIndex] = useState(0);
   const season = seasons.find((item) => item.id === seasonId) ?? seasons[0];
   const photo = season?.photos[photoIndex] ?? season?.photos[0];
@@ -67,7 +75,10 @@ export function SeasonStage({ seasons }: { seasons: SeasonView[] }) {
           initial={reduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
-          transition={{ duration: reduceMotion ? 0 : duration.base, ease: easeOutExpo }}
+          transition={{
+            duration: reduceMotion ? 0 : duration.base,
+            ease: easeOutExpo,
+          }}
           className="grid grid-cols-1 items-start gap-6 md:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] md:gap-8"
         >
           <div>
@@ -119,7 +130,9 @@ export function SeasonStage({ seasons }: { seasons: SeasonView[] }) {
           </div>
 
           <div className="min-w-0 md:pt-4">
-            <p className="text-base font-medium text-mic-gold">{season.season}</p>
+            <p className="text-base font-medium text-mic-gold">
+              {season.season}
+            </p>
             <h3 className={cn("mt-3", sectionTitleClass)}>
               {season.pending ? "Champion to be announced" : season.name}
             </h3>
@@ -143,7 +156,7 @@ export function SeasonStage({ seasons }: { seasons: SeasonView[] }) {
                   </ul>
                 ) : (
                   <p className="mt-3 text-lg text-paper">
-                    {season.songsNote ?? "Songs to be announced."}
+                    {season.songsNote || "Songs to be announced."}
                   </p>
                 )}
               </div>
@@ -165,6 +178,9 @@ export function SeasonStage({ seasons }: { seasons: SeasonView[] }) {
           </div>
         </motion.div>
       </AnimatePresence>
+      <div className="col-span-full min-w-0 empty:hidden">
+        {rosters[seasons.indexOf(season)]}
+      </div>
     </div>
   );
 }

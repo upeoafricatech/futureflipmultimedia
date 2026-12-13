@@ -4,12 +4,7 @@ import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
-import {
-  achievements,
-  studioLead,
-  studioTitle,
-  studioPhotos,
-} from "@/components/public/rap-rampage/content";
+import type { RapPage } from "@/lib/shows/schema";
 import { cn } from "@/lib/utils";
 
 function Photo({
@@ -89,7 +84,12 @@ function Card({
   );
 }
 
-export function AchievementCards() {
+export function AchievementCards({
+  achievements,
+  studioTitle,
+  studioLead,
+  studioPhotos,
+}: RapPage["achievements"]) {
   return (
     <Stagger className="mt-14 space-y-6">
       <StaggerItem>

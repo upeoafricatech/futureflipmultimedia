@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { getPublicEnv } from "@/lib/env";
+import { accountOrigin } from "@/lib/env";
 import { isPasswordAcceptable } from "@/lib/password";
 import { safeNextPath } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -91,7 +91,7 @@ export async function signUpWithEmail(
     };
   }
 
-  const siteUrl = getPublicEnv().NEXT_PUBLIC_SITE_URL;
+  const siteUrl = accountOrigin();
   if (!siteUrl) {
     return {
       status: "error",
@@ -139,7 +139,7 @@ export async function requestPasswordReset(
     return { status: "error", message: email.error.issues[0]?.message ?? "Enter your email." };
   }
 
-  const siteUrl = getPublicEnv().NEXT_PUBLIC_SITE_URL;
+  const siteUrl = accountOrigin();
   if (!siteUrl) {
     return { status: "error", message: "Site URL is not configured yet." };
   }

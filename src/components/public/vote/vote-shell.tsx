@@ -1,85 +1,160 @@
-import { Reveal } from "@/components/motion/reveal";
-import { rapRampageRound, roundPhase } from "@/lib/rap-rampage-round";
+import Link from "next/link";
+import { notFound } from "next/navigation";
 import { sectionTitleClass } from "@/lib/typography";
-import { cn } from "@/lib/utils";
+import { publicRounds } from "@/lib/voting-server";
+import { phase, shows } from "@/lib/voting";
+import { sessionTime, feeLabel } from "@/lib/programmes";
 import { RulesWaveLink, VoteSteps } from "./how-voting";
 import { VotingWindowNote } from "./voting-window-note";
-import { SeasonLiveCard } from "./season-live-card";
 import { VoteRoster } from "./vote-roster";
 
 const steps = [
   {
-    title: "Pick your rapper",
-    body: "Choose the MC you want to back and press Vote.",
+    title: "Choose a contestant",
+    body: "Select a show and round, then choose the performer you want to support.",
   },
   {
-    title: "One vote",
-    body: "You get one vote. Pressing Vote on another rapper moves it while the round is open.",
+    title: "Confirm your vote",
+    body: "Sign in with a verified member account. Your choice is final. For a paid round, submit your payment reference before voting closes.",
   },
   {
-    title: "Results open",
-    body: "After you vote, every card shows the current count. Press Vote on someone else to move your vote while the round is open.",
+    title: "Check the results",
+    body: "Free votes count immediately. Paid votes count after verification. Return here for the final tally once the team releases it.",
   },
-] as const;
-
-export function VoteShell() {
-  const { phase, daysLeft } = roundPhase();
-  const countdown =
-    daysLeft === null ? "To be announced" : String(daysLeft);
-  const countdownLabel =
-    phase === "closed"
-      ? "Voting has closed."
-      : phase === "open"
-        ? "Days left before the winner is announced."
-        : "Days left before the winner is announced.";
-
+];
+export async function VoteShell({ id }: { id?: string }) {
+  const rounds = await publicRounds();
+  const r = id ? rounds?.find((v) => v.id === id) : rounds?.[0];
+  if (id && rounds && !r) notFound();
+  const status = r && phase(r);
   return (
     <>
       <section
         id="candidates"
         aria-labelledby="roster-heading"
-        className="scroll-mt-28"
+        className="scroll-mt-20"
       >
         <div className="mx-auto max-w-[var(--content-max)] px-4 py-16 md:px-6 md:py-24">
-          <Reveal>
-            <h2 id="roster-heading" className={cn(sectionTitleClass, "text-center")}>
-              Cast your vote
-            </h2>
-            <VotingWindowNote />
-            <SeasonLiveCard
-              seasonLabel={rapRampageRound.seasonLabel}
-              showLive={rapRampageRound.showLive}
-              status={
-                phase === "open"
-                  ? "Voting open"
-                  : phase === "closed"
-                    ? "Voting closed"
-                    : "Voting window to be announced"
-              }
-              countdown={countdown}
-              countdownLabel={countdownLabel}
-            />
-          </Reveal>
-          <VoteRoster />
+          <h2 id="roster-heading" className={sectionTitleClass}>
+            Voting rounds
+          </h2>
+          {r && rounds ? (
+            <>
+              {rounds.length > 1 && (
+                <nav
+                  className="mt-6 flex snap-x gap-3 overflow-x-auto pb-3"
+                  aria-label="Voting rounds"
+                >
+                  {[r, ...rounds.filter((v) => v.id !== r.id)].map((v) => (
+                    <Link
+                      href={"/vote/" + v.id + "#candidates"}
+                      key={v.id}
+                      aria-current={r.id === v.id ? "page" : undefined}
+                      className="w-60 shrink-0 snap-start rounded-control border border-paper/20 p-4 aria-[current=page]:border-mic-gold aria-[current=page]:bg-studio"
+                    >
+                      <span className="block text-sm text-mic-gold">
+                        {shows[v.show_slug]} · {phase(v)}
+                      </span>
+                      <span className="mt-1 block break-words font-medium">
+                        {v.title}
+                      </span>
+                      <span className="text-sm text-muted">
+                        {v.season_label}
+                      </span>
+                    </Link>
+                  ))}
+                </nav>
+              )}
+              <div className="relative mt-6 overflow-hidden rounded-media border border-paper/15 bg-studio px-5 py-7 sm:p-8">
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(var(--dance-violet)_1px,transparent_1.5px)] bg-size-[15px_15px] opacity-50 mask-[linear-gradient(to_left,black,transparent)]"
+                />
+                <div className="relative flex flex-wrap items-center justify-between gap-5">
+                  <div className="min-w-0">
+                    <p className="font-medium text-mic-gold">
+                      {shows[r.show_slug]} · {r.season_label}
+                    </p>
+                    <h3 className="mt-2 break-words text-3xl font-medium tracking-tight sm:text-4xl">
+                      {r.title}
+                    </h3>
+                    <p className="mt-3 text-sm text-muted">
+                      <span className="inline-block">
+                        {sessionTime(r.opens_at)}
+                      </span>{" "}
+                      –{" "}
+                      <span className="inline-block">
+                        {sessionTime(r.closes_at)}
+                      </span>
+                    </p>
+                  </div>
+                  <div className="sm:text-right">
+                    <p className="text-xl font-medium">
+                      {status === "Results"
+                        ? "Final results"
+                        : "Voting " + status?.toLowerCase()}
+                    </p>
+                    <p className="mt-1 text-mic-gold">
+                      {feeLabel(r.fee, r.currency)} · One vote per member
+                    </p>
+                  </div>
+                </div>
+                {status === "Closed" && (
+                  <p className="mt-4 text-muted">
+                    Results will appear here after review.
+                  </p>
+                )}
+                {status === "Open" && r.fee > 0 && (
+                  <p className="mt-4 text-muted">
+                    Choose a contestant to see payment instructions. Submit
+                    before closing. Staff can verify an on-time submission after
+                    the deadline.
+                  </p>
+                )}
+              </div>
+              {(status === "Scheduled" || status === "Open") && (
+                <VotingWindowNote
+                  next={status === "Scheduled" ? r.opens_at : r.closes_at}
+                />
+              )}
+              <VoteRoster round={r} />
+              <Link
+                href={"/dashboard/votes?round=" + r.id}
+                className="mt-6 inline-flex min-h-11 items-center text-mic-gold underline underline-offset-4"
+              >
+                My vote and payment status
+              </Link>
+            </>
+          ) : (
+            <div className="mt-6 rounded-media bg-studio p-8">
+              <h3 className="text-2xl">
+                {rounds
+                  ? "No rounds announced yet"
+                  : "Voting is temporarily unavailable"}
+              </h3>
+              <p className="mt-3 text-muted">
+                {rounds
+                  ? "Follow the shows while you wait for the next ballot."
+                  : "Refresh the page to try again."}
+              </p>
+              <div className="mt-5 flex gap-6 text-mic-gold">
+                <Link href="/rap-rampage">Rap Rampage</Link>
+                <Link href="/dance-plus">Dance Plus</Link>
+              </div>
+            </div>
+          )}
         </div>
       </section>
-
-      <section
-        id="how-voting-works"
-        aria-labelledby="how-heading"
-        className="scroll-mt-28 border-t border-paper/10"
-      >
+      <section className="border-t border-paper/10">
         <div className="mx-auto max-w-[var(--content-max)] px-4 py-16 md:px-6 md:py-24">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 id="how-heading" className={sectionTitleClass}>
-              How voting works
-            </h2>
+            <h2 className={sectionTitleClass}>How voting works</h2>
             <RulesWaveLink />
           </div>
           <VoteSteps steps={steps} />
-          <p className="mt-10 max-w-3xl text-base text-muted">
-            Voting needs a connection. A vote is not stored on your phone to
-            send later. One account per person cannot be guaranteed.
+          <p className="mt-10 text-muted">
+            Voting requires a connection. Votes cannot be queued offline. One
+            account per person cannot be guaranteed.
           </p>
         </div>
       </section>

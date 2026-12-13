@@ -1,13 +1,15 @@
-import { DashboardShell } from "@/components/dashboard/shell";
-import { getUserRoles, requireUser } from "@/lib/auth";
+import { AdminShell } from "@/components/admin/AdminShell";
+import { requireUser } from "@/lib/auth";
 
+export const metadata = {
+  title: "My FutureFlip",
+  robots: { index: false, follow: false },
+};
 export default async function DashboardLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   await requireUser("/dashboard");
-  const roles = await getUserRoles();
-
-  return <DashboardShell roles={roles}>{children}</DashboardShell>;
+  return <AdminShell>{children}</AdminShell>;
 }

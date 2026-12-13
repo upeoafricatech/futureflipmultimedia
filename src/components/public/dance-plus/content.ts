@@ -14,7 +14,7 @@ export type DancePlusStage = {
 export type DancePlusContestant = {
   slug: string;
   stageName: string;
-  actType?: "Solo dancer" | "Team";
+  actType?: "Solo dancer" | "Team" | "Rapper" | "Group";
   bio: string;
   photoSrc: string;
   photoAlt: string;
@@ -49,8 +49,6 @@ export const dancePlusStages: readonly DancePlusStage[] = [
   },
 ];
 
-/** Published profiles with recorded consent. Empty until those records exist. */
-export const publishedContestants: readonly DancePlusContestant[] = [];
 
 export const prizeAmount = "Le 30,000";
 

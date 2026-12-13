@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
-import { impact } from "@/components/public/rap-rampage/content";
+import type { RapPage } from "@/lib/shows/schema";
 import { cn } from "@/lib/utils";
 
 function Story({
@@ -43,7 +43,11 @@ function Story({
           src={image}
           alt={imageAlt}
           fill
-          sizes={tall ? "(min-width: 768px) 58vw, 100vw" : "(min-width: 768px) 40vw, 100vw"}
+          sizes={
+            tall
+              ? "(min-width: 768px) 58vw, 100vw"
+              : "(min-width: 768px) 40vw, 100vw"
+          }
           className={cn("object-cover", focus)}
         />
       </motion.div>
@@ -68,7 +72,7 @@ function Story({
   );
 }
 
-export function ImpactStories() {
+export function ImpactStories({ impact }: { impact: RapPage["impact"] }) {
   const [platform, careers, awareness] = impact.items;
 
   return (

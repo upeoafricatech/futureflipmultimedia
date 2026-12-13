@@ -8,7 +8,7 @@ import {
   authGoogleButtonClass,
 } from "@/components/auth/auth-shell";
 import { CopyPageLink } from "../login/copy-page-link";
-import { getPublicEnv } from "@/lib/env";
+import { accountOrigin } from "@/lib/env";
 import {
   getClaims,
   isGoogleSignInConfigured,
@@ -42,7 +42,7 @@ export default async function SignUpPage({
   const headerStore = await headers();
   const inAppBrowser = IN_APP_BROWSER.test(headerStore.get("user-agent") ?? "");
   const googleReady = isGoogleSignInConfigured();
-  const site = getPublicEnv().NEXT_PUBLIC_SITE_URL;
+  const site = accountOrigin();
   const pageUrl = site
     ? new URL(`/signup?next=${encodeURIComponent(next)}`, site).toString()
     : `/signup?next=${encodeURIComponent(next)}`;

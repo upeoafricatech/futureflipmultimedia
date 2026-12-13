@@ -1,0 +1,28 @@
+name: futureflip
+
+services:
+  web:
+    container_name: futureflip-web
+    image: node:24-alpine
+    working_dir: /app
+    init: true
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    volumes:
+      - .:/app:ro
+      - modules:/app/node_modules
+      - next-cache:/app/.next
+    command:
+      - sh
+      - -ec
+      - |
+        corepack enable
+        pnpm install --frozen-lockfile --store-dir /app/node_modules/.store
+        exec pnpm dev --hostname 0.0.0.0 --port 3000
+
+volumes:
+  modules:
+  next-cache:

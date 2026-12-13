@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
-import { cypherPhotos } from "@/components/public/rap-rampage/content";
+import type { RapPage } from "@/lib/shows/schema";
 import { cn } from "@/lib/utils";
 
 const frames = [
@@ -14,7 +14,7 @@ const frames = [
   "aspect-[4/3]",
 ] as const;
 
-export function CypherGallery() {
+export function CypherGallery({ photos: cypherPhotos }: RapPage["gallery"]) {
   return (
     <Stagger className="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
       {cypherPhotos.map((photo, index) => (
@@ -22,7 +22,7 @@ export function CypherGallery() {
           key={photo.src}
           className={cn(
             "group relative overflow-hidden rounded-[22px] bg-[#1a061f]",
-            frames[index],
+            frames[index] ?? "aspect-[4/3]",
           )}
         >
           <Image

@@ -8,7 +8,7 @@ import {
   authGoogleButtonClass,
 } from "@/components/auth/auth-shell";
 import { CopyPageLink } from "./copy-page-link";
-import { getPublicEnv } from "@/lib/env";
+import { accountOrigin } from "@/lib/env";
 import {
   getClaims,
   isGoogleSignInConfigured,
@@ -25,6 +25,8 @@ const IN_APP_BROWSER =
   /FBAN|FBAV|Instagram|TikTok|musical_ly|BytedanceWebview|; wv\)/;
 
 const LOGIN_ERRORS: Record<string, string> = {
+  confirmation: "If you just confirmed your email, sign in to continue.",
+  callback: "This link could not sign you in. Try signing in again in the browser where you started.",
   unconfigured: "Sign-in is not fully configured on this server yet.",
   oauth:
     "Google sign-in did not start. Open this page in Chrome or Safari and try again.",
@@ -38,7 +40,7 @@ function firstParam(value: string | string[] | undefined) {
 function loginPageUrl(next: string) {
   const path = `/login?next=${encodeURIComponent(next)}`;
   try {
-    const site = getPublicEnv().NEXT_PUBLIC_SITE_URL;
+    const site = accountOrigin();
     if (site) return new URL(path, site).toString();
   } catch {
     // optional until configured

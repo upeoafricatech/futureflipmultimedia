@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { getPublicEnv } from "@/lib/env";
+import { accountOrigin, getPublicEnv } from "@/lib/env";
 import { isGoogleSignInConfigured, safeNextPath } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -24,7 +24,7 @@ export async function startGoogleSignIn(formData: FormData) {
   }
 
   const env = getPublicEnv();
-  const siteUrl = env.NEXT_PUBLIC_SITE_URL;
+  const siteUrl = accountOrigin();
   const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL;
   if (!siteUrl || !supabaseUrl) {
     fail(next, "unconfigured");

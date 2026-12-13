@@ -2,71 +2,23 @@ import { Play, Plus } from "lucide-react";
 import Image from "next/image";
 import { Section } from "@/components/public/rap-rampage/section";
 import { SectionHeading } from "@/components/public/rap-rampage/section-heading";
-import { cn } from "@/lib/utils";
+
 import type { DancePlusContestant } from "./content";
 import { ContestantRail } from "./contestant-rail";
 
-// Fictional design samples only. Never mix them with the published roster.
-const samples: DancePlusContestant[] = [
-  {
-    slug: "preview-1",
-    stageName: "Zina",
-    actType: "Solo dancer",
-    bio: "Zina builds her routines around quick footwork, shoulder rolls and a sudden pause just before the beat drops.",
-    photoSrc: "/images/dance-plus/preview.png",
-    photoAlt: "Dancer in a gold jacket performing under violet lights",
-  },
-  {
-    slug: "preview-2",
-    stageName: "Double Tempo",
-    actType: "Team",
-    bio: "One dancer sets the rhythm and the other answers. The duo trade moves before coming together for a synchronised finish.",
-    photoSrc: "/images/dance-plus/preview.png",
-    photoAlt: "Two dancers in matching violet tracksuits",
-  },
-  {
-    slug: "preview-3",
-    stageName: "Kayo",
-    actType: "Solo dancer",
-    bio: "Kayo switches between slow, fluid movement and sharp hits, picking out a different instrument with each change of pace.",
-    photoSrc: "/images/dance-plus/preview.png",
-    photoAlt: "Dancer reaching towards the camera under pink stage lights",
-  },
-];
-
-function ContestantCard({
-  profile,
-  previewPanel,
-}: {
-  profile: DancePlusContestant;
-  previewPanel?: number;
-}) {
+function ContestantCard({ profile }: { profile: DancePlusContestant }) {
   return (
     <details
-      name="dance-plus-profiles"
+      name="show-profiles"
       className="group overflow-hidden rounded-media bg-studio"
     >
       <summary className="relative isolate flex aspect-[4/5] cursor-pointer list-none items-end justify-between gap-3 overflow-hidden p-4 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-mic-gold sm:p-5 lg:p-6 [&::-webkit-details-marker]:hidden">
-        <span
-          className={cn(
-            "absolute inset-0 -z-20 motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105",
-            previewPanel !== undefined && "w-[300%]",
-          )}
-          style={
-            previewPanel === undefined
-              ? undefined
-              : { left: -100 * previewPanel + "%" }
-          }
-        >
+        <span className="absolute inset-0 -z-20 motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105">
           <Image
             src={profile.photoSrc}
             alt={profile.photoAlt}
             fill
-            sizes={
-              previewPanel === undefined
-                ? "(min-width: 768px) 33vw, 85vw"
-                : "1200px"
-            }
+            sizes="(min-width: 768px) 33vw, 85vw"
             className="object-cover object-top"
           />
         </span>
@@ -113,12 +65,12 @@ function ContestantCard({
 
 export function ContestantBoard({
   contestants,
+  title,
 }: {
+  title: string;
   contestants: readonly DancePlusContestant[];
 }) {
-  const preview = process.env.NODE_ENV === "development" && !contestants.length;
-  const profiles = preview ? samples : contestants;
-  if (!profiles.length) return null;
+  if (!contestants.length) return null;
 
   return (
     <Section
@@ -127,23 +79,15 @@ export function ContestantBoard({
       className="scroll-mt-14 border-b border-paper/10 lg:scroll-mt-24"
     >
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 md:mb-8">
-        <SectionHeading id="contestants-heading" title="Meet the contestants" />
-        {preview && (
-          <p className="text-sm text-muted">
-            Design preview · Fictional profiles
-          </p>
-        )}
+        <SectionHeading id="contestants-heading" title={title} />
       </div>
       <ContestantRail>
-        {profiles.map((profile, index) => (
+        {contestants.map((profile) => (
           <li
             key={profile.slug}
             className="w-[calc(100%-0.75rem)] max-w-sm shrink-0 snap-start snap-always only:w-full min-[520px]:w-[calc(50%-0.75rem)] md:w-full md:max-w-none"
           >
-            <ContestantCard
-              profile={profile}
-              previewPanel={preview ? index : undefined}
-            />
+            <ContestantCard profile={profile} />
           </li>
         ))}
       </ContestantRail>

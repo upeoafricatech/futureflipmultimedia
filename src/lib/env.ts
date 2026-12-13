@@ -74,3 +74,9 @@ export function requireSupabasePublicEnv() {
     publishableKey: env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   };
 }
+
+export function accountOrigin() {
+  const site = getPublicEnv().NEXT_PUBLIC_SITE_URL;
+  if (!site || ["localhost", "127.0.0.1"].includes(new URL(site).hostname)) return site;
+  return "https://" + (process.env.NEXT_PUBLIC_ACCOUNT_HOST || "account.futureflipmultimedia.com");
+}

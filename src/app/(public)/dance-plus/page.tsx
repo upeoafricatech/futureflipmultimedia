@@ -1,4 +1,6 @@
-import type { Metadata } from "next";
+import { publicRounds } from "@/lib/voting-server";
+import { phase } from "@/lib/voting";
+import { publicRoster, publishedShow, showMetadata } from "@/lib/shows/public";
 import { ArrowUpRight, CalendarDays, UsersRound } from "lucide-react";
 import {
   FacebookIcon,
@@ -7,49 +9,44 @@ import {
 } from "@/components/icons/brands";
 import { Reveal } from "@/components/motion/reveal";
 import { ContestantBoard } from "@/components/public/dance-plus/contestant-board";
-import {
-  dancePlusStages,
-  heroImage,
-  prizeAmount,
-  publishedContestants,
-} from "@/components/public/dance-plus/content";
+
 import { DancePlusTimeline } from "@/components/public/dance-plus/timeline";
 import { InvolvementCard } from "@/components/public/involvement-card";
 import { ActionLink } from "@/components/public/rap-rampage/action-link";
-import { Brush } from "@/components/public/rap-rampage/brush";
+import { ShowCopy } from "@/components/public/show-copy";
 import { Section } from "@/components/public/rap-rampage/section";
 import { SectionHeading } from "@/components/public/rap-rampage/section-heading";
 import { SplitHero } from "@/components/public/split-hero";
-import { watchLinks } from "@/components/public/watch/content";
+
 import { bodyLeadClass, sectionTitleClass } from "@/lib/typography";
 
-const description =
-  "A dance competition for solo dancers and teams across Sierra Leone, presented by FutureFlip Multimedia and Rap Rampage.";
+export const generateMetadata = () => showMetadata("dance-plus");
+export default async function DancePlusPage() {
+  const { hero, about, schedule, follow, join } =
+    await publishedShow("dance-plus");
+  const [season] = schedule.seasons;
+  const ballot = (await publicRounds())?.find(
+    (r) =>
+      r.show_slug === "dance-plus" &&
+      r.season_id === season.seasonId &&
+      ["Open", "Results", "Scheduled"].includes(phase(r)),
+  );
+  const contestants = (await publicRoster("dance-plus")).filter(
+    (c) => c.seasonId === season.seasonId,
+  );
+  const platforms = [
+    { name: "YouTube", href: follow.youtube, Icon: YouTubeIcon },
+    { name: "Facebook", href: follow.facebook, Icon: FacebookIcon },
+    { name: "TikTok", href: follow.tiktok, Icon: TikTokIcon },
+  ];
 
-export const metadata: Metadata = {
-  title: "Dance Plus",
-  description,
-  openGraph: {
-    title: "Dance Plus",
-    description,
-    images: [{ url: heroImage.src, alt: heroImage.alt }],
-  },
-};
-
-const platforms = [
-  { name: "YouTube", href: watchLinks.youtubeChannel, Icon: YouTubeIcon },
-  { name: "Facebook", href: watchLinks.facebook, Icon: FacebookIcon },
-  { name: "TikTok", href: watchLinks.tiktok, Icon: TikTokIcon },
-];
-
-export default function DancePlusPage() {
   return (
     <>
       <SplitHero
-        title="Dance Plus"
-        description={description}
-        imageSrc={heroImage.src}
-        imageAlt={heroImage.alt}
+        title={hero.title}
+        description={hero.description}
+        imageSrc={hero.imageSrc}
+        imageAlt={hero.imageAlt}
         mediaFit="contain-bottom"
         priority
         actions={
@@ -58,16 +55,17 @@ export default function DancePlusPage() {
               href="#timeline"
               className="max-[440px]:w-full max-[440px]:justify-center"
             >
-              <CalendarDays aria-hidden className="size-5" /> Season schedule
+              <CalendarDays aria-hidden className="size-5" />{" "}
+              {hero.primaryLabel}
             </ActionLink>
-            {publishedContestants.length > 0 ||
-            process.env.NODE_ENV === "development" ? (
+            {contestants.length > 0 ? (
               <ActionLink
                 href="#contestants"
                 variant="secondary"
                 className="max-[440px]:w-full max-[440px]:justify-center"
               >
-                <UsersRound aria-hidden className="size-5" /> See contestants
+                <UsersRound aria-hidden className="size-5" />{" "}
+                {hero.secondaryLabel}
               </ActionLink>
             ) : null}
           </>
@@ -75,19 +73,13 @@ export default function DancePlusPage() {
       />
       <Section labelledBy="about-heading">
         <Reveal>
-          <SectionHeading id="about-heading" title="About the show" />
+          <SectionHeading id="about-heading" title={about.title} />
           <div className="mt-8 grid gap-6 md:grid-cols-2 md:gap-14">
             <p className={bodyLeadClass}>
-              From the first audition to the final performance,{" "}
-              <Brush>Dance Plus</Brush> gives young dancers a chance to perform
-              their own choreography in front of an audience. Rehearsals build
-              the timing, discipline and teamwork it takes to move as a crew.
+              <ShowCopy text={about.introduction} />
             </p>
             <p className={bodyLeadClass}>
-              Behind the scenes, choreographers, producers, videographers and
-              technical crews bring each routine to television. Rehearsal
-              footage and interviews give audiences a chance to get to know the
-              dancers before they take the stage.
+              <ShowCopy text={about.background} />
             </p>
           </div>
         </Reveal>
@@ -102,40 +94,57 @@ export default function DancePlusPage() {
           <div className="lg:sticky lg:top-32">
             <SectionHeading
               id="timeline-heading"
-              title="2026/27 season schedule"
-              lede="Follow the solo dancers and teams from their opening performances in October through the competition rounds to Awards Night in February."
+              title={season.label}
+              lede={season.description}
             />
             <div
               id="prize"
               className="mt-8 scroll-mt-28 border-t border-paper/15 pt-7"
             >
-              <h3 className="text-lg text-paper">Winning prize</h3>
+              <h3 className="text-lg text-paper">{season.prizeLabel}</h3>
               <p className="mt-2 text-4xl font-medium tracking-tight text-mic-gold md:text-5xl">
-                {prizeAmount}
+                {season.prizeAmount}
               </p>
-              <p className="mt-3 text-muted">
-                Presented to the winner on Awards Night
-              </p>
+              <p className="mt-3 text-muted">{season.prizeNote}</p>
+              {ballot && (
+                <ActionLink
+                  variant="inline"
+                  className="mt-4"
+                  href={"/vote/" + ballot.id}
+                >
+                  {phase(ballot) === "Open"
+                    ? "Vote now"
+                    : ballot.show_results
+                      ? "See voting results"
+                      : "Upcoming voting round"}
+                </ActionLink>
+              )}
             </div>
           </div>
-          <DancePlusTimeline stages={dancePlusStages} />
+          <DancePlusTimeline
+            stages={season.stages.map((s, i) => ({ ...s, id: String(i) }))}
+          />
         </div>
       </Section>
-      <ContestantBoard contestants={publishedContestants} />
+      <ContestantBoard
+        title={season.contestantsTitle}
+        contestants={contestants}
+      />
       <Section id="reach" labelledBy="watch-heading" className="scroll-mt-24">
         <div className="grid items-start gap-8 md:grid-cols-[1.2fr_1fr] md:gap-16">
           <Reveal>
             <h2 id="watch-heading" className={sectionTitleClass}>
-              Where to follow Dance Plus
+              {follow.title}
             </h2>
             <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted">
-              Watch on <Brush>Slik TV Channel 37</Brush> or tune in to{" "}
-              <Brush>Epic Radio 99.3 FM</Brush>. Follow our channels for
-              audition announcements, rehearsal clips, performance highlights
-              and results.
+              <ShowCopy text={follow.description} />
             </p>
-            <ActionLink href="/watch" variant="inline" className="mt-4">
-              Watch on FutureFlip
+            <ActionLink
+              href={follow.watch.href}
+              variant="inline"
+              className="mt-4"
+            >
+              {follow.watch.label}
             </ActionLink>
           </Reveal>
           <ul className="divide-y divide-paper/15 border-y border-paper/15">
@@ -160,18 +169,7 @@ export default function DancePlusPage() {
           </ul>
         </div>
       </Section>
-      <InvolvementCard
-        id="join"
-        fullWidth
-        title="Be part of Dance Plus"
-        description="Explore our classes or ask about auditions."
-        artworkSrc="/images/dance-plus/cta-dancer.png"
-        primary={{ href: "/masterclass", label: "Explore masterclasses" }}
-        secondary={{
-          href: "/contact?reason=Dance%20Plus#contact-form",
-          label: "Contact us",
-        }}
-      />
+      <InvolvementCard id="join" fullWidth {...join} />
     </>
   );
 }

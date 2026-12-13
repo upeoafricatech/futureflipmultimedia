@@ -1,69 +1,71 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-function hostnameOf(request: NextRequest) {
-  return (request.headers.get("host") ?? request.nextUrl.host)
-    .split(":")[0]
-    ?.toLowerCase();
-}
-
-function isLocalHost(host: string | undefined) {
-  return host === "localhost" || host === "127.0.0.1";
-}
+import {
+  isRemembered,
+  REMEMBER_COOKIE,
+  withRemember,
+} from "@/lib/console-supabase/remember";
 
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({
-    request,
-  });
-
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  const adminHost = process.env.NEXT_PUBLIC_ADMIN_HOST?.toLowerCase() ?? null;
-  const host = hostnameOf(request);
-  const pathname = request.nextUrl.pathname;
-  const onAdminHost = Boolean(adminHost && host === adminHost);
-  const onPublicHost = !onAdminHost;
-
-  // Production public site never serves /admin; send staff to the console host.
-  if (
-    onPublicHost &&
-    adminHost &&
-    !isLocalHost(host) &&
-    pathname.startsWith("/admin")
-  ) {
-    const target = new URL(request.url);
-    target.protocol = "https:";
-    target.host = adminHost;
+  const host = (request.headers.get("host") ?? "").split(":")[0].toLowerCase();
+  const local = ["127.0.0.1", "localhost"].includes(host);
+  const adminHost =
+    process.env.NEXT_PUBLIC_ADMIN_HOST || "console.futureflipmultimedia.com";
+  const memberHost =
+    process.env.NEXT_PUBLIC_ACCOUNT_HOST || "account.futureflipmultimedia.com";
+  const consoleSite = host === adminHost;
+  const accountSite = host === memberHost;
+  const path = request.nextUrl.pathname;
+  const target = request.nextUrl.clone();
+  function redirect(pathname: string, destination?: string) {
+    if (destination) {
+      target.protocol = "https:";
+      target.port = "";
+      target.hostname = destination;
+    }
+    target.pathname = pathname;
     return NextResponse.redirect(target);
   }
 
-  // Console host: keep staff on /admin/* (and auth routes).
-  if (onAdminHost) {
-    if (pathname === "/" || pathname === "") {
-      const rewrite = request.nextUrl.clone();
-      rewrite.pathname = "/admin";
-      return NextResponse.rewrite(rewrite);
-    }
-
-    const allowed =
-      pathname.startsWith("/admin") ||
-      pathname.startsWith("/login") ||
-      pathname.startsWith("/signup") ||
-      pathname.startsWith("/forgot-password") ||
-      pathname.startsWith("/auth") ||
-      pathname.startsWith("/api");
-
-    if (!allowed) {
-      const adminHome = request.nextUrl.clone();
-      adminHome.pathname = "/admin";
-      return NextResponse.redirect(adminHome);
+  if (/^\/admin(?:\/|$)/.test(path))
+    return redirect("/console", local ? undefined : adminHost);
+  const api = /^\/api\/admin(?:\/|$)/.test(path);
+  const consoleRoute = /^\/console(?:\/|$)/.test(path);
+  const dashboard = /^\/dashboard(?:\/|$)/.test(path);
+  const auth = /^\/(login|signup|forgot-password|auth)(?:\/|$)/.test(path);
+  if (!local) {
+    if (api && !consoleSite) return new NextResponse(null, { status: 404 });
+    if (consoleRoute && !consoleSite) return redirect(path, adminHost);
+    if (consoleSite && auth) return redirect("/console/login");
+    if ((auth || dashboard) && !accountSite) return redirect(path, memberHost);
+    if (consoleSite && path === "/") return redirect("/console");
+    if (accountSite && path === "/") return redirect("/dashboard");
+    if (
+      (consoleSite || accountSite) &&
+      !(
+        consoleRoute ||
+        dashboard ||
+        auth ||
+        api ||
+        path.startsWith("/_next/") ||
+        path.startsWith("/api/") ||
+        path.includes(".")
+      )
+    ) {
+      return redirect(path, "futureflipmultimedia.com");
     }
   }
 
+  let response = NextResponse.next({ request });
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) {
+    if (api) return new NextResponse(null, { status: 503 });
+    if (consoleRoute && path !== "/console/login")
+      return redirect("/console/login");
     return response;
   }
-
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll() {
@@ -75,7 +77,16 @@ export async function proxy(request: NextRequest) {
         });
         response = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) => {
-          response.cookies.set(name, value, options);
+          response.cookies.set(
+            name,
+            value,
+            consoleRoute || api
+              ? withRemember(
+                  options,
+                  isRemembered(request.cookies.get(REMEMBER_COOKIE)?.value),
+                )
+              : options,
+          );
         });
       },
     },
@@ -84,40 +95,21 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;
 
-  if (!userId && (pathname.startsWith("/dashboard") || pathname.startsWith("/admin"))) {
-    const loginUrl = request.nextUrl.clone();
-    const returnPath = `${pathname}${request.nextUrl.search}`;
-    loginUrl.pathname = "/login";
-    loginUrl.search = "";
-    loginUrl.searchParams.set("next", returnPath);
-    return NextResponse.redirect(loginUrl);
-  }
-
-  if (userId && pathname.startsWith("/admin")) {
-    const { data: roles } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId);
-
-    const allowed = (roles ?? []).some((row) =>
-      ["admin", "editor", "instructor"].includes(row.role),
-    );
-
+  if ((consoleRoute && path !== "/console/login") || api) {
+    const allowed = userId && (await supabase.rpc("is_staff")).data === true;
     if (!allowed) {
-      if (onAdminHost) {
-        const loginUrl = request.nextUrl.clone();
-        loginUrl.pathname = "/login";
-        loginUrl.searchParams.set("next", "/admin");
-        loginUrl.searchParams.set("error", "forbidden");
-        return NextResponse.redirect(loginUrl);
-      }
-
-      const dashboardUrl = request.nextUrl.clone();
-      dashboardUrl.pathname = "/dashboard";
-      return NextResponse.redirect(dashboardUrl);
+      if (api) return new NextResponse(null, { status: userId ? 403 : 401 });
+      target.search = "";
+      if (userId) target.searchParams.set("error", "forbidden");
+      target.searchParams.set("next", path);
+      return redirect("/console/login");
     }
   }
-
+  if (dashboard && !userId) {
+    target.search = "";
+    target.searchParams.set("next", path + request.nextUrl.search);
+    return redirect("/login");
+  }
   return response;
 }
 

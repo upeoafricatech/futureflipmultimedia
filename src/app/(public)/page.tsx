@@ -1,3 +1,6 @@
+import { publicRounds } from "@/lib/voting-server";
+import { phase, shows } from "@/lib/voting";
+import { sessionTime } from "@/lib/programmes";
 import type { Metadata } from "next";
 import { HomeHero, heroArt } from "@/components/public/home-hero";
 import { HomeShows } from "@/components/public/home-shows";
@@ -22,16 +25,27 @@ export const metadata: Metadata = {
   },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const ballot = (await publicRounds())?.find((r) => phase(r) === "Open");
   return (
     <>
-      <HomeOnAir
-        mode="next"
-        title={`Rap Rampage · ${rapRampageRound.seasonLabel}`}
-        detail="Twice a week on Slik TV Channel 37 and Epic Radio 99.3 FM"
-        href="#watch"
-        cta="Episodes"
-      />
+      {ballot ? (
+        <HomeOnAir
+          mode="voting"
+          title={shows[ballot.show_slug] + " · " + ballot.title}
+          detail={"Voting closes " + sessionTime(ballot.closes_at)}
+          href={"/vote/" + ballot.id}
+          cta="Vote"
+        />
+      ) : (
+        <HomeOnAir
+          mode="next"
+          title={`Rap Rampage · ${rapRampageRound.seasonLabel}`}
+          detail="Twice a week on Slik TV Channel 37 and Epic Radio 99.3 FM"
+          href="#watch"
+          cta="Episodes"
+        />
+      )}
       <HomeHero />
       <HomeShows />
       <HomeWatch />
