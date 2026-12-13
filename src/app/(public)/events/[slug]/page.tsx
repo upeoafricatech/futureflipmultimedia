@@ -1,3 +1,5 @@
+import { StructuredData } from "@/components/public/structured-data";
+import { company } from "@/lib/content";
 import { EventPoster } from "@/components/public/event-poster";
 import { EventTickets } from "@/components/public/event-tickets";
 import { scheduleTime } from "@/lib/events";
@@ -29,7 +31,13 @@ export async function generateMetadata({ params }: Props) {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, images: cover ? [cover] : undefined },
+    robots: e.ticket_demo || e.cancelled ? { index: false } : undefined,
+    openGraph: {
+      title,
+      description,
+      url,
+      images: [cover || "/images/rap-rampage/cypher-06.jpg"],
+    },
   };
 }
 export default async function EventDetail({ params }: Props) {
@@ -44,6 +52,26 @@ export default async function EventDetail({ params }: Props) {
     Date.parse(e.registration_closes_at) <= scheduleTime();
   return (
     <article className="mx-auto max-w-5xl space-y-9 px-4 py-10 wrap-anywhere text-paper md:space-y-12 md:px-6 md:py-16">
+      <StructuredData
+        value={{
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Home",
+              item: company.domain,
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Events",
+              item: company.domain + "/events",
+            },
+            { "@type": "ListItem", position: 3, name: e.title },
+          ],
+        }}
+      />
       <nav
         aria-label="Breadcrumb"
         className="flex min-w-0 items-center gap-2 text-sm text-muted"

@@ -1,3 +1,6 @@
+import { formVerified } from "@/lib/turnstile";
+import { memberForm } from "@/lib/verified-forms";
+import { FormChallenge } from "@/components/security/TurnstileField";
 import { memberTickets } from "@/lib/member-tickets";
 import { TicketList } from "./ticket-card";
 import { requireUser } from "@/lib/auth";
@@ -33,7 +36,8 @@ async function book(form: FormData) {
     })
     .safeParse(Object.fromEntries(form));
   if (!parsed.success) redirect(path + "?error=invalid");
-  const db = await createClient();
+  if (!(await formVerified(form.get("challenge"), "ticket")))
+    redirect(path + "?error=challenge");
   const t = parsed.data;
   if (t.method === "Monime") {
     const destination = await startCheckout(member.sub, t).catch(
@@ -42,7 +46,7 @@ async function book(form: FormData) {
     revalidatePath("/dashboard", "layout");
     redirect(destination);
   }
-  const { data, error } = await db.rpc("book_event_pass", {
+  const { data, error } = await memberForm(member.sub, "book_event_pass", {
     p_event: t.event,
     p_tier: t.tier,
     p_price: t.price,
@@ -125,13 +129,15 @@ export default async function Tickets({
     >
       {params.error && (
         <p className="mb-4 text-red-700" role="alert">
-          {params.error === "gateway"
-            ? "Unable to open Monime. Check My tickets before trying again."
-            : params.error === "reference"
-              ? "This reference has already been submitted."
-              : params.error === "sold"
-                ? "This ticket just sold out."
-                : "Booking unavailable. Check the event details and try again."}
+          {params.error === "challenge"
+            ? "Complete the security check and try again."
+            : params.error === "gateway"
+              ? "Unable to open Monime. Check My tickets before trying again."
+              : params.error === "reference"
+                ? "This reference has already been submitted."
+                : params.error === "sold"
+                  ? "This ticket just sold out."
+                  : "Booking unavailable. Check the event details and try again."}
         </p>
       )}
       <div className="space-y-5">
@@ -169,6 +175,7 @@ export default async function Tickets({
                       value={selected.price_sle}
                     />
                     <input type="hidden" name="method" value="Monime" />
+                    <FormChallenge action="ticket" />
                     <AdminBtn type="submit">Resume checkout</AdminBtn>
                   </form>
                 </>
@@ -224,6 +231,7 @@ export default async function Tickets({
                   <input type="hidden" name="event" value={event.id} />
                   <input type="hidden" name="tier" value={tier.id} />
                   <input type="hidden" name="price" value={tier.price} />
+                  {!event.ticket_demo && <FormChallenge action="ticket" />}
                   {paid ? (
                     <Payment
                       key={tier.id}

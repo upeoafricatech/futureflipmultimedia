@@ -1,3 +1,4 @@
+import { adminJson } from "@/lib/request-body";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getStaff } from "@/lib/cms";
@@ -15,7 +16,7 @@ const publication = z.object({
 export async function POST(request: Request) {
   const staff = await getStaff();
   if (!staff || staff.role === "sales") return NextResponse.json({error:"Forbidden"},{status:403});
-  const body = publication.safeParse(await request.json().catch(() => null));
+  const body = publication.safeParse(await adminJson(request));
   if (!body.success) return NextResponse.json({error:"Invalid publication"},{status:400});
   await Promise.all([firePublishWebhook(body.data), submitToIndexNow([body.data.url])]);
   return NextResponse.json({ok:true});

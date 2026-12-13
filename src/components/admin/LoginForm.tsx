@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { safeNextPath } from "@/lib/return-path";
 import { useSearchParams } from "next/navigation";
 import { Check, Eye, EyeOff, Loader2 } from "lucide-react";
 import { createClient } from "@/lib/console-supabase/client";
@@ -21,7 +22,8 @@ type Mode = "in" | "up" | "verify" | "forgot" | "reset";
 
 const CODE_PATTERN = /^\d{6,10}$/;
 
-function openConsole(next: string) {
+function openConsole(input: string) {
+  const next = safeNextPath(input, "/console");
   const dest =
     /^\/console(?:\/|$)/.test(next) &&
     !next.includes("\\") &&
@@ -46,7 +48,7 @@ function mapAuthError(raw: string) {
   if (/expired|otp/i.test(raw) && /invalid|expired/i.test(raw)) {
     return "That code is invalid or has expired. Request a new one.";
   }
-  return raw;
+  return "Unable to continue. Check your details and try again.";
 }
 
 export function LoginForm() {
@@ -61,7 +63,7 @@ export function LoginForm() {
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState<string | null>(
     params.get("error") === "forbidden"
-      ? "This account does not have verified staff access."
+      ? "Ask an owner to approve your staff access in Team."
       : null,
   );
   const [notice, setNotice] = useState<string | null>(null);
@@ -535,7 +537,7 @@ export function LoginForm() {
               </ul>
             </div>
           )}
-          {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+          {(process.env.NODE_ENV==="production"||process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) && (
             <TurnstileField
               key={captchaAction}
               action={captchaAction}

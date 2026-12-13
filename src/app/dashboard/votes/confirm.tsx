@@ -1,4 +1,5 @@
 "use client";
+import { TurnstileField } from "@/components/security/TurnstileField";
 import { useState, useTransition } from "react";
 import { Share2 } from "lucide-react";
 import { AdminBtn, inputClass } from "@/components/admin/ui";
@@ -15,6 +16,7 @@ export function Confirmation({
   choice: Round["choices"][number];
 }) {
   const [error, message] = useState("");
+  const [token, setToken] = useState("");
   const [busy, start] = useTransition();
   return (
     <form
@@ -25,13 +27,16 @@ export function Confirmation({
         start(async () => {
           try {
             message(
-              await submitVote({
-                p_round: r.id,
-                p_revision: r.revision,
-                p_contestant: c.id,
-                p_method: f.get("method"),
-                p_reference: f.get("reference"),
-              }),
+              await submitVote(
+                {
+                  p_round: r.id,
+                  p_revision: r.revision,
+                  p_contestant: c.id,
+                  p_method: f.get("method"),
+                  p_reference: f.get("reference"),
+                },
+                token,
+              ),
             );
           } catch {
             message("Connection interrupted. Refresh to check your vote.");
@@ -90,6 +95,11 @@ export function Confirmation({
           {error}
         </p>
       )}
+      <TurnstileField
+        action="vote"
+        onToken={setToken}
+        resetSignal={busy ? 1 : 0}
+      />
       <AdminBtn pending={busy} type="submit" className="h-11">
         {r.fee ? "Submit paid vote" : "Confirm vote"}
       </AdminBtn>

@@ -25,9 +25,7 @@ export const showImage = z
       return false;
     return (
       value.startsWith("/images/") ||
-      value.startsWith(
-        "https://erlcrklipkemhvwaxhjg.supabase.co/storage/v1/object/public/public-media/",
-      )
+      (!!process.env.NEXT_PUBLIC_SUPABASE_URL && value.startsWith(process.env.NEXT_PUBLIC_SUPABASE_URL+"/storage/v1/object/public/public-media/"))
     );
   }, "Choose a project image or upload a supported photo");
 const image = showImage;

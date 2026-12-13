@@ -2,7 +2,8 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
-import { createClient } from "@/lib/console-supabase/server";
+import { formVerified } from "@/lib/turnstile";
+import { memberForm } from "@/lib/verified-forms";
 
 const input = z.discriminatedUnion("kind", [
   z.object({
@@ -17,16 +18,20 @@ const input = z.discriminatedUnion("kind", [
     reference: z.string().trim().min(3).max(100),
   }),
 ]);
-export async function register(raw: unknown) {
-  await requireUser("/dashboard/classes");
-  const db = await createClient();
+export async function register(raw: unknown, token?: string) {
+  const user = await requireUser("/dashboard/classes");
+  if (!(await formVerified(token, "class")))
+    return "Complete the security check and try again.";
   const parsed = input.safeParse(raw);
   if (!parsed.success) return "Check your registration details.";
   const v = parsed.data;
   const { error } =
     v.kind === "join"
-      ? await db.rpc("enroll_class", { p_class: v.id, p_revision: v.revision })
-      : await db.rpc("submit_class_payment", {
+      ? await memberForm(user.sub, "enroll_class", {
+          p_class: v.id,
+          p_revision: v.revision,
+        })
+      : await memberForm(user.sub, "submit_class_payment", {
           p_id: v.id,
           p_method: v.method,
           p_reference: v.reference,

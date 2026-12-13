@@ -1,7 +1,10 @@
 begin;
+-- Transaction-local grant isolates the original business rules. verified_forms tests real API permissions.
+grant execute on function public.cast_vote(uuid,uuid,integer,text,text) to authenticated;
 create extension if not exists pgtap;
 select plan(3);
-insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values ('30000000-0000-4000-8000-000000000003','vote@futureflipmultimedia.com',now(),'{}'),('30000000-0000-4000-8000-000000000004','voter@example.org',now(),'{}');
+insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values ('30000000-0000-4000-8000-000000000003','vote@futureflipmultimedia.com',now(),'{"console_signup":true}'),('30000000-0000-4000-8000-000000000004','voter@example.org',now(),'{}');
+update public.console_profiles set role='editor' where id='30000000-0000-4000-8000-000000000003';
 select ok(not has_table_privilege('anon','public.votes','select'),'Ballots are private');
 select ok(not has_table_privilege('authenticated','public.votes','insert'),'Ballots require the guarded function');
 select set_config('request.jwt.claim.sub','30000000-0000-4000-8000-000000000003',true);

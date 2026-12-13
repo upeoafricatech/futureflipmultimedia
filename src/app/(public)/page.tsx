@@ -1,3 +1,5 @@
+import { StructuredData } from "@/components/public/structured-data";
+import { company } from "@/lib/content";
 import { watchChannel } from "@/lib/youtube-server";
 import { publicRounds } from "@/lib/voting-server";
 import { phase, shows } from "@/lib/voting";
@@ -17,9 +19,11 @@ const description =
   "Watch Rap Rampage and Dance Plus, follow Sierra Leone’s performers and learn media production with FutureFlip Multimedia in Freetown.";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   title: "Youth voices. Big stages. Real skills.",
   description,
   openGraph: {
+    url: company.domain,
     title: "FutureFlip Multimedia",
     description,
     images: [heroArt],
@@ -34,6 +38,25 @@ export default async function HomePage() {
   const ballot = rounds?.find((r) => phase(r) === "Open");
   return (
     <>
+      <StructuredData
+        value={{
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": company.domain + "/#organization",
+              name: company.name,
+              url: company.domain,
+              logo: company.domain + "/icons/futureflip-512.png",
+            },
+            {
+              "@type": "WebSite",
+              name: company.name,
+              url: company.domain,
+              publisher: { "@id": company.domain + "/#organization" },
+            },
+          ],
+        }}
+      />
       {live ? (
         <HomeOnAir
           mode="live"

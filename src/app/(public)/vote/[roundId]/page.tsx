@@ -1,5 +1,8 @@
 import { VoteShell } from "@/components/public/vote/vote-shell";
-export const metadata = { title: "Voting round" };
+export const metadata = {
+  title: "Voting round",
+  robots: { index: false, follow: true },
+};
 export default async function RoundPage({
   params,
 }: {

@@ -156,12 +156,12 @@ function ContactLines() {
         <dt className="font-medium text-paper">Website</dt>
         <dd>
           <a
-            href="https://futureflipmultimedia.com"
+            href="https://www.futureflipmultimedia.com"
             className="text-paper underline decoration-paper/40 underline-offset-4 hover:decoration-mic-gold"
             target="_blank"
             rel="noopener noreferrer"
           >
-            https://futureflipmultimedia.com
+            https://www.futureflipmultimedia.com
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </dd>

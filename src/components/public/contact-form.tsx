@@ -186,7 +186,8 @@ export function ContactForm({
         <span>Email me about shows and masterclasses.</span>
       </label>
 
-      {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+      {(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
+        process.env.NODE_ENV === "production") && (
         <TurnstileField
           action="contact"
           theme="dark"

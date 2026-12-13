@@ -1,19 +1,13 @@
+import { FormChallenge } from "@/components/security/TurnstileField";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { GoogleIcon } from "@/components/icons/google";
 import { EmailSignUpForm } from "@/components/auth/email-auth-forms";
-import {
-  AuthShell,
-  authGoogleButtonClass,
-} from "@/components/auth/auth-shell";
+import { AuthShell, authGoogleButtonClass } from "@/components/auth/auth-shell";
 import { CopyPageLink } from "../login/copy-page-link";
 import { accountOrigin } from "@/lib/env";
-import {
-  getClaims,
-  isGoogleSignInConfigured,
-  safeNextPath,
-} from "@/lib/auth";
+import { getClaims, isGoogleSignInConfigured, safeNextPath } from "@/lib/auth";
 import { classFromNext } from "@/content/masterclass";
 import { startGoogleSignIn } from "../login/actions";
 
@@ -60,7 +54,9 @@ export default async function SignUpPage({
     >
       {inAppBrowser ? (
         <section className="rounded-2xl bg-pl-purple/60 p-4">
-          <h2 className="text-xl font-bold">Open this page in Chrome or Safari</h2>
+          <h2 className="text-xl font-bold">
+            Open this page in Chrome or Safari
+          </h2>
           <p className="mt-3 text-muted">
             Account creation with Google needs a full browser.
           </p>
@@ -77,7 +73,8 @@ export default async function SignUpPage({
           </div>
 
           {googleReady ? (
-            <form action={startGoogleSignIn}>
+            <form action={startGoogleSignIn} className="space-y-3">
+              <FormChallenge action="google" theme="dark" />
               <input type="hidden" name="next" value={next} />
               <button type="submit" className={authGoogleButtonClass}>
                 <GoogleIcon className="h-5 w-5" />

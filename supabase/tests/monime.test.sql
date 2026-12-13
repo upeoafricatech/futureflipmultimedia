@@ -1,4 +1,6 @@
 begin;
+-- Transaction-local grant isolates the original business rules. verified_forms tests real API permissions.
+grant execute on function public.book_event_pass(uuid,uuid,numeric,text,text) to authenticated;
 create extension if not exists pgtap;
 select plan(1);
 insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values

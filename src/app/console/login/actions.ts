@@ -1,5 +1,6 @@
 "use server";
 
+import { protectionRequired } from "@/lib/turnstile";
 import { z } from "zod";
 import { headers } from "next/headers";
 import { STAFF_ACCESS_DENIED } from "@/lib/constants";
@@ -28,7 +29,7 @@ export async function guardAuthAttempt(token: string) {
   }
   if (
     !z.string().max(2048).safeParse(token).success ||
-    (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && token.length === 0)
+    (protectionRequired() && token.length === 0)
   ) {
     return {
       ok: false as const,

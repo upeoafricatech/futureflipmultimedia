@@ -3,6 +3,7 @@ import { privacySections, privacyUpdated } from "@/content/privacy-policy";
 import { PolicyDocument } from "@/components/public/policy-document";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy Policy",
   description: `Privacy Policy for Future Flip Multimedia. Last updated ${privacyUpdated}.`,
 };

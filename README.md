@@ -50,6 +50,8 @@ Add migrations for schema changes. Include access policies and tests for new tab
 
 ## Deployment
 
+See the [Vercel release checklist](docs/VERCEL.md) for environment separation, DNS, authentication, Cloudflare and rollout checks.
+
 Run the Next.js server with Node.js 24. Set the public variables before building, then provide server secrets through the runtime environment. Only values intended for browsers may use the `NEXT_PUBLIC_` prefix.
 
 ```sh

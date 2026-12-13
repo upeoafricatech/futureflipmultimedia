@@ -2,8 +2,9 @@ begin;
 create extension if not exists pgtap;
 select plan(7);
 insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values
-('10000000-0000-4000-8000-000000000021','shows@futureflipmultimedia.com',now(),'{}'),
+('10000000-0000-4000-8000-000000000021','shows@futureflipmultimedia.com',now(),'{"console_signup":true}'),
 ('10000000-0000-4000-8000-000000000022','viewer@example.org',now(),'{}');
+update public.console_profiles set role='editor' where id='10000000-0000-4000-8000-000000000021';
 set local role authenticated;
 set local request.jwt.claim.sub='10000000-0000-4000-8000-000000000022';
 select is((select count(*)::int from public.show_pages),0,'Members cannot read drafts');

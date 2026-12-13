@@ -13,7 +13,7 @@ export const paymentTermsSections: PolicySection[] = [
         "At Future Flip Multimedia, we are committed to providing a secure, transparent and reliable payment experience that supports creative talent, entertainment, professional development and access to meaningful learning opportunities.",
       ),
       p(
-        "This Payment Terms and Refund Policy governs all financial transactions conducted through [futureflipmultimedia.com](https://futureflipmultimedia.com), our Progressive Web Application (PWA), and other officially authorised Future Flip Multimedia payment channels.",
+        "This Payment Terms and Refund Policy governs all financial transactions conducted through [futureflipmultimedia.com](https://www.futureflipmultimedia.com), our Progressive Web Application (PWA), and other officially authorised Future Flip Multimedia payment channels.",
       ),
       p(
         "This Policy outlines the conditions applicable to purchases, payment processing, transaction verification, cancellations, refunds and financial disputes arising from the use of our services.",
@@ -1367,7 +1367,7 @@ export const paymentTermsSections: PolicySection[] = [
       ),
       p("**Future Flip Multimedia**"),
       p(
-        "**Website:** [https://futureflipmultimedia.com](https://futureflipmultimedia.com)",
+        "**Website:** [https://www.futureflipmultimedia.com](https://www.futureflipmultimedia.com)",
       ),
       p(
         "**General Support:** [support@futureflipmultimedia.com](mailto:support@futureflipmultimedia.com)",

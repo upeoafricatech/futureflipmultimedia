@@ -30,6 +30,7 @@ export const publishedShow = cache(
 export async function showMetadata(slug: ShowSlug) {
   const { hero } = await publishedShow(slug);
   return {
+    alternates: { canonical: "/" + slug },
     title: hero.title,
     description: hero.seoDescription,
     openGraph: {

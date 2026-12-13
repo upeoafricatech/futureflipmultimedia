@@ -1,7 +1,7 @@
 export const company = {
   name: "FutureFlip Multimedia",
   legalName: "FutureFlip Multimedia",
-  domain: "https://futureflipmultimedia.com",
+  domain: "https://www.futureflipmultimedia.com",
   email: "info@futureflipmultimedia.com",
   addressLine: "Blackhall Road, Freetown, Sierra Leone",
 };

@@ -1,3 +1,5 @@
+import { StructuredData } from "@/components/public/structured-data";
+import { company } from "@/lib/content";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLiveArticleBySlug } from "@/lib/blog";
@@ -12,7 +14,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { cover } = newsCard(article);
   const title = article.meta_title || article.title;
   const description = article.meta_description || article.excerpt;
-  const url = article.canonical_url || "/news/" + article.slug;
+  const url =
+    article.canonical_url?.replace(
+      /^https?:\/\/futureflipmultimedia\.com\//i,
+      company.domain + "/",
+    ) || "/news/" + article.slug;
   return {
     title,
     description,
@@ -39,5 +45,47 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function NewsStoryPage({ params }: Props) {
   const article = await getLiveArticleBySlug((await params).slug);
   if (!article) notFound();
-  return <ArticleView article={article} />;
+  return (
+    <>
+      <StructuredData
+        value={{
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Home",
+              item: company.domain,
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "News",
+              item: company.domain + "/news",
+            },
+            { "@type": "ListItem", position: 3, name: article.title },
+          ],
+        }}
+      />
+      <StructuredData
+        value={{
+          "@type": "NewsArticle",
+          headline: article.title,
+          description: article.excerpt,
+          datePublished: article.published_at,
+          dateModified: article.updated_at,
+          image: new URL(newsCard(article).cover.src, company.domain).href,
+          author: article.author_name
+            ? { "@type": "Person", name: article.author_name }
+            : { "@type": "Organization", name: company.name },
+          publisher: {
+            "@type": "Organization",
+            name: company.name,
+            url: company.domain,
+          },
+        }}
+      />
+      <ArticleView article={article} />
+    </>
+  );
 }

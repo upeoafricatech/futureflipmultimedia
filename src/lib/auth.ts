@@ -1,4 +1,5 @@
 import "server-only";
+import { safeNextPath } from "./return-path";
 
 import { cache } from "react";
 import { redirect } from "next/navigation";
@@ -48,6 +49,7 @@ export function isSupabaseConfigured() {
 
 /** Public site URL plus Supabase publishable config. The OAuth callback route is separate. */
 export function isGoogleSignInConfigured() {
+  if(process.env.NEXT_PUBLIC_GOOGLE_SIGN_IN==="false")return false;
   try {
     const env = getPublicEnv();
     return Boolean(
@@ -60,25 +62,7 @@ export function isGoogleSignInConfigured() {
   }
 }
 
-/**
- * Accept `next` only when it is a same-site path with a single leading slash.
- * Blocks protocol-relative URLs and a redirect back onto the login screen.
- */
-export function safeNextPath(value: unknown, fallback = "/dashboard") {
-  const raw = Array.isArray(value) ? value[0] : value;
-  if (typeof raw !== "string") return fallback;
-  if (raw.length === 0 || raw.length > 512) return fallback;
-  if (!raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) {
-    return fallback;
-  }
-  if (raw.includes("\\") || raw.includes("://") || raw.includes("\0")) {
-    return fallback;
-  }
-  if (raw === "/login" || raw.startsWith("/login/") || raw.startsWith("/login?")) {
-    return fallback;
-  }
-  return raw;
-}
+export { safeNextPath } from "./return-path";
 
 export const getClaims = cache(async () => {
   if (!isSupabaseConfigured()) return null;

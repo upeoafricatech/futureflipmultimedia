@@ -13,7 +13,7 @@ export const termsSections: PolicySection[] = [
         "Welcome to Future Flip Multimedia, a digital platform where entertainment, creativity, talent, technology and learning come together.",
       ),
       p(
-        "These Terms and Conditions govern your access to and use of [futureflipmultimedia.com](https://futureflipmultimedia.com), our Progressive Web Application (PWA), and all associated services, features, content, competitions, educational programmes and digital experiences provided by Future Flip Multimedia.",
+        "These Terms and Conditions govern your access to and use of [futureflipmultimedia.com](https://www.futureflipmultimedia.com), our Progressive Web Application (PWA), and all associated services, features, content, competitions, educational programmes and digital experiences provided by Future Flip Multimedia.",
       ),
       p(
         "By accessing our platform, creating an account, participating in a competition, submitting a vote, purchasing a service or otherwise using our services, you agree to be bound by these Terms and Conditions to the extent permitted by applicable law.",
@@ -1122,7 +1122,7 @@ export const termsSections: PolicySection[] = [
       ),
       p("**Future Flip Multimedia**"),
       p(
-        "**Website:** [https://futureflipmultimedia.com](https://futureflipmultimedia.com)",
+        "**Website:** [https://www.futureflipmultimedia.com](https://www.futureflipmultimedia.com)",
       ),
       p(
         "**General Enquiries and Support:** [info@futureflipmultimedia.com](mailto:info@futureflipmultimedia.com) and [support@futureflipmultimedia.com](mailto:support@futureflipmultimedia.com)",

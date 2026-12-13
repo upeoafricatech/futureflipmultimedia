@@ -13,7 +13,7 @@ export const cookiePolicySections: PolicySection[] = [
         "At Future Flip Multimedia, we are committed to providing an engaging, secure, personalised and seamless digital experience while respecting your privacy and your choices regarding the use of personal information.",
       ),
       p(
-        "This Cookie Policy explains how Future Flip Multimedia uses cookies, local storage, service workers, tracking technologies and other similar mechanisms when you access [futureflipmultimedia.com](https://futureflipmultimedia.com), our Progressive Web Application (PWA), and associated digital services.",
+        "This Cookie Policy explains how Future Flip Multimedia uses cookies, local storage, service workers, tracking technologies and other similar mechanisms when you access [futureflipmultimedia.com](https://www.futureflipmultimedia.com), our Progressive Web Application (PWA), and associated digital services.",
       ),
       p(
         "These technologies help us deliver essential platform functionality, improve performance, personalise entertainment experiences, facilitate secure payments, maintain voting integrity and understand how users interact with our services.",
@@ -1029,7 +1029,7 @@ export const cookiePolicySections: PolicySection[] = [
       ),
       p("**Future Flip Multimedia**"),
       p(
-        "**Website:** [https://futureflipmultimedia.com](https://futureflipmultimedia.com)",
+        "**Website:** [https://www.futureflipmultimedia.com](https://www.futureflipmultimedia.com)",
       ),
       p(
         "**Privacy and Data Protection Enquiries:** [support@futureflipmultimedia.com](mailto:support@futureflipmultimedia.com)",

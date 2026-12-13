@@ -9,7 +9,8 @@ import {
 
 export async function proxy(request: NextRequest) {
   const host = (request.headers.get("host") ?? "").split(":")[0].toLowerCase();
-  const local = ["127.0.0.1", "localhost"].includes(host);
+  const preview = process.env.VERCEL_ENV === "preview";
+  const local = preview || ["127.0.0.1", "localhost"].includes(host);
   const adminHost =
     process.env.NEXT_PUBLIC_ADMIN_HOST || "console.futureflipmultimedia.com";
   const memberHost =
@@ -28,6 +29,34 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(target);
   }
 
+  if (
+    !local &&
+    host === "futureflipmultimedia.com" &&
+    ["GET", "HEAD"].includes(request.method)
+  ) {
+    target.protocol = "https:";
+    target.host = "www.futureflipmultimedia.com";
+    target.port = "";
+    return NextResponse.redirect(target, 308);
+  }
+  if (
+    [
+      "/robots.txt",
+      "/sitemap.xml",
+      "/llms.txt",
+      "/llm.txt",
+      "/indexnow-key.txt",
+      "/manifest.webmanifest",
+    ].includes(path)
+  ) {
+    if (
+      (consoleSite || accountSite) &&
+      path !== "/robots.txt" &&
+      path !== "/manifest.webmanifest"
+    )
+      return new NextResponse(null, { status: 404 });
+    return NextResponse.next();
+  }
   if (/^\/admin(?:\/|$)/.test(path))
     return redirect("/console", local ? undefined : adminHost);
   const api = /^\/api\/admin(?:\/|$)/.test(path);
@@ -53,15 +82,36 @@ export async function proxy(request: NextRequest) {
         path.includes(".")
       )
     ) {
-      return redirect(path, "futureflipmultimedia.com");
+      return redirect(path, "www.futureflipmultimedia.com");
     }
   }
 
+  if (api && !["GET", "HEAD"].includes(request.method)) {
+    const origin = request.headers.get("origin");
+    if (
+      !origin ||
+      origin !==
+        (local ? request.nextUrl.protocol : "https:") +
+          "//" +
+          request.headers.get("host")
+    )
+      return new NextResponse(null, { status: 403 });
+    if (Number(request.headers.get("content-length")) > 65536)
+      return new NextResponse(null, { status: 413 });
+  }
+  if (path.startsWith("/api/webhooks/")) return NextResponse.next();
+  if (
+    !consoleRoute &&
+    !api &&
+    !dashboard &&
+    /[.](svg|png|jpg|jpeg|gif|webp)$/i.test(path)
+  )
+    return NextResponse.next();
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) {
-    if (api) return new NextResponse(null, { status: 503 });
+    if (api || dashboard) return new NextResponse(null, { status: 503 });
     if (consoleRoute && path !== "/console/login")
       return redirect("/console/login");
     return response;
@@ -114,7 +164,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };

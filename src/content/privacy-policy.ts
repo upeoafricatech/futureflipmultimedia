@@ -16,7 +16,7 @@ export const privacySections: PolicySection[] = [
         "We are committed to protecting the personal information of our users, artists, creators, contestants, learners, partners and everyone who interacts with our platform.",
       ),
       p(
-        "This Privacy Policy explains how Future Flip Multimedia collects, uses, processes, stores, shares and protects personal information when you access or use [futureflipmultimedia.com](https://futureflipmultimedia.com), our Progressive Web Application (PWA), and any associated digital services, entertainment programmes, competitions, educational initiatives or interactive experiences.",
+        "This Privacy Policy explains how Future Flip Multimedia collects, uses, processes, stores, shares and protects personal information when you access or use [futureflipmultimedia.com](https://www.futureflipmultimedia.com), our Progressive Web Application (PWA), and any associated digital services, entertainment programmes, competitions, educational initiatives or interactive experiences.",
       ),
       p(
         "We encourage you to read this Privacy Policy carefully to understand how your information is handled and the choices available to you.",
@@ -892,4 +892,3 @@ export const privacySections: PolicySection[] = [
     ],
   },
 ];
-

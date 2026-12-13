@@ -17,7 +17,7 @@ export const votingRulesSections: PolicySection[] = [
         "Our voting platform is designed to give fans, supporters and entertainment enthusiasts an opportunity to actively participate in the journeys of their favourite artists, performers and contestants.",
       ),
       p(
-        "These Voting Rules and Regulations govern all audience voting activities conducted through [futureflipmultimedia.com](https://futureflipmultimedia.com), our Progressive Web Application (PWA), and other officially designated Future Flip Multimedia voting channels.",
+        "These Voting Rules and Regulations govern all audience voting activities conducted through [futureflipmultimedia.com](https://www.futureflipmultimedia.com), our Progressive Web Application (PWA), and other officially designated Future Flip Multimedia voting channels.",
       ),
       p(
         "These rules apply to Rap Rampage and other competitions, talent showcases, entertainment programmes, awards, campaigns and initiatives administered or supported by Future Flip Multimedia.",
@@ -1104,7 +1104,7 @@ export const votingRulesSections: PolicySection[] = [
       ),
       p("**Future Flip Multimedia**"),
       p(
-        "**Website:** [https://futureflipmultimedia.com](https://futureflipmultimedia.com)",
+        "**Website:** [https://www.futureflipmultimedia.com](https://www.futureflipmultimedia.com)",
       ),
       p(
         "**Voting and Competition Support:** [support@futureflipmultimedia.com](mailto:support@futureflipmultimedia.com)",

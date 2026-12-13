@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { PolicyDocument } from "@/components/public/policy-document";
-import { paymentTermsSections, paymentTermsUpdated } from "@/content/payment-terms";
+import {
+  paymentTermsSections,
+  paymentTermsUpdated,
+} from "@/content/payment-terms";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/payment-terms" },
   title: "Payment Terms and Refund Policy",
   description: `Payment Terms and Refund Policy for Future Flip Multimedia. Last updated ${paymentTermsUpdated}.`,
 };

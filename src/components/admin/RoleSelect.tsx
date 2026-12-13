@@ -7,6 +7,7 @@ import { AdminBtn, inputClass } from "@/components/admin/ui";
 import { Modal } from "@/components/admin/studio/controls";
 
 const ROLES = [
+  { value: "pending", label: "No access" },
   { value: "owner", label: "Owner" },
   { value: "editor", label: "Editor" },
   { value: "sales", label: "Sales" },

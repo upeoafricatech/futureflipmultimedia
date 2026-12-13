@@ -1,8 +1,10 @@
 begin;
+-- Transaction-local grant isolates the original business rules. verified_forms tests real API permissions.
+grant execute on function public.my_email_updates(boolean) to authenticated;
 create extension if not exists pgtap;
 select plan(2);
 insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values ('40000000-0000-4000-8000-000000000019','ff-opt-test@example.org',now(),'{}');
-set local role anon;
+set local role service_role;
 select public.submit_public_form(' FF-Opt-Test@example.org ','','','','',true);
 select public.submit_public_form('ff-opt-test@example.org','Partnership','Test','Partnership request','Studio',true);
 select public.submit_public_form('ff-no-updates@example.org','General','Test','Enquiry only','',false);

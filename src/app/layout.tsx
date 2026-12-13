@@ -1,3 +1,4 @@
+import { company } from "@/lib/content";
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import { RouteScroll } from "@/components/public/route-scroll";
@@ -21,12 +22,17 @@ export const metadata: Metadata = {
   },
   description:
     "Youth entertainment, media production and training from Freetown, Sierra Leone.",
+  openGraph: {
+    type: "website",
+    siteName: "FutureFlip Multimedia",
+    locale: "en_SL",
+    images: ["/images/rap-rampage/cypher-06.jpg"],
+  },
+  twitter: { card: "summary_large_image" },
   icons: {
     apple: "/icons/futureflip-192.png",
   },
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  ),
+  metadataBase: new URL(company.domain),
 };
 
 export default function RootLayout({

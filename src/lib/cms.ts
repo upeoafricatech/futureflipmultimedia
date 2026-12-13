@@ -22,15 +22,6 @@ export type EmailLog = Tables<"email_log">;
 export type Event = Tables<"events">;
 export type TicketType = Tables<"ticket_types">;
 
-async function _getPublicSettings() {
-  const supabase = createPublicClient();
-  const { data } = await supabase.from("console_settings").select("*").eq("id", 1).maybeSingle();
-  return data;
-}
-
-export const getPublicSettings = publicRead("cms:getPublicSettings", _getPublicSettings);
-
-/** Fresh read for the console; public pages use getPublicSettings. */
 export async function getSettings() {
   const supabase = await createClient();
   const { data } = await supabase.from("console_settings").select("*").eq("id", 1).maybeSingle();
@@ -159,7 +150,9 @@ export async function getStaff() {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user?.email_confirmed_at || !isStaffEmail(user.email)) return null;
-  const { data, error } = await supabase.from("console_profiles").select("*").eq("id", user.id).maybeSingle();
+  const { data: role } = await supabase.rpc("staff_role");
+  if (!role || !["owner", "editor", "sales"].includes(role)) return null;
+  const { data, error } = await supabase.from("console_profiles").select("*").eq("id", user.id).eq("role",role).maybeSingle();
   if (error) return null;
   return data;
 }

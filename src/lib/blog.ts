@@ -1,7 +1,10 @@
 import { connection } from "next/server";
 import { cache } from "react";
 import sanitizeHtml from "sanitize-html";
-import { createClient, createPublicClient } from "@/lib/console-supabase/server";
+import {
+  createClient,
+  createPublicClient,
+} from "@/lib/console-supabase/server";
 import { publicRead } from "@/lib/public-cache";
 import { getStaff } from "@/lib/cms";
 import { IFRAME_HOSTS } from "@/lib/embeds";
@@ -13,16 +16,64 @@ export const BLOG_PAGE_SIZE = 9;
 
 const SANITIZE: sanitizeHtml.IOptions = {
   allowedTags: [
-    "h2", "h3", "h4", "h5", "h6", "p", "br", "ul", "ol", "li", "a", "img", "figure", "figcaption",
-    "blockquote", "pre", "code", "hr", "strong", "b", "em", "i", "u", "s", "del", "div", "iframe",
-    "table", "thead", "tbody", "tr", "th", "td", "colgroup", "col",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "p",
+    "br",
+    "ul",
+    "ol",
+    "li",
+    "a",
+    "img",
+    "figure",
+    "figcaption",
+    "blockquote",
+    "pre",
+    "code",
+    "hr",
+    "strong",
+    "b",
+    "em",
+    "i",
+    "u",
+    "s",
+    "del",
+    "div",
+    "iframe",
+    "table",
+    "thead",
+    "tbody",
+    "tr",
+    "th",
+    "td",
+    "colgroup",
+    "col",
   ],
   allowedAttributes: {
     a: ["href", "target", "rel", "title"],
     img: ["src", "alt", "loading", "width", "height", "title"],
     figure: ["data-gallery", "data-figure", "data-count", "data-media-id"],
-    div: ["data-youtube-video", "data-vimeo-video", "data-embed", "data-layout", "data-gallery", "data-count"],
-    iframe: ["src", "width", "height", "allow", "allowfullscreen", "frameborder", "title", "loading"],
+    div: [
+      "data-youtube-video",
+      "data-vimeo-video",
+      "data-embed",
+      "data-layout",
+      "data-gallery",
+      "data-count",
+    ],
+    iframe: [
+      "src",
+      "width",
+      "height",
+      "allow",
+      "allowfullscreen",
+      "frameborder",
+      "title",
+      "loading",
+    ],
     table: ["style"],
     col: ["style"],
     th: ["colspan", "rowspan", "colwidth", "style"],
@@ -58,7 +109,10 @@ const SANITIZE: sanitizeHtml.IOptions = {
       else delete next.rel;
       return { tagName, attribs: next };
     },
-    img: (tagName, attribs) => ({ tagName, attribs: { ...attribs, loading: "lazy" } }),
+    img: (tagName, attribs) => ({
+      tagName,
+      attribs: { ...attribs, loading: "lazy" },
+    }),
   },
   exclusiveFilter: (frame) => frame.tag === "iframe" && !frame.attribs.src,
 };
@@ -74,15 +128,19 @@ export function renderArticleBody(body: string) {
   const clean = sanitizeArticleHtml(toHtml(body || ""));
   const toc: TocItem[] = [];
   const used = new Map<string, number>();
-  const html = clean.replace(/<h([234])(?:\s[^>]*)?>([\s\S]*?)<\/h\1>/gi, (_, level: string, inner: string) => {
-    const text = stripTags(inner);
-    const base = headingId(text);
-    const n = used.get(base) ?? 0;
-    used.set(base, n + 1);
-    const id = n ? `${base}-${n + 1}` : base;
-    if (level === "2" || level === "3") toc.push({ id, text, level: Number(level) as 2 | 3 });
-    return `<h${level} id="${id}">${inner}</h${level}>`;
-  });
+  const html = clean.replace(
+    /<h([234])(?:\s[^>]*)?>([\s\S]*?)<\/h\1>/gi,
+    (_, level: string, inner: string) => {
+      const text = stripTags(inner);
+      const base = headingId(text);
+      const n = used.get(base) ?? 0;
+      used.set(base, n + 1);
+      const id = n ? `${base}-${n + 1}` : base;
+      if (level === "2" || level === "3")
+        toc.push({ id, text, level: Number(level) as 2 | 3 });
+      return `<h${level} id="${id}">${inner}</h${level}>`;
+    },
+  );
   return { html, toc };
 }
 
@@ -106,10 +164,21 @@ export type ArticleCard = {
 };
 
 function cleanQuery(q: string) {
-  return q.replace(/[,()%*\\]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+  return q
+    .replace(/[,()%*\\]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 80);
 }
 
-async function _getLiveArticles(opts: { category?: string; q?: string; page?: number; excludeId?: string } = {}) {
+async function _getLiveArticles(
+  opts: {
+    category?: string;
+    q?: string;
+    page?: number;
+    excludeId?: string;
+  } = {},
+) {
   await connection();
   const supabase = createPublicClient();
   const page = Math.max(1, opts.page ?? 1);
@@ -130,7 +199,12 @@ async function _getLiveArticles(opts: { category?: string; q?: string; page?: nu
   if (term) q = q.or(`title.ilike.%${term}%,excerpt.ilike.%${term}%`);
   const { data, count, error } = await q;
   if (error) throw new Error("Unable to load news");
-  return { posts: (data ?? []) as ArticleCard[], total: count ?? 0, page, pages: Math.max(1, Math.ceil((count ?? 0) / BLOG_PAGE_SIZE)) };
+  return {
+    posts: (data ?? []) as ArticleCard[],
+    total: count ?? 0,
+    page,
+    pages: Math.max(1, Math.ceil((count ?? 0) / BLOG_PAGE_SIZE)),
+  };
 }
 
 async function _getAllLiveArticleCards() {
@@ -175,7 +249,9 @@ async function _getBlogCategories() {
     const c = row.category?.trim();
     if (c) counts.set(c, (counts.get(c) ?? 0) + 1);
   }
-  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([name]) => name);
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([name]) => name);
 }
 
 async function _getLiveArticleBySlug(slug: string) {
@@ -183,7 +259,9 @@ async function _getLiveArticleBySlug(slug: string) {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("articles")
-    .select("id, title, slug, excerpt, cover_path, cover_alt, category, tags, published_at, updated_at, reading_minutes, featured, author_name, author_photo_path, body, cover_caption, cta_label, cta_href, gallery, meta_title, meta_description, keywords, noindex, og_image_path, canonical_url")
+    .select(
+      "id, title, slug, excerpt, cover_path, cover_alt, category, tags, published_at, updated_at, reading_minutes, featured, author_name, author_photo_path, body, cover_caption, cta_label, cta_href, gallery, meta_title, meta_description, keywords, noindex, og_image_path, canonical_url",
+    )
     .eq("slug", slug)
     .is("deleted_at", null)
     .not("published_at", "is", null)
@@ -198,11 +276,19 @@ export async function getPreviewArticleBySlug(slug: string) {
   const staff = await getStaff();
   if (!staff) return null;
   const supabase = await createClient();
-  const { data } = await supabase.from("articles").select("*").eq("slug", slug).is("deleted_at", null).maybeSingle();
+  const { data } = await supabase
+    .from("articles")
+    .select("*")
+    .eq("slug", slug)
+    .is("deleted_at", null)
+    .maybeSingle();
   return data;
 }
 
-async function _getRelatedArticles(article: { id: string; category: string | null; tags: string[] }, limit = 3) {
+async function _getRelatedArticles(
+  article: { id: string; category: string | null; tags: string[] },
+  limit = 3,
+) {
   const supabase = createPublicClient();
   const { data } = await supabase
     .from("articles")
@@ -231,7 +317,7 @@ async function _getSitemapArticles() {
   const supabase = createPublicClient();
   const { data } = await supabase
     .from("articles")
-    .select("slug, title, updated_at, published_at, cover_path")
+    .select("slug, title, updated_at, published_at, cover_path, canonical_url")
     .is("deleted_at", null)
     .not("published_at", "is", null)
     .lte("published_at", new Date().toISOString())
@@ -242,13 +328,29 @@ async function _getSitemapArticles() {
 
 export function formatBlogDate(iso: string | null | undefined) {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  return new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 }
 
 export const getLiveArticles = cache(_getLiveArticles);
-export const getAllLiveArticleCards = publicRead("blog:getAllLiveArticleCards", _getAllLiveArticleCards);
-export const getFeaturedArticle = publicRead("blog:getFeaturedArticle", _getFeaturedArticle);
-export const getBlogCategories = publicRead("blog:getBlogCategories", _getBlogCategories);
+export const getAllLiveArticleCards = publicRead(
+  "blog:getAllLiveArticleCards",
+  _getAllLiveArticleCards,
+);
+export const getFeaturedArticle = publicRead(
+  "blog:getFeaturedArticle",
+  _getFeaturedArticle,
+);
+export const getBlogCategories = publicRead(
+  "blog:getBlogCategories",
+  _getBlogCategories,
+);
 export const getLiveArticleBySlug = cache(_getLiveArticleBySlug);
 export const getRelatedArticles = cache(_getRelatedArticles);
-export const getSitemapArticles = publicRead("blog:getSitemapArticles", _getSitemapArticles);
+export const getSitemapArticles = publicRead(
+  "blog:getSitemapArticles",
+  _getSitemapArticles,
+);

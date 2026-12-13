@@ -1,10 +1,13 @@
 begin;
+-- Transaction-local grant isolates the original business rules. verified_forms tests real API permissions.
+grant execute on function public.book_event_pass(uuid,uuid,numeric,text,text) to authenticated;
 create extension if not exists pgtap;
 select plan(1);
 insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values
  ('40000000-0000-4000-8000-000000001451','ticket-qa@example.org',now(),'{}'),
  ('40000000-0000-4000-8000-000000001452','ticket-other@example.org',now(),'{}'),
- ('40000000-0000-4000-8000-000000001453','ticket-qa@futureflipmultimedia.com',now(),'{}');
+ ('40000000-0000-4000-8000-000000001453','ticket-qa@futureflipmultimedia.com',now(),'{"console_signup":true}');
+update public.console_profiles set role='editor' where id='40000000-0000-4000-8000-000000001453';
 insert into public.events(id,title,slug,starts_at,published_at,ticket_tiers)
  values('40000000-0000-4000-8000-000000001450','Test','ticket-qa-test',now()+interval '1 day',now(),
  '[{"id":"40000000-0000-4000-8000-000000001455","name":"VIP","limit":1,"price":50},{"id":"40000000-0000-4000-8000-000000001456","name":"Free","limit":4,"price":0}]');

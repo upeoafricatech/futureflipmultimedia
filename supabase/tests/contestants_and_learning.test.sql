@@ -1,7 +1,10 @@
 begin;
+-- Transaction-local grant isolates the original business rules. verified_forms tests real API permissions.
+grant execute on function public.enroll_class(uuid,integer),public.submit_class_payment(uuid,text,text) to authenticated;
 create extension if not exists pgtap;
 select plan(4);
-insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values ('20000000-0000-4000-8000-000000000003','programme@futureflipmultimedia.com',now(),'{}'),('20000000-0000-4000-8000-000000000004','learner@example.org',now(),'{}');
+insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values ('20000000-0000-4000-8000-000000000003','programme@futureflipmultimedia.com',now(),'{"console_signup":true}'),('20000000-0000-4000-8000-000000000004','learner@example.org',now(),'{}');
+update public.console_profiles set role='editor' where id='20000000-0000-4000-8000-000000000003';
 select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',true);
 set local role authenticated;
 insert into public.masterclasses(id,title,topic,summary,format,session_url,fee,currency,instructions,status,capacity) values

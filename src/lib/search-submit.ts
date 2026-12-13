@@ -9,7 +9,10 @@ import { submitToIndexNow } from "@/lib/indexnow";
  * in the same save.
  */
 export async function announceToSearchEngines(urls: string[]) {
-  if (process.env.NODE_ENV !== "production")
+  if (
+    process.env.NODE_ENV !== "production" ||
+    process.env.VERCEL_ENV === "preview"
+  )
     return { indexnow: 0, bing: false };
   const sitemap = `${company.domain}/sitemap.xml`;
   const list = [...new Set([...urls, `${company.domain}/news`, sitemap])];

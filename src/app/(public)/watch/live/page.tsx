@@ -8,6 +8,7 @@ import { bodyLeadClass, pageTitleClass } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/watch/live" },
   title: "Live",
   description:
     "The FutureFlip live player. Watch public broadcasts on YouTube. The YouTube player loads only after you tap play.",

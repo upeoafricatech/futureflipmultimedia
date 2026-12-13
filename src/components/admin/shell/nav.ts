@@ -324,7 +324,7 @@ export const SHORTCUTS: Shortcut[] = [
     id: "site",
     title: "Website",
     subtitle: "Open the live site",
-    href: "https://futureflipmultimedia.com",
+    href: "https://www.futureflipmultimedia.com",
     icon: Globe,
     external: true,
   },

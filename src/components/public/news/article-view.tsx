@@ -35,7 +35,7 @@ export async function ArticleView({
   const authorPhoto = publicMediaUrl(article.author_photo_path);
   const shareUrl = new URL(
     `/news/${story.slug}`,
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://futureflipmultimedia.com",
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.futureflipmultimedia.com",
   ).href;
   return (
     <>

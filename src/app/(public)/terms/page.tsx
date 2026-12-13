@@ -3,6 +3,7 @@ import { PolicyDocument } from "@/components/public/policy-document";
 import { termsSections, termsUpdated } from "@/content/terms";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/terms" },
   title: "Terms and Conditions",
   description: `Terms and Conditions for Future Flip Multimedia. Last updated ${termsUpdated}.`,
 };

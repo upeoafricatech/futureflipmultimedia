@@ -150,7 +150,7 @@ export function AccountMenu({
             </Link>
             <Link
               role="menuitem"
-              href="https://futureflipmultimedia.com"
+              href="https://www.futureflipmultimedia.com"
               target="_blank"
               rel="noreferrer"
               onClick={onClose}

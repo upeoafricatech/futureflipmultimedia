@@ -49,7 +49,7 @@ export default async function DashboardPage({
       <div className="flex flex-wrap gap-6 font-medium underline underline-offset-4">
         <a href="/watch">Watch performances</a>
         <Link href="/vote">Explore voting</Link>
-        <a href="https://futureflipmultimedia.com">FutureFlip home</a>
+        <a href="https://www.futureflipmultimedia.com">FutureFlip home</a>
       </div>
     </main>
   );

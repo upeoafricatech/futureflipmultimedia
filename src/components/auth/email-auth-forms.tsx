@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FormChallenge } from "@/components/security/TurnstileField";
 import { useActionState, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -132,6 +133,7 @@ export function EmailSignInForm({
           Forgot password?
         </Link>
       </div>
+      <FormChallenge action="login" theme="dark" />
       {variant === "pl" ? (
         <button
           type="submit"
@@ -207,6 +209,7 @@ export function EmailSignUpForm({
         variant={variant}
         placeholder="Confirm password"
       />
+      <FormChallenge action="signup" theme="dark" />
       {variant === "pl" ? (
         <button
           type="submit"
@@ -223,7 +226,9 @@ export function EmailSignUpForm({
       {state.status !== "idle" ? (
         <p
           className={
-            state.status === "ok" ? "text-sm text-mic-gold" : "text-sm text-on-air"
+            state.status === "ok"
+              ? "text-sm text-mic-gold"
+              : "text-sm text-on-air"
           }
           role="status"
         >
@@ -248,13 +253,20 @@ export function ForgotPasswordForm() {
         variant="pl"
         placeholder="Enter email address"
       />
-      <button type="submit" className={authPrimaryButtonClass} disabled={pending}>
+      <FormChallenge action="recovery" theme="dark" />
+      <button
+        type="submit"
+        className={authPrimaryButtonClass}
+        disabled={pending}
+      >
         {pending ? "Sending…" : "Send reset link"}
       </button>
       {state.status !== "idle" ? (
         <p
           className={
-            state.status === "ok" ? "text-sm text-mic-gold" : "text-sm text-on-air"
+            state.status === "ok"
+              ? "text-sm text-mic-gold"
+              : "text-sm text-on-air"
           }
           role="status"
         >
@@ -294,7 +306,12 @@ export function UpdatePasswordForm() {
         variant="pl"
         placeholder="Confirm new password"
       />
-      <button type="submit" className={authPrimaryButtonClass} disabled={pending}>
+      <FormChallenge action="password" theme="dark" />
+      <button
+        type="submit"
+        className={authPrimaryButtonClass}
+        disabled={pending}
+      >
         {pending ? "Saving…" : "Update password"}
       </button>
       {state.status === "error" ? (

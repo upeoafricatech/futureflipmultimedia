@@ -1,0 +1,9 @@
+.env*
+env.vercel*
+*.pem
+*.key
+.cursor/
+supabase/.temp/
+supabase/.branches/
+cache/
+*.tsbuildinfo

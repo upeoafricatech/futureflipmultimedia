@@ -1,19 +1,13 @@
+import { FormChallenge } from "@/components/security/TurnstileField";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { GoogleIcon } from "@/components/icons/google";
 import { EmailSignInForm } from "@/components/auth/email-auth-forms";
-import {
-  AuthShell,
-  authGoogleButtonClass,
-} from "@/components/auth/auth-shell";
+import { AuthShell, authGoogleButtonClass } from "@/components/auth/auth-shell";
 import { CopyPageLink } from "./copy-page-link";
 import { accountOrigin } from "@/lib/env";
-import {
-  getClaims,
-  isGoogleSignInConfigured,
-  safeNextPath,
-} from "@/lib/auth";
+import { getClaims, isGoogleSignInConfigured, safeNextPath } from "@/lib/auth";
 import { classFromNext } from "@/content/masterclass";
 import { startGoogleSignIn } from "./actions";
 
@@ -26,7 +20,8 @@ const IN_APP_BROWSER =
 
 const LOGIN_ERRORS: Record<string, string> = {
   confirmation: "If you just confirmed your email, sign in to continue.",
-  callback: "This link could not sign you in. Try signing in again in the browser where you started.",
+  callback:
+    "This link could not sign you in. Try signing in again in the browser where you started.",
   unconfigured: "Sign-in is not fully configured on this server yet.",
   oauth:
     "Google sign-in did not start. Open this page in Chrome or Safari and try again.",
@@ -105,7 +100,8 @@ export default async function LoginPage({
           </div>
 
           {googleReady ? (
-            <form action={startGoogleSignIn}>
+            <form action={startGoogleSignIn} className="space-y-3">
+              <FormChallenge action="google" theme="dark" />
               <input type="hidden" name="next" value={next} />
               <button type="submit" className={authGoogleButtonClass}>
                 <GoogleIcon className="h-5 w-5" />

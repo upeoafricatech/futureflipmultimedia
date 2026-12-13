@@ -3,7 +3,8 @@
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { createPublicClient } from "@/lib/console-supabase/server";
+import { submitPublic } from "@/lib/verified-forms";
+import { protectionRequired } from "@/lib/turnstile";
 import { rateLimit, verifyTurnstile } from "@/lib/notify";
 import { enquirySchema } from "@/features/content/schema";
 
@@ -95,19 +96,11 @@ async function storeSubmission(
     "local";
   if (!rateLimit(action + ":" + ip))
     return "Too many requests. Please try again in a few minutes.";
-  if (
-    (process.env.TURNSTILE_SECRET_KEY ||
-      process.env.TURNSTILE_SECRET ||
-      process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) &&
-    !(await verifyTurnstile(token, ip, action))
-  )
+  if (protectionRequired() && !(await verifyTurnstile(token, ip, action)))
     return "Please complete the spam check and try again.";
   const failure = "We couldn't save this. Try again in a moment.";
   try {
-    const { error } = await createPublicClient().rpc(
-      "submit_public_form",
-      data,
-    );
+    const { error } = await submitPublic(data);
     if (error) return failure;
   } catch {
     return failure;

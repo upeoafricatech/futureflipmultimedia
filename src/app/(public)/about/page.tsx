@@ -22,7 +22,7 @@ import { JoinButton } from "@/components/ui/join-button";
 import { SmallHero } from "@/components/public/small-hero";
 import { bodyLeadClass, sectionTitleClass } from "@/lib/typography";
 
-const canonical = "https://futureflipmultimedia.com/about-us";
+const canonical = "https://www.futureflipmultimedia.com/about-us";
 export const metadata: Metadata = {
   title: "About us",
   description:
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
       "More than entertainment. We discover talent, amplify voices, celebrate culture and create opportunities for the next generation of creatives.",
     images: [
       {
-        url: "https://futureflipmultimedia.com/images/rap-rampage/cypher-06.jpg",
+        url: "https://www.futureflipmultimedia.com/images/rap-rampage/cypher-06.jpg",
         alt: "A Rap Rampage cypher in Sierra Leone",
       },
     ],

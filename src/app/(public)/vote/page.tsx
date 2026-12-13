@@ -5,6 +5,7 @@ import { SplitHero } from "@/components/public/split-hero";
 import { VoteShell } from "@/components/public/vote/vote-shell";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/vote" },
   title: "Vote",
   description:
     "Vote in Rap Rampage and Dance Plus and see published round results.",

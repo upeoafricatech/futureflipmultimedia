@@ -14,6 +14,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/masterclass" },
   title: "The Skills Advantage Masterclass",
   description:
     "Hands-on classes in photography, audio-video editing, broadcast set-up, and AI workflows, built to take your content from raw capture to live broadcast.",

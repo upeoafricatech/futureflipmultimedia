@@ -1,5 +1,6 @@
 "use server";
 
+import { formVerified, protectionRequired } from "@/lib/turnstile";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { accountOrigin } from "@/lib/env";
@@ -7,8 +8,16 @@ import { isPasswordAcceptable } from "@/lib/password";
 import { safeNextPath } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
-const emailSchema = z.string().trim().email("Enter a valid email address.");
-const passwordSchema = z.string().min(1, "Enter your password.");
+const verificationError: AuthFormState = {
+  status: "error",
+  message: "Complete the security check and try again.",
+};
+const emailSchema = z
+  .string()
+  .trim()
+  .max(254)
+  .email("Enter a valid email address.");
+const passwordSchema = z.string().min(1, "Enter your password.").max(256);
 
 function read(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -31,14 +40,21 @@ export async function signInWithEmail(
   if (!email.success || !password.success) {
     return {
       status: "error",
-      message: email.error?.issues[0]?.message ?? password.error?.issues[0]?.message ?? "Check your details.",
+      message:
+        email.error?.issues[0]?.message ??
+        password.error?.issues[0]?.message ??
+        "Check your details.",
     };
   }
 
+  const captchaToken = read(formData, "challenge");
+  if (protectionRequired() && (!captchaToken || captchaToken.length > 2048))
+    return verificationError;
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
     email: email.data,
     password: password.data,
+    options: { captchaToken: captchaToken || undefined },
   });
 
   if (error) {
@@ -76,7 +92,7 @@ export async function signUpWithEmail(
     };
   }
 
-  if (!isPasswordAcceptable(password)) {
+  if (password.length > 256 || !isPasswordAcceptable(password)) {
     return {
       status: "error",
       message:
@@ -99,11 +115,15 @@ export async function signUpWithEmail(
     };
   }
 
+  const captchaToken = read(formData, "challenge");
+  if (protectionRequired() && (!captchaToken || captchaToken.length > 2048))
+    return verificationError;
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: email.data,
     password,
     options: {
+      captchaToken: captchaToken || undefined,
       data: { full_name: fullName.data, name: fullName.data },
       emailRedirectTo: new URL(
         `/auth/callback?next=${encodeURIComponent(next)}`,
@@ -115,7 +135,7 @@ export async function signUpWithEmail(
   if (error) {
     return {
       status: "error",
-      message: error.message || "Could not create your account. Try again.",
+      message: "Could not create your account. Try again.",
     };
   }
 
@@ -125,8 +145,7 @@ export async function signUpWithEmail(
 
   return {
     status: "ok",
-    message:
-      "Check your email to confirm your account, then sign in.",
+    message: "Check your email to confirm your account, then sign in.",
   };
 }
 
@@ -136,7 +155,10 @@ export async function requestPasswordReset(
 ): Promise<AuthFormState> {
   const email = emailSchema.safeParse(read(formData, "email"));
   if (!email.success) {
-    return { status: "error", message: email.error.issues[0]?.message ?? "Enter your email." };
+    return {
+      status: "error",
+      message: email.error.issues[0]?.message ?? "Enter your email.",
+    };
   }
 
   const siteUrl = accountOrigin();
@@ -144,8 +166,12 @@ export async function requestPasswordReset(
     return { status: "error", message: "Site URL is not configured yet." };
   }
 
+  const captchaToken = read(formData, "challenge");
+  if (protectionRequired() && (!captchaToken || captchaToken.length > 2048))
+    return verificationError;
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
+    captchaToken: captchaToken || undefined,
     redirectTo: new URL("/auth/update-password", siteUrl).toString(),
   });
 
@@ -169,7 +195,7 @@ export async function updatePassword(
   const password = read(formData, "password");
   const confirm = read(formData, "confirmPassword");
 
-  if (!isPasswordAcceptable(password)) {
+  if (password.length > 256 || !isPasswordAcceptable(password)) {
     return {
       status: "error",
       message:
@@ -181,6 +207,8 @@ export async function updatePassword(
     return { status: "error", message: "Passwords do not match." };
   }
 
+  if (!(await formVerified(read(formData, "challenge"), "password")))
+    return verificationError;
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password });
 

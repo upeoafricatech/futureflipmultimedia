@@ -1,4 +1,18 @@
-const ACTIONS = ["login", "signup", "recovery", "contact", "inquiry", "checkout", "ticket", "newsletter"] as const;
+const ACTIONS = [
+  "login",
+  "signup",
+  "recovery",
+  "contact",
+  "inquiry",
+  "checkout",
+  "ticket",
+  "vote",
+  "class",
+  "google",
+  "password",
+  "preferences",
+  "newsletter",
+] as const;
 export type TurnstileAction = (typeof ACTIONS)[number];
 
 function remoteIp(ip: string) {
@@ -19,7 +33,11 @@ function allowedHostnames() {
     );
   }
   if (process.env.NODE_ENV === "production") {
-    return new Set(["futureflipmultimedia.com"]);
+    return new Set([
+      "www.futureflipmultimedia.com",
+      "account.futureflipmultimedia.com",
+      "console.futureflipmultimedia.com",
+    ]);
   }
   return new Set(["localhost", "127.0.0.1"]);
 }
@@ -29,7 +47,8 @@ export async function verifyTurnstile(
   ip: string,
   expectedAction: TurnstileAction,
 ) {
-  const secret = process.env.TURNSTILE_SECRET_KEY || process.env.TURNSTILE_SECRET;
+  const secret =
+    process.env.TURNSTILE_SECRET_KEY || process.env.TURNSTILE_SECRET;
   if (
     !secret ||
     typeof token !== "string" ||
@@ -47,12 +66,16 @@ export async function verifyTurnstile(
     const body = new URLSearchParams({ secret, response: token });
     const visitor = remoteIp(ip);
     if (visitor) body.set("remoteip", visitor);
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      signal: AbortSignal.timeout(10_000),
-      body,
-    });
+    const res = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        cache: "no-store",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        signal: AbortSignal.timeout(10_000),
+        body,
+      },
+    );
     if (!res.ok) return false;
     const result = (await res.json()) as {
       success?: boolean;
@@ -68,4 +91,19 @@ export async function verifyTurnstile(
   } catch {
     return false;
   }
+}
+
+export function protectionRequired() {
+  return (
+    process.env.NODE_ENV === "production" ||
+    !!(
+      process.env.TURNSTILE_SECRET_KEY ||
+      process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
+      process.env.TURNSTILE_SECRET
+    )
+  );
+}
+export async function formVerified(token: unknown, action: TurnstileAction) {
+  if (!protectionRequired()) return true;
+  return typeof token === "string" && verifyTurnstile(token, "", action);
 }

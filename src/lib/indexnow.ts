@@ -10,7 +10,7 @@ export function indexNowKeyLocation() {
 function onOurHost(raw: string) {
   try {
     const url = new URL(raw);
-    return (url.host === HOST || url.host === `www.${HOST}`) && url.protocol === "https:";
+    return url.host === HOST && url.protocol === "https:";
   } catch {
     return false;
   }

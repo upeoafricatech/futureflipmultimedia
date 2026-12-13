@@ -1,3 +1,4 @@
+import { adminJson } from "@/lib/request-body";
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/console-supabase/server";
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const parsed = z
     .object({ invoiceId: z.string().uuid() })
-    .safeParse(await request.json().catch(() => null));
+    .safeParse(await adminJson(request));
   if (!parsed.success)
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   const { invoiceId } = parsed.data;

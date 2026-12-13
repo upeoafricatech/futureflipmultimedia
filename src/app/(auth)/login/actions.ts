@@ -1,5 +1,6 @@
 "use server";
 
+import { formVerified } from "@/lib/turnstile";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { accountOrigin, getPublicEnv } from "@/lib/env";
@@ -19,6 +20,8 @@ export async function startGoogleSignIn(formData: FormData) {
   );
   const next = safeNextPath(parsed.success ? parsed.data : undefined);
 
+  if (!(await formVerified(formData.get("challenge"), "google")))
+    fail(next, "oauth");
   if (!isGoogleSignInConfigured()) {
     fail(next, "unconfigured");
   }

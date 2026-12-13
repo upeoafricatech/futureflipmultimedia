@@ -17,6 +17,7 @@ import { bodyLeadClass, sectionTitleClass } from "@/lib/typography";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/partners" },
   title: "Partners",
   description:
     "Partner with FutureFlip Multimedia to bring youth entertainment, media, and training across Sierra Leone. Together, we connect stories to audiences via TV, radio, and community outreach.",
@@ -44,16 +45,19 @@ export default function PartnersPage() {
       >
         <div className="mx-auto max-w-[var(--content-max)] px-4 py-16 md:px-6 md:py-20">
           <Reveal>
-            <h2 id="partners-heading" className={cn("max-w-xl", sectionTitleClass)}>
+            <h2
+              id="partners-heading"
+              className={cn("max-w-xl", sectionTitleClass)}
+            >
               On air, and on the ground
             </h2>
             <p className={cn("mt-5 max-w-2xl", bodyLeadClass)}>
-              Real impact takes real backing. Over the years, broadcast
-              partners like Slik TV and Epic Radio 99.3 FM have brought Rap
-              Rampage into homes across the country, while Orange Money has
-              powered our work directly on the ground. Together, they have
-              helped FutureFlip Multimedia give young people in Sierra Leone a
-              stage to be seen and heard.
+              Real impact takes real backing. Over the years, broadcast partners
+              like Slik TV and Epic Radio 99.3 FM have brought Rap Rampage into
+              homes across the country, while Orange Money has powered our work
+              directly on the ground. Together, they have helped FutureFlip
+              Multimedia give young people in Sierra Leone a stage to be seen
+              and heard.
             </p>
           </Reveal>
           <PartnerLogos />

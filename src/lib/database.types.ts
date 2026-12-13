@@ -1646,6 +1646,7 @@ export type Database = {
       }
     }
     Functions: {
+        current_email_updates:{Args:Record<PropertyKey,never>;Returns:boolean}
         book_event_pass:{Args:{p_event:string;p_tier:string;p_price:number;p_reference?:string;p_method?:string};Returns:string}
         manage_event_pass:{Args:{p_pass:string;p_action:string};Returns:undefined}
         ticket_availability:{Args:{p_event:string};Returns:{tier_id:string;reserved:number}[]}

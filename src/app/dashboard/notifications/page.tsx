@@ -1,3 +1,6 @@
+import { formVerified } from "@/lib/turnstile";
+import { memberForm } from "@/lib/verified-forms";
+import { FormChallenge } from "@/components/security/TurnstileField";
 import Link from "next/link";
 import { eventInbox } from "@/lib/events";
 import { formatEventWhen } from "@/components/events/utils";
@@ -11,11 +14,12 @@ import { z } from "zod";
 const path = "/dashboard/notifications";
 async function save(form: FormData) {
   "use server";
-  await requireUser(path);
+  const member = await requireUser(path);
+  if (!(await formVerified(form.get("challenge"), "preferences")))
+    redirect(path + "?error=1");
   const value = z.enum(["on", "off"]).safeParse(form.get("updates"));
   if (!value.success) redirect(path + "?error=1");
-  const db = await createClient();
-  const { error } = await db.rpc("my_email_updates", {
+  const { error } = await memberForm(member.sub, "my_email_updates", {
     p_enabled: value.data === "on",
   });
   if (error) redirect(path + "?error=1");
@@ -47,7 +51,9 @@ export default async function Notifications({
   const user = await requireUser(path);
   const db = await createClient();
   const [{ data, error }, params, events] = await Promise.all([
-    db.rpc("my_email_updates"),
+    process.env.NODE_ENV === "development" && !process.env.SUPABASE_SECRET_KEY
+      ? db.rpc("my_email_updates")
+      : db.rpc("current_email_updates"),
     searchParams,
     eventInbox(user.sub).catch(() => null),
   ]);
@@ -120,6 +126,7 @@ export default async function Notifications({
           <p role="alert">Check that your email is verified and refresh.</p>
         ) : (
           <form action={save} className="space-y-4">
+            <FormChallenge action="preferences" />
             <p role="status" className="text-sm font-semibold">
               {params.saved === "1" ? "Saved · " : ""}
               {data ? "Subscribed" : "Not subscribed"}

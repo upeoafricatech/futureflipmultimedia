@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useFormStatus } from "react-dom";
+import { useEffect, useRef, useState } from "react";
 
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 
@@ -13,6 +14,7 @@ declare global {
           sitekey: string;
           theme?: "light" | "dark" | "auto";
           action?: string;
+          size?: "flexible";
           callback?: (token: string) => void;
           "expired-callback"?: () => void;
           "error-callback"?: () => void;
@@ -25,11 +27,14 @@ declare global {
 }
 
 function loadScript() {
-  if (document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]')) {
+  if (
+    document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]')
+  ) {
     return;
   }
   const script = document.createElement("script");
-  script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  script.src =
+    "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
   script.async = true;
   document.head.appendChild(script);
 }
@@ -60,7 +65,7 @@ export function TurnstileField({
 
     const mount = () => {
       if (cancelled || !hostRef.current || !window.turnstile) {
-        if (!cancelled && tries < 40) {
+        if (!cancelled && tries < 150) {
           tries += 1;
           window.setTimeout(mount, 100);
         }
@@ -72,6 +77,7 @@ export function TurnstileField({
       }
       widgetId.current = window.turnstile.render(hostRef.current, {
         sitekey: SITE_KEY,
+        size: "flexible",
         theme,
         action,
         callback: (token) => onTokenRef.current(token),
@@ -98,10 +104,11 @@ export function TurnstileField({
     }
   }, [resetSignal]);
 
+  if (!SITE_KEY && process.env.NODE_ENV !== "production") return null;
   if (!SITE_KEY) {
     return (
       <p className="text-xs text-red-500" role="alert">
-        Bot protection is not configured. Submissions are blocked.
+        Verification unavailable. Please try again later.
       </p>
     );
   }
@@ -110,5 +117,28 @@ export function TurnstileField({
     <div className="min-h-[65px]">
       <div ref={hostRef} />
     </div>
+  );
+}
+
+export function FormChallenge({
+  action,
+  theme = "light",
+}: {
+  action: string;
+  theme?: "light" | "dark";
+}) {
+  const { pending } = useFormStatus();
+  const [token, setToken] = useState("");
+  if (!SITE_KEY && process.env.NODE_ENV !== "production") return null;
+  return (
+    <>
+      <input type="hidden" name="challenge" value={token} />
+      <TurnstileField
+        action={action}
+        theme={theme}
+        onToken={setToken}
+        resetSignal={pending ? 1 : 0}
+      />
+    </>
   );
 }

@@ -26,8 +26,7 @@ export default async function TeamPage() {
           className="font-medium text-brand-600 hover:underline"
         >
           /console/login
-        </Link>{" "}
-        with editor access by default.
+        </Link>. An owner must assign a role before they can enter the console.
       </p>
       <AdminTable
         headers={["Name", "Email", "Role", "Joined"]}

@@ -1,4 +1,4 @@
-import {EventSchedule} from "@/components/public/event-schedule";
+import { EventSchedule } from "@/components/public/event-schedule";
 import { Radio } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -8,6 +8,7 @@ import { watchChannel } from "@/lib/youtube-server";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/watch" },
   title: "Watch",
   description:
     "Watch the latest Rap Rampage videos from FutureFlip Multimedia.",
@@ -54,7 +55,7 @@ export default async function WatchPage() {
         </p>
         <ChannelStage videos={videos} eager className="mt-6 md:mt-8" />
       </section>
-      <EventSchedule compact/>
+      <EventSchedule compact />
     </div>
   );
 }

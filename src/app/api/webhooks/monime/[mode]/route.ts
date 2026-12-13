@@ -1,3 +1,4 @@
+import { limitedBody } from "@/lib/request-body";
 import { gateway, reconcile } from "@/lib/ticket-gateway";
 import { modes, notification, validSignature, checkoutId } from "@/lib/monime";
 export async function POST(
@@ -8,8 +9,8 @@ export async function POST(
   if (!mode.success) return new Response(null, { status: 404 });
   const config = await gateway(mode.data);
   if (!config?.keys) return new Response(null, { status: 503 });
-  const raw = Buffer.from(await request.arrayBuffer());
-  if (raw.length > 262144) return new Response(null, { status: 413 });
+  const raw = await limitedBody(request, 262144);
+  if (!raw) return new Response(null, { status: 413 });
   if (
     !validSignature(
       raw,

@@ -6,6 +6,7 @@ import { ContactMap } from "@/components/public/contact-map";
 import { SmallHero } from "@/components/public/small-hero";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/contact" },
   title: "Contact",
   description:
     "Get in touch with FutureFlip Multimedia in Freetown. Choose the contact option that works for you. We are here for shows, classes, partners and support.",

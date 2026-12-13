@@ -1,4 +1,5 @@
 "use client";
+import { TurnstileField } from "@/components/security/TurnstileField";
 import { useState, useTransition } from "react";
 import { AdminBtn, inputClass } from "@/components/admin/ui";
 import {
@@ -18,12 +19,13 @@ export function SessionCard({
   modules?: Lesson[];
   entry?: Enrollment;
 }) {
+  const [token, setToken] = useState("");
   const [busy, start] = useTransition();
   const [error, message] = useState("");
   function submit(data: unknown) {
     start(async () => {
       try {
-        message(await register(data));
+        message(await register(data, token));
       } catch {
         message("Check your connection and try again.");
       }
@@ -38,19 +40,26 @@ export function SessionCard({
       <h2 className="text-xl font-semibold">{c.title}</h2>
       <p className="text-body">{c.summary}</p>
       {!e ? (
-        <AdminBtn
-          pending={busy}
-          className="h-11"
-          onClick={() =>
-            submit({ kind: "join", id: c.id, revision: c.revision })
-          }
-        >
-          {c.full_class
-            ? "Join waitlist"
-            : c.fee
-              ? "Reserve a place"
-              : "Join free"}
-        </AdminBtn>
+        <>
+          <TurnstileField
+            action="class"
+            onToken={setToken}
+            resetSignal={busy ? 1 : 0}
+          />
+          <AdminBtn
+            pending={busy}
+            className="h-11"
+            onClick={() =>
+              submit({ kind: "join", id: c.id, revision: c.revision })
+            }
+          >
+            {c.full_class
+              ? "Join waitlist"
+              : c.fee
+                ? "Reserve a place"
+                : "Join free"}
+          </AdminBtn>
+        </>
       ) : (
         <>
           <p className="border-t border-line pt-4 font-medium">
@@ -137,6 +146,11 @@ export function SessionCard({
                   maxLength={100}
                 />
               </label>
+              <TurnstileField
+                action="class"
+                onToken={setToken}
+                resetSignal={busy ? 1 : 0}
+              />
               <AdminBtn pending={busy} type="submit" className="h-11">
                 Submit for review
               </AdminBtn>

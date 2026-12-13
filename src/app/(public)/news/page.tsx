@@ -28,7 +28,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       title: "FutureFlip News",
       images: featured
         ? [{ url: featured.cover.src, alt: featured.cover.alt }]
-        : undefined,
+        : ["/images/rap-rampage/cypher-06.jpg"],
     },
   };
 }

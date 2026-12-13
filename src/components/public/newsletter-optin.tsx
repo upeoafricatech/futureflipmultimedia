@@ -101,16 +101,18 @@ export function NewsletterOptIn({
           <Mail aria-hidden className="size-5 shrink-0" />
           {pending ? "Saving" : submitLabel}
         </Button>
-        {started && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
-          <div className="col-span-full">
-            <TurnstileField
-              action="newsletter"
-              theme="dark"
-              onToken={setToken}
-              resetSignal={reset}
-            />
-          </div>
-        )}
+        {started &&
+          (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
+            process.env.NODE_ENV === "production") && (
+            <div className="col-span-full">
+              <TurnstileField
+                action="newsletter"
+                theme="dark"
+                onToken={setToken}
+                resetSignal={reset}
+              />
+            </div>
+          )}
       </form>
       {message ? (
         <p
