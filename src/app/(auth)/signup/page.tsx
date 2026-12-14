@@ -64,24 +64,26 @@ export default async function SignUpPage({
         </section>
       ) : (
         <div className="space-y-6">
-          <EmailSignUpForm next={next} variant="pl" />
+          <EmailSignUpForm next={next} variant="pl">
+            {googleReady ? (
+              <>
+                <div className="flex items-center gap-3 text-sm text-muted">
+                  <span className="h-px flex-1 bg-paper/15" />
+                  Or
+                  <span className="h-px flex-1 bg-paper/15" />
+                </div>
 
-          <div className="flex items-center gap-3 text-sm text-muted">
-            <span className="h-px flex-1 bg-paper/15" />
-            Or
-            <span className="h-px flex-1 bg-paper/15" />
-          </div>
-
-          {googleReady ? (
-            <form action={startGoogleSignIn} className="space-y-3">
-              <FormChallenge action="google" theme="dark" />
-              <input type="hidden" name="next" value={next} />
-              <button type="submit" className={authGoogleButtonClass}>
-                <GoogleIcon className="h-5 w-5" />
-                Join with Google
-              </button>
-            </form>
-          ) : null}
+                <form action={startGoogleSignIn} className="space-y-3">
+                  <FormChallenge action="google" theme="dark" />
+                  <input type="hidden" name="next" value={next} />
+                  <button type="submit" className={authGoogleButtonClass}>
+                    <GoogleIcon className="h-5 w-5" />
+                    Join with Google
+                  </button>
+                </form>
+              </>
+            ) : null}
+          </EmailSignUpForm>
         </div>
       )}
     </AuthShell>

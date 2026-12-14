@@ -11,6 +11,7 @@ import {
   authPrimaryButtonClass,
 } from "@/components/auth/auth-shell";
 import {
+  confirmSignup,
   requestPasswordReset,
   signInWithEmail,
   signUpWithEmail,
@@ -156,16 +157,105 @@ export function EmailSignInForm({
   );
 }
 
+function SignupCode({ email, next }: { email: string; next: string }) {
+  const [state, action, pending] = useActionState(confirmSignup, idle);
+  return (
+    <form action={action} className="space-y-5">
+      <input type="hidden" name="next" value={next} />
+      <input type="hidden" name="email" value={email} />
+      <h2 className="text-2xl font-bold">Check your email</h2>
+      <p className="text-muted" role="status">
+        Enter the code we sent to{" "}
+        <strong className="break-all text-paper">{email}</strong>.
+      </p>
+      <label className="block text-sm font-semibold">
+        Verification code
+        <input
+          className={cn(authFieldClass, "mt-2 tracking-widest")}
+          name="code"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9]{6,10}"
+          maxLength={10}
+          required
+        />
+      </label>
+      <FormChallenge action="signup" theme="dark" />
+      {state.message && (
+        <p
+          role="status"
+          className={
+            state.status === "error"
+              ? "text-sm text-on-air"
+              : "text-sm text-mic-gold"
+          }
+        >
+          {state.message}
+        </p>
+      )}
+      <button
+        className={authPrimaryButtonClass}
+        disabled={pending}
+        name="intent"
+        value="confirm"
+      >
+        Verify email
+      </button>
+      <div className="flex flex-wrap justify-between gap-3 text-sm font-semibold">
+        <button
+          className="text-mic-gold"
+          disabled={pending}
+          name="intent"
+          value="resend"
+          formNoValidate
+        >
+          Resend code
+        </button>
+        <a href={"/signup?next=" + encodeURIComponent(next)}>Change email</a>
+      </div>
+    </form>
+  );
+}
+
 export function EmailSignUpForm({
   next,
+  children,
   variant = "default",
 }: {
   next: string;
+  children?: React.ReactNode;
   variant?: "default" | "pl";
 }) {
-  const [password, setPassword] = useState("");
   const [state, action, pending] = useActionState(signUpWithEmail, idle);
+  if (state.email) return <SignupCode email={state.email} next={next} />;
+  return (
+    <>
+      <SignupFields
+        next={next}
+        variant={variant}
+        state={state}
+        action={action}
+        pending={pending}
+      />
+      {children}
+    </>
+  );
+}
 
+function SignupFields({
+  next,
+  variant,
+  state,
+  action,
+  pending,
+}: {
+  next: string;
+  variant: "default" | "pl";
+  state: AuthFormState;
+  action: (data: FormData) => void;
+  pending: boolean;
+}) {
+  const [password, setPassword] = useState("");
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="next" value={next} />

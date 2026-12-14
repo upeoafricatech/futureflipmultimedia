@@ -1,6 +1,6 @@
 import { company } from "@/lib/content";
 
-const LOGO = `${company.domain}/icons/futureflip-192.png`;
+const LOGO = `${company.domain}/api/email-logo`;
 const FONT = "Arial,Helvetica,sans-serif";
 export const EMAIL_OTP_MINUTES = 60;
 export const EMAIL_FOOTER_ADDRESS = "Blackhall Road, Freetown, Sierra Leone";

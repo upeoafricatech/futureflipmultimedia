@@ -27,6 +27,7 @@ function read(formData: FormData, key: string) {
 export type AuthFormState = {
   status: "idle" | "error" | "ok";
   message: string;
+  email?: string;
 };
 
 export async function signInWithEmail(
@@ -124,7 +125,11 @@ export async function signUpWithEmail(
     password,
     options: {
       captchaToken: captchaToken || undefined,
-      data: { full_name: fullName.data, name: fullName.data },
+      data: {
+        full_name: fullName.data,
+        name: fullName.data,
+        first_name: fullName.data.split(/\s+/)[0],
+      },
       emailRedirectTo: new URL(
         `/auth/callback?next=${encodeURIComponent(next)}`,
         siteUrl,
@@ -145,8 +150,70 @@ export async function signUpWithEmail(
 
   return {
     status: "ok",
-    message: "Check your email to confirm your account, then sign in.",
+    email: email.data,
+    message: "Check your email for your verification code.",
   };
+}
+
+export async function confirmSignup(
+  _prev: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const next = safeNextPath(read(formData, "next"));
+  const email = emailSchema.safeParse(read(formData, "email"));
+  const intent = z
+    .enum(["confirm", "resend"])
+    .safeParse(read(formData, "intent"));
+  const captchaToken = read(formData, "challenge");
+  if (
+    !email.success ||
+    !intent.success ||
+    captchaToken.length > 2048 ||
+    (protectionRequired() && !captchaToken)
+  )
+    return verificationError;
+  const supabase = await createClient();
+  if (intent.data === "resend") {
+    const origin = accountOrigin();
+    if (!origin) return verificationError;
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email: email.data,
+      options: {
+        captchaToken: captchaToken || undefined,
+        emailRedirectTo: new URL(
+          "/auth/callback?next=" + encodeURIComponent(next),
+          origin,
+        ).toString(),
+      },
+    });
+    return error
+      ? {
+          status: "error",
+          message: "Please wait a moment before requesting another code.",
+        }
+      : { status: "ok", message: "Check your inbox for the latest code." };
+  }
+  const token = z
+    .string()
+    .trim()
+    .regex(/^\d{6,10}$/)
+    .safeParse(read(formData, "code"));
+  if (!token.success)
+    return { status: "error", message: "Enter the numbers from your email." };
+  const { data, error } = await supabase.auth.verifyOtp({
+    email: email.data,
+    token: token.data,
+    type: "email",
+    options: { captchaToken: captchaToken || undefined },
+  });
+  if (error || !data.session)
+    return {
+      status: "error",
+      message:
+        "That code is invalid or has expired. Try the latest code or request a new one.",
+    };
+  redirect(next);
 }
 
 export async function requestPasswordReset(
@@ -172,7 +239,10 @@ export async function requestPasswordReset(
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
     captchaToken: captchaToken || undefined,
-    redirectTo: new URL("/auth/update-password", siteUrl).toString(),
+    redirectTo: new URL(
+      "/auth/callback?next=/auth/update-password",
+      siteUrl,
+    ).toString(),
   });
 
   if (error) {
