@@ -9,7 +9,7 @@ The public site, staff console and member account use the same Next.js applicati
 | console.futureflipmultimedia.com | /console | /console/login |
 | account.futureflipmultimedia.com | /dashboard | /login or /signup |
 
-Localhost and 127.0.0.1 accept both paths for testing. They share cookies locally. Use separate browser contexts to test separate users. The old /admin path redirects to the console.
+Localhost and 127.0.0.1 accept both paths for testing. Staff and members use separate session cookies even on the same local or preview host. Existing staff sessions must sign in again on the console after the cookie name changes. The old /admin path redirects to the console.
 
 Configure NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_ADMIN_HOST, NEXT_PUBLIC_ACCOUNT_HOST, NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Keep SUPABASE_SECRET_KEY server-only. Configure Supabase Auth email confirmation, and allow these exact redirects for the deployed application.
 
@@ -25,9 +25,9 @@ The FutureFlipMedia staging project is `erlcrklipkemhvwaxhjg`. The hosted migrat
 
 Run `docker compose up -d web` to start the local web service as `futureflip-web` under the `futureflip` project. Open http://localhost:3000 for this setup. The service reads the workspace's .env.local and uses the configured hosted backend. It does not create a separate database. If file changes are missed by Docker Desktop, restart the web service with `docker compose restart web`.
 
-Use the repository migrations in order on a fresh local Supabase project. Run supabase db reset and supabase test db only against the local project. The new migration preserves the member profile trigger and provisions a separate console profile for each confirmed email at futureflipmultimedia.com, averissystems.com or upeoafricatechnologies.co.ke, including existing confirmed accounts. Domain matching is exact and case-insensitive. Members at other domains keep public signup.
+Use the repository migrations in order on a fresh local Supabase project. Run supabase db reset and supabase test db only against the local project. Verified staff sign-ups at futureflipmultimedia.com, averissystems.com or upeoafricatechnologies.co.ke receive a separate console profile. Domain matching is exact and case-insensitive. Older staff records remain in place.
 
-The default console role is editor. No first signup gains ownership. A trusted database administrator must verify the intended owner and promote that specific console_profiles record by ID through a privileged connection. Future role changes are available in Team. Keep at least one active owner. A suspended member profile or mismatch between the confirmed address and the staff profile disables console access. A changed staff address requires review to update the stored address. Do not rely on deleting a staff row alone to revoke access permanently.
+New staff start with no console access. A trusted database administrator verifies the intended first owner and promotes that specific console_profiles record by ID through a privileged connection. Owners manage further approvals and role changes in Team. Keep at least one active owner. A suspended profile or mismatch between the confirmed address and the staff profile disables console access. Revoke staff access through Team to retain the separate staff identity.
 
 The console role is independent of the legacy public user_roles table. All imported data tables are private. Public media objects are readable in the public-media bucket. Keep confidential files out of it.
 
@@ -48,8 +48,9 @@ The console role is independent of the legacy public user_roles table. All impor
 | Media and videos | media, videos and public-media |
 | Clients, partners and experts | clients, partners and experts |
 | Team and settings | console_profiles, console_settings, staff_session_places and the session functions |
+| Members and Audit log | Owner-only member search, role and suspension changes, and account audit history |
 
-The additional FutureFlip menu entries reserve routes for site controls, shows and seasons, contestants, voting, schedule, music, gallery, classes, enrolments, certificates, members, support, alerts and audit. Their workflows and data models are deferred. Member destinations follow MEMBER_DASHBOARD_PLAN.md. Profile reads account details. The other member features are navigation and discovery until their backends are implemented.
+Use Members to grant or revoke the public member role and suspend or restore member accounts. Staff roles remain in Team. Audit log shows changes to both areas starting when the migration is applied. Member destinations follow MEMBER_DASHBOARD_PLAN.md.
 
 ## Integration boundaries
 

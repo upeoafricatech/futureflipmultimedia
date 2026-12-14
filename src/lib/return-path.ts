@@ -15,3 +15,17 @@ export function safeNextPath(value: unknown, fallback = "/dashboard") {
   if (/^\/login(?:\/|$)/i.test(path)) return fallback;
   return raw;
 }
+
+export function safeMemberNextPath(value: unknown) {
+  const raw = safeNextPath(value);
+  const path = raw.split(/[?#]/, 1)[0];
+  try {
+    if (
+      /^\/(?:console|admin|api\/admin)(?:\/|$)/i.test(decodeURIComponent(path))
+    )
+      return "/dashboard";
+  } catch {
+    return "/dashboard";
+  }
+  return raw;
+}

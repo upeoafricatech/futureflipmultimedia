@@ -5,7 +5,7 @@ import Link from "next/link";
 import { eventInbox } from "@/lib/events";
 import { formatEventWhen } from "@/components/events/utils";
 import { AdminPage } from "@/components/admin/ui";
-import { createClient } from "@/lib/console-supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";

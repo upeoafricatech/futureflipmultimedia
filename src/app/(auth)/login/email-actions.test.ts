@@ -2,17 +2,23 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { confirmSignup, signUpWithEmail } from "./email-actions";
 
 const auth = vi.hoisted(() => ({
+  signInWithPassword: vi.fn(),
+  signOut: vi.fn(),
   signUp: vi.fn(),
   verifyOtp: vi.fn(),
   resend: vi.fn(),
 }));
+const memberAccess = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({ auth }),
 }));
 vi.mock("@/lib/env", () => ({
   accountOrigin: () => "https://account.example.org",
 }));
-vi.mock("@/lib/auth", async () => import("@/lib/return-path"));
+vi.mock("@/lib/auth", async () => ({
+  safeNextPath: (await import("@/lib/return-path")).safeMemberNextPath,
+  hasMemberAccess: memberAccess,
+}));
 vi.mock("@/lib/turnstile", () => ({ protectionRequired: () => true }));
 vi.mock("next/navigation", () => ({
   redirect: (path: string) => {
@@ -25,12 +31,23 @@ const email = "member@example.org";
 let form: FormData;
 beforeEach(() => {
   vi.resetAllMocks();
+  memberAccess.mockResolvedValue(true);
   form = new FormData();
   form.set("email", email);
   form.set("challenge", "fresh");
   form.set("intent", "confirm");
   form.set("code", "003456");
   form.set("next", "/dashboard/tickets");
+});
+
+it("clears the public session when a staff or suspended account signs in", async () => {
+  const { signInWithEmail } = await import("./email-actions");
+  form.set("password", "Test#9142875Z");
+  auth.signInWithPassword.mockResolvedValue({ error: null });
+  memberAccess.mockResolvedValue(false);
+
+  expect(await signInWithEmail(idle, form)).toMatchObject({ status: "error" });
+  expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
 });
 
 it("returns the address for code entry without returning a password", async () => {

@@ -23,6 +23,7 @@ const LOGIN_ERRORS: Record<string, string> = {
   unconfigured: "Sign-in is not fully configured on this server yet.",
   oauth: "Could not sign in with Google. Try again.",
   challenge: "Complete the security check and try again.",
+  member_access: "This account cannot open the member area.",
   forbidden: "This account cannot open the staff console.",
 };
 

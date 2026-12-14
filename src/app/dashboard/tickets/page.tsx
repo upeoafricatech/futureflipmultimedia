@@ -4,7 +4,7 @@ import { FormChallenge } from "@/components/security/TurnstileField";
 import { memberTickets } from "@/lib/member-tickets";
 import { TicketList } from "./ticket-card";
 import { requireUser } from "@/lib/auth";
-import { createClient } from "@/lib/console-supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { getEvent, scheduleTime } from "@/lib/events";
 import { Payment, Checking } from "./payment";
 import { availableGateway, startCheckout } from "@/lib/ticket-gateway";

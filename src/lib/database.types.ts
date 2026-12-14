@@ -16,6 +16,55 @@ export type Database = {
   }
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          id: string
+          full_name: string | null
+          avatar_url: string | null
+          phone: string | null
+          district: string | null
+          age_group: string | null
+          suspended_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: never
+        Update: {
+          full_name?: string | null
+          avatar_url?: string | null
+          phone?: string | null
+          district?: string | null
+          age_group?: string | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          user_id: string
+          role: "admin" | "editor" | "instructor" | "member"
+          created_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      account_audit: {
+        Row: {
+          id: string
+          created_at: string
+          updated_at: string
+          actor_id: string
+          actor_email: string
+          subject_id: string
+          subject_email: string
+          change_type: "member_role" | "member_suspension" | "staff_role"
+          previous_value: string
+          new_value: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       votes:{Row:Ballot;Insert:never;Update:never;Relationships:[]}
 
       contestants: {Row:Contestant; Insert:ContestantInput;Update:Partial<ContestantInput>&{revision:number};Relationships:[]}
@@ -1646,6 +1695,23 @@ export type Database = {
       }
     }
     Functions: {
+      is_active_member: { Args: never; Returns: boolean }
+      console_members: {
+        Args: { p_query?: string; p_offset?: number }
+        Returns: {
+          id: string
+          email: string
+          full_name: string | null
+          joined_at: string
+          verified: boolean
+          suspended: boolean
+          has_member_role: boolean
+        }[]
+      }
+      manage_member_access: {
+        Args: { p_member: string; p_change: string; p_enabled: boolean }
+        Returns: undefined
+      }
         current_email_updates:{Args:Record<PropertyKey,never>;Returns:boolean}
         book_event_pass:{Args:{p_event:string;p_tier:string;p_price:number;p_reference?:string;p_method?:string};Returns:string}
         manage_event_pass:{Args:{p_pass:string;p_action:string};Returns:undefined}

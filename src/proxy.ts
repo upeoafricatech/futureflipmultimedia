@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 import {
+  CONSOLE_AUTH_COOKIE,
   isRemembered,
   REMEMBER_COOKIE,
   withRemember,
@@ -61,6 +62,7 @@ export async function proxy(request: NextRequest) {
     return redirect("/console", local ? undefined : adminHost);
   const api = /^\/api\/admin(?:\/|$)/.test(path);
   const consoleRoute = /^\/console(?:\/|$)/.test(path);
+  const consoleSession = consoleRoute || api;
   const dashboard = /^\/dashboard(?:\/|$)/.test(path);
   const auth = /^\/(login|signup|forgot-password|auth)(?:\/|$)/.test(path);
   if (!local) {
@@ -117,6 +119,7 @@ export async function proxy(request: NextRequest) {
     return response;
   }
   const supabase = createServerClient(url, key, {
+    cookieOptions: consoleSession ? { name: CONSOLE_AUTH_COOKIE } : undefined,
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -130,7 +133,7 @@ export async function proxy(request: NextRequest) {
           response.cookies.set(
             name,
             value,
-            consoleRoute || api
+            consoleSession
               ? withRemember(
                   options,
                   isRemembered(request.cookies.get(REMEMBER_COOKIE)?.value),
@@ -146,18 +149,25 @@ export async function proxy(request: NextRequest) {
   const userId = data?.claims?.sub;
 
   if ((consoleRoute && path !== "/console/login") || api) {
-    const allowed = userId && (await supabase.rpc("is_staff")).data === true;
-    if (!allowed) {
+    const role = userId ? (await supabase.rpc("staff_role")).data : null;
+    if (role !== "owner" && role !== "editor" && role !== "sales") {
       if (api) return new NextResponse(null, { status: userId ? 403 : 401 });
       target.search = "";
       if (userId) target.searchParams.set("error", "forbidden");
       target.searchParams.set("next", path);
       return redirect("/console/login");
     }
+    if (role !== "owner" && /^\/console\/(?:members|audit)(?:\/|$)/.test(path)) {
+      return new NextResponse("Owner access required.", { status: 403 });
+    }
   }
-  if (dashboard && !userId) {
+  if (
+    dashboard &&
+    (!userId || (await supabase.rpc("is_active_member")).data !== true)
+  ) {
     target.search = "";
     target.searchParams.set("next", path + request.nextUrl.search);
+    if (userId) target.searchParams.set("error", "member_access");
     return redirect("/login");
   }
   return response;

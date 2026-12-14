@@ -26,6 +26,7 @@ import {
   LayoutGrid,
   Clapperboard,
   FileText,
+  ShieldCheck,
   FilePlus,
   CalendarDays,
   Ticket,
@@ -40,6 +41,7 @@ export type NavItem = {
   label: string;
   icon: LucideIcon;
   badge?: keyof DeskBadges | "tickets";
+  ownerOnly?: boolean;
 };
 
 export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
@@ -112,6 +114,8 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { href: "/console/clients", label: "Clients", icon: Building2 },
       { href: "/console/partners", label: "Partners", icon: Handshake },
       { href: "/console/team", label: "Team", icon: Users },
+      { href: "/console/members", label: "Members", icon: UserRound, ownerOnly: true },
+      { href: "/console/audit", label: "Audit log", icon: ShieldCheck, ownerOnly: true },
       { href: "/console/experts", label: "Experts", icon: UserRound },
       { href: "/console/settings", label: "Settings", icon: SlidersHorizontal },
     ],

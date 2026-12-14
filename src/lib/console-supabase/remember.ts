@@ -5,6 +5,7 @@ import {
 } from "@supabase/ssr";
 
 export const REMEMBER_COOKIE = "futureflip-console-remember";
+export const CONSOLE_AUTH_COOKIE = "futureflip-console-auth";
 export const REMEMBER_MAX_AGE = 14 * 24 * 60 * 60;
 
 export function isRemembered(value: string | undefined | null) {

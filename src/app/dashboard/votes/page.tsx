@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { publicRounds } from "@/lib/voting-server";
-import { createClient } from "@/lib/console-supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { phase, shows } from "@/lib/voting";
 import { feeLabel, sessionTime } from "@/lib/programmes";
 import { AdminPage, AdminBtn } from "@/components/admin/ui";

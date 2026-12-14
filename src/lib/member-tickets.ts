@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { createClient } from "@/lib/console-supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { getSchedule, scheduleTime } from "@/lib/events";
 import { ticketStatus } from "./ticket-status";
 

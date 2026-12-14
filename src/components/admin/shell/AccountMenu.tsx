@@ -51,7 +51,7 @@ export function AccountMenu({
     setSigningOut(true);
     const supabase = createClient();
     clearRemember();
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     startNavProgress();
     router.replace("/console/login");
     router.refresh();

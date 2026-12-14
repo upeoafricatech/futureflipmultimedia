@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { safeNextPath } from "./return-path";
+import { safeMemberNextPath, safeNextPath } from "./return-path";
 import { adminJson, limitedBody } from "./request-body";
 
 it.each([
@@ -17,6 +17,15 @@ it.each([
 it("keeps the checkout destination", () => {
   const path = "/dashboard/tickets?event=example&tier=123";
   expect(safeNextPath(path)).toBe(path);
+});
+it.each(["/console/members", "/admin", "/api/admin/search", "/%63onsole/audit"])(
+  "keeps the member return path out of staff routes (%s)",
+  (path) => expect(safeMemberNextPath(path)).toBe("/dashboard"),
+);
+it("keeps console return destinations for staff sign-in", () => {
+  expect(safeNextPath("/console/members?q=test", "/console")).toBe(
+    "/console/members?q=test",
+  );
 });
 function post(body: string, type = "application/json") {
   return new Request("https://example.invalid", {

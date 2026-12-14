@@ -118,7 +118,13 @@ export function AdminShell({
     nextDay();
     return () => window.clearTimeout(timer);
   }, [staff, router, nextExpiry]);
-  const groups = profile ? NAV_GROUPS : MEMBER_GROUPS;
+  const owner = profile?.role === "owner";
+  const groups = profile
+    ? NAV_GROUPS.map((group) => ({
+        ...group,
+        items: group.items.filter((item) => owner || !item.ownerOnly),
+      }))
+    : MEMBER_GROUPS;
   const home = profile ? "/console" : "/dashboard";
   const pathname = usePathname();
   const collapsed = useSyncExternalStore(subscribeNav, readNav, () => false);
@@ -335,7 +341,7 @@ export function AdminShell({
           </aside>
         </div>
       ) : null}
-      {cmdOpen ? <CommandPalette onClose={() => setCmdOpen(false)} /> : null}
+      {cmdOpen ? <CommandPalette owner={owner} onClose={() => setCmdOpen(false)} /> : null}
     </div>
   );
 }

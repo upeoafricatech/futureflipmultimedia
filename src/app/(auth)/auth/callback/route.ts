@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { safeNextPath } from "@/lib/auth";
+import { hasMemberAccess, safeNextPath } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
@@ -35,6 +35,10 @@ export async function GET(request: NextRequest) {
 
   if (error) {
     return redirectHere(retry + "&error=callback");
+  }
+  if (!(await hasMemberAccess(supabase))) {
+    await supabase.auth.signOut({ scope: "local" });
+    return redirectHere(retry + "&error=member_access");
   }
 
   return redirectHere(next);

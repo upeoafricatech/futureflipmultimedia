@@ -1,10 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
-import {
-  createClient,
-  createPublicClient,
-} from "@/lib/console-supabase/server";
+import { createPublicClient } from "@/lib/console-supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { eventState } from "@/lib/event-schedule";
 
 // One publication cutoff for every event query and label in a request.

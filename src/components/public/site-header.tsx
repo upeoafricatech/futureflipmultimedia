@@ -92,7 +92,7 @@ function AccountMenu({ viewer }: { viewer: SiteViewer }) {
     setPending(true);
     try {
       const supabase = createClient();
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: "local" });
       setOpen(false);
       router.refresh();
     } catch {

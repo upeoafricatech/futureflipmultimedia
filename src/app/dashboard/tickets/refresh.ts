@@ -1,7 +1,7 @@
 "use server";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
-import { createClient } from "@/lib/console-supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { gateway, reconcile } from "@/lib/ticket-gateway";
 import { modes } from "@/lib/monime";
 export async function refreshCheckout(id: string) {

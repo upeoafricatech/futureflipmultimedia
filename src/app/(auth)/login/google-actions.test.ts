@@ -3,11 +3,18 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { GET } from "../auth/callback/route";
 import { startGoogleSignIn } from "./actions";
 
-const { auth, formVerified, googleConfigured } = vi.hoisted(() => ({
-  auth: { signInWithOAuth: vi.fn(), exchangeCodeForSession: vi.fn() },
-  formVerified: vi.fn(),
-  googleConfigured: vi.fn(),
-}));
+const { auth, formVerified, googleConfigured, memberAccess } = vi.hoisted(
+  () => ({
+    auth: {
+      signInWithOAuth: vi.fn(),
+      exchangeCodeForSession: vi.fn(),
+      signOut: vi.fn(),
+    },
+    formVerified: vi.fn(),
+    googleConfigured: vi.fn(),
+    memberAccess: vi.fn(),
+  }),
+);
 
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({ auth }),
@@ -19,8 +26,9 @@ vi.mock("@/lib/env", () => ({
   }),
 }));
 vi.mock("@/lib/auth", async () => ({
-  ...(await import("@/lib/return-path")),
+  safeNextPath: (await import("@/lib/return-path")).safeMemberNextPath,
   isGoogleSignInConfigured: googleConfigured,
+  hasMemberAccess: memberAccess,
 }));
 vi.mock("@/lib/turnstile", () => ({ formVerified }));
 vi.mock("next/navigation", () => ({
@@ -32,6 +40,7 @@ vi.mock("next/navigation", () => ({
 beforeEach(() => {
   vi.resetAllMocks();
   googleConfigured.mockReturnValue(true);
+  memberAccess.mockResolvedValue(true);
   formVerified.mockResolvedValue(true);
 });
 
@@ -106,4 +115,16 @@ it("continues to the requested member page after exchanging the Google code", as
   );
   expect(auth.exchangeCodeForSession).toHaveBeenCalledWith("test-code");
   expect(response.headers.get("location")).toBe("/dashboard/tickets#_");
+});
+
+it("does not keep a member session for an ineligible account", async () => {
+  memberAccess.mockResolvedValue(false);
+  auth.exchangeCodeForSession.mockResolvedValue({ error: null });
+  const response = await GET(
+    new NextRequest("https://account.example.org/auth/callback?code=test-code"),
+  );
+  expect(auth.signOut).toHaveBeenCalledWith({ scope: "local" });
+  expect(response.headers.get("location")).toBe(
+    "/login?next=%2Fdashboard&error=member_access#_",
+  );
 });

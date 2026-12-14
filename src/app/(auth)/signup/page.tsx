@@ -20,6 +20,7 @@ const SIGNUP_ERRORS: Record<string, string> = {
   callback:
     "Could not finish joining with Google. Try again in the browser where you started.",
   challenge: "Complete the security check and try again.",
+  member_access: "This account cannot open the member area.",
   oauth: "Could not join with Google. Try again.",
   unconfigured:
     "Google sign-up is currently unavailable. You can still join with email.",

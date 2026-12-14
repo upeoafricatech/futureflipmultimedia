@@ -1,5 +1,5 @@
 import "server-only";
-import { safeNextPath } from "./return-path";
+import { safeMemberNextPath as safeNextPath } from "./return-path";
 
 import { cache } from "react";
 import { redirect } from "next/navigation";
@@ -54,15 +54,22 @@ export function isGoogleSignInConfigured() {
     const env = getPublicEnv();
     return Boolean(
       env.NEXT_PUBLIC_SITE_URL &&
-        env.NEXT_PUBLIC_SUPABASE_URL &&
-        env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+      env.NEXT_PUBLIC_SUPABASE_URL &&
+      env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     );
   } catch {
     return false;
   }
 }
 
-export { safeNextPath } from "./return-path";
+export { safeMemberNextPath as safeNextPath } from "./return-path";
+
+export async function hasMemberAccess(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+) {
+  const { data } = await supabase.rpc("is_active_member");
+  return data === true;
+}
 
 export const getClaims = cache(async () => {
   if (!isSupabaseConfigured()) return null;
@@ -70,7 +77,8 @@ export const getClaims = cache(async () => {
   try {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.getClaims();
-    if (error || !data?.claims?.sub) return null;
+    if (error || !data?.claims?.sub || !(await hasMemberAccess(supabase)))
+      return null;
     return data.claims;
   } catch {
     return null;
@@ -99,9 +107,7 @@ export const getUserRoles = cache(async (): Promise<AppRole[]> => {
 
     if (error || !data) return [];
 
-    return data
-      .map((row: { role: unknown }) => row.role)
-      .filter(isAppRole);
+    return data.map((row: { role: unknown }) => row.role).filter(isAppRole);
   } catch {
     return [];
   }

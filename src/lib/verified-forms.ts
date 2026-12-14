@@ -1,9 +1,7 @@
 import "server-only";
 import { createClient as serviceClient } from "@supabase/supabase-js";
-import {
-  createClient,
-  createPublicClient,
-} from "@/lib/console-supabase/server";
+import { createPublicClient } from "@/lib/console-supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import type { Database } from "./database.types";
 import { protectionRequired } from "./turnstile";
 type Actions = Database["public"]["Functions"];

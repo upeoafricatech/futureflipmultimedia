@@ -1,6 +1,6 @@
 import { moduleList } from "@/lib/programmes";
 import { requireUser } from "@/lib/auth";
-import { createClient } from "@/lib/console-supabase/server";
+import { createClient } from "@/lib/supabase/server";
 import { AdminPage } from "@/components/admin/ui";
 import { SessionCard } from "./session";
 export default async function MyClasses({

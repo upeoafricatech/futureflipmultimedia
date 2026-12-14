@@ -14,6 +14,7 @@ type Entry = {
   hint: string;
   icon?: LucideIcon;
   external?: boolean;
+  ownerOnly?: boolean;
 };
 type SearchHit = { href: string; title: string; hint: string };
 
@@ -34,13 +35,20 @@ const PAGES: Entry[] = NAV_ITEMS.map((item) => ({
   title: item.label,
   hint: item.group,
   icon: item.icon,
+  ownerOnly: item.ownerOnly,
 }));
 
 function matches(entry: Entry, q: string) {
   return `${entry.title} ${entry.hint}`.toLowerCase().includes(q);
 }
 
-export function CommandPalette({ onClose }: { onClose: () => void }) {
+export function CommandPalette({
+  owner,
+  onClose,
+}: {
+  owner: boolean;
+  onClose: () => void;
+}) {
   const router = useRouter();
   const listId = useId();
   const listRef = useRef<HTMLUListElement>(null);
@@ -87,7 +95,10 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       },
       {
         label: "Pages",
-        entries: term ? PAGES.filter((e) => matches(e, term)) : PAGES,
+        entries: PAGES.filter(
+          (entry) =>
+            (owner || !entry.ownerOnly) && (!term || matches(entry, term)),
+        ),
       },
       { label: "Records", entries: records },
     ].filter((s) => s.entries.length > 0);
@@ -97,7 +108,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
         .slice(0, g)
         .reduce((sum, prev) => sum + prev.entries.length, 0),
     }));
-  }, [term, remote, hits]);
+  }, [term, remote, hits, owner]);
 
   const flat = sections.flatMap((s) => s.entries);
   const current = Math.min(active, Math.max(flat.length - 1, 0));

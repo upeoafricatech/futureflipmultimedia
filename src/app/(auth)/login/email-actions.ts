@@ -5,13 +5,25 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { accountOrigin } from "@/lib/env";
 import { isPasswordAcceptable } from "@/lib/password";
-import { safeNextPath } from "@/lib/auth";
+import { hasMemberAccess, safeNextPath } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 const verificationError: AuthFormState = {
   status: "error",
   message: "Complete the security check and try again.",
 };
+const memberAccessError: AuthFormState = {
+  status: "error",
+  message: "This account cannot open the member area.",
+};
+
+async function checkMemberSession(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+) {
+  if (await hasMemberAccess(supabase)) return true;
+  await supabase.auth.signOut({ scope: "local" });
+  return false;
+}
 const emailSchema = z
   .string()
   .trim()
@@ -65,6 +77,7 @@ export async function signInWithEmail(
     };
   }
 
+  if (!(await checkMemberSession(supabase))) return memberAccessError;
   redirect(next);
 }
 
@@ -145,6 +158,7 @@ export async function signUpWithEmail(
   }
 
   if (data.session) {
+    if (!(await checkMemberSession(supabase))) return memberAccessError;
     redirect(next);
   }
 
@@ -213,6 +227,7 @@ export async function confirmSignup(
       message:
         "That code is invalid or has expired. Try the latest code or request a new one.",
     };
+  if (!(await checkMemberSession(supabase))) return memberAccessError;
   redirect(next);
 }
 
@@ -280,6 +295,7 @@ export async function updatePassword(
   if (!(await formVerified(read(formData, "challenge"), "password")))
     return verificationError;
   const supabase = await createClient();
+  if (!(await hasMemberAccess(supabase))) return memberAccessError;
   const { error } = await supabase.auth.updateUser({ password });
 
   if (error) {
