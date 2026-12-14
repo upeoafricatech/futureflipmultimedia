@@ -6,7 +6,8 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { createClient as isolatedClient } from "@supabase/supabase-js";
 import { isPasswordAcceptable } from "@/lib/password";
-import { accountOrigin, requireSupabasePublicEnv } from "@/lib/env";
+import { memberOrigin } from "@/lib/member-origin";
+import { requireSupabasePublicEnv } from "@/lib/env";
 import { formVerified, protectionRequired } from "@/lib/turnstile";
 import { memberForm } from "@/lib/verified-forms";
 import { memberAvatar } from "@/lib/member-avatar";
@@ -81,7 +82,7 @@ export async function changeEmail(_: Result, form: FormData): Promise<Result> {
   const email = z.string().trim().max(254).email().safeParse(form.get("email"));
   if (!email.success || email.data.toLowerCase() === user.email?.toLowerCase())
     return fail("Enter a different, valid email address.");
-  const origin = accountOrigin();
+  const origin = await memberOrigin();
   if (!origin) return fail("Email changes are unavailable right now.");
   if (!(await formVerified(form.get("challenge"), "preferences")))
     return fail("Complete the security check and try again.");

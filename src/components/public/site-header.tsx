@@ -42,6 +42,7 @@ const primary = [
 ] as const;
 
 export type SiteViewer = {
+  name?: string | null;
   photo?: string | null;
   email: string | null;
 };
@@ -270,9 +271,21 @@ export function SiteHeader({
           </nav>
 
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            {viewer && (
+              <Link
+                href="/search"
+                aria-label="Search FutureFlip"
+                className="inline-flex size-11 items-center justify-center text-paper lg:hidden"
+              >
+                <Search className="size-5" aria-hidden />
+              </Link>
+            )}
             <Link
               href="/watch"
-              className="hidden min-h-11 min-w-11 items-center justify-center text-paper sm:inline-flex"
+              className={cn(
+                "hidden min-h-11 min-w-11 items-center justify-center text-paper",
+                viewer ? "lg:inline-flex" : "sm:inline-flex",
+              )}
               aria-label="Search and watch"
             >
               <Search className="h-5 w-5" aria-hidden />

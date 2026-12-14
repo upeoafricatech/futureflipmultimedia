@@ -5,7 +5,7 @@ import { EmailSignInForm } from "@/components/auth/email-auth-forms";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { GoogleAuthOption } from "@/components/auth/google-auth-option";
 import { CopyPageLink } from "./copy-page-link";
-import { accountOrigin } from "@/lib/env";
+import { memberOrigin } from "@/lib/member-origin";
 import { getClaims, isGoogleSignInConfigured, safeNextPath } from "@/lib/auth";
 import { classFromNext } from "@/content/masterclass";
 
@@ -31,10 +31,10 @@ function firstParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function loginPageUrl(next: string) {
+async function loginPageUrl(next: string) {
   const path = `/login?next=${encodeURIComponent(next)}`;
   try {
-    const site = accountOrigin();
+    const site = await memberOrigin();
     if (site) return new URL(path, site).toString();
   } catch {
     // optional until configured
@@ -88,7 +88,7 @@ export default async function LoginPage({
             Google sign-in does not run in this app&apos;s browser. Copy the
             link, open it in Chrome or Safari, then continue.
           </p>
-          <CopyPageLink url={loginPageUrl(next)} />
+          <CopyPageLink url={await loginPageUrl(next)} />
         </section>
       ) : googleSelected ? (
         <GoogleAuthOption

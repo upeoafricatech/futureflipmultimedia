@@ -5,7 +5,7 @@ import { EmailSignUpForm } from "@/components/auth/email-auth-forms";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { GoogleAuthOption } from "@/components/auth/google-auth-option";
 import { CopyPageLink } from "../login/copy-page-link";
-import { accountOrigin } from "@/lib/env";
+import { memberOrigin } from "@/lib/member-origin";
 import { getClaims, isGoogleSignInConfigured, safeNextPath } from "@/lib/auth";
 import { classFromNext } from "@/content/masterclass";
 
@@ -54,7 +54,7 @@ export default async function SignUpPage({
   const inAppBrowser = IN_APP_BROWSER.test(headerStore.get("user-agent") ?? "");
   const googleReady = isGoogleSignInConfigured();
   const googleSelected = googleReady && firstParam(params.method) === "google";
-  const site = accountOrigin();
+  const site = await memberOrigin();
   const pageUrl = site
     ? new URL(`/signup?next=${encodeURIComponent(next)}`, site).toString()
     : `/signup?next=${encodeURIComponent(next)}`;

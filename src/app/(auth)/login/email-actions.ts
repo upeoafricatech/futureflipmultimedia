@@ -9,7 +9,7 @@ import {
 import { formVerified, protectionRequired } from "@/lib/turnstile";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { accountOrigin } from "@/lib/env";
+import { memberOrigin } from "@/lib/member-origin";
 import { isPasswordAcceptable } from "@/lib/password";
 import { hasMemberAccess, safeNextPath } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -127,7 +127,7 @@ export async function signUpWithEmail(
     };
   }
 
-  const siteUrl = accountOrigin();
+  const siteUrl = await memberOrigin();
   if (!siteUrl) {
     return {
       status: "error",
@@ -194,7 +194,7 @@ export async function confirmSignup(
     return verificationError;
   const supabase = await createClient();
   if (intent.data === "resend") {
-    const origin = accountOrigin();
+    const origin = await memberOrigin();
     if (!origin) return verificationError;
     const { error } = await supabase.auth.resend({
       type: "signup",
@@ -249,7 +249,7 @@ export async function requestPasswordReset(
     };
   }
 
-  const siteUrl = accountOrigin();
+  const siteUrl = await memberOrigin();
   if (!siteUrl) {
     return { status: "error", message: "Site URL is not configured yet." };
   }

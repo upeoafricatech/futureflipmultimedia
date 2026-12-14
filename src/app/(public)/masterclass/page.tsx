@@ -38,7 +38,13 @@ const audiences = [
 const textLink =
   "inline-flex min-h-12 items-center text-base font-semibold text-paper underline decoration-mic-gold decoration-2 underline-offset-[6px] transition-colors hover:text-mic-gold";
 
-export default async function MasterclassPage() {
+export default async function MasterclassPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ topic?: string }>;
+}) {
+  const { topic } = await searchParams;
+  const initialTopic = masterclassTopics.find((t) => t.slug === topic)?.slug;
   await connection();
   const catalogue =
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -121,6 +127,8 @@ export default async function MasterclassPage() {
             </h2>
           </Reveal>
           <ClassStage
+            key={initialTopic}
+            initialTopic={initialTopic}
             topics={masterclassTopics}
             sessions={catalogue?.data ?? []}
             unavailable={!!catalogue?.error}

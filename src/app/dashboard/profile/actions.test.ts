@@ -32,6 +32,7 @@ vi.mock("@supabase/supabase-js", () => ({
     auth: { signInWithPassword: mock.verify, signOut: mock.logout },
   }),
 }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("@/lib/env", () => ({
   requireSupabasePublicEnv: () => ({ url: "local", publishableKey: "key" }),
   accountOrigin: () => "http://localhost:3000",

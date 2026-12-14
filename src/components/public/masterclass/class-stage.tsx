@@ -10,16 +10,18 @@ import { sectionTitleClass } from "@/lib/typography";
 import { StageTabs } from "@/components/public/stage-tabs";
 
 export function ClassStage({
+  initialTopic,
   topics,
   sessions,
   unavailable,
 }: {
+  initialTopic?: string;
   sessions: Session[];
   unavailable: boolean;
   topics: readonly MasterclassTopic[];
 }) {
   const reduceMotion = useReducedMotion();
-  const [slug, setSlug] = useState(topics[0]?.slug ?? "");
+  const [slug, setSlug] = useState(initialTopic ?? topics[0]?.slug ?? "");
   const topic = topics.find((item) => item.slug === slug) ?? topics[0];
 
   if (!topic) return null;

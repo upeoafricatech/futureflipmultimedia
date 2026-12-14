@@ -23,6 +23,7 @@ vi.mock("@/lib/recovery", () => ({
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({ auth }),
 }));
+vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 vi.mock("@/lib/env", () => ({
   accountOrigin: () => "https://account.example.org",
   getPublicEnv: () => ({

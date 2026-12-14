@@ -18,6 +18,14 @@ export async function proxy(request: NextRequest) {
     process.env.NEXT_PUBLIC_ACCOUNT_HOST || "account.futureflipmultimedia.com";
   const consoleSite = host === adminHost;
   const accountSite = host === memberHost;
+  // Keep the installed site's member pages in its own origin and cookie jar.
+  // Device detection only chooses a host. All member checks below still apply.
+  const mobile =
+    request.headers.get("sec-ch-ua-mobile") === "?1" ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test(
+      request.headers.get("user-agent") ?? "",
+    );
+  const mobileSite = mobile && host === "www.futureflipmultimedia.com";
   const path = request.nextUrl.pathname;
   const target = request.nextUrl.clone();
   function redirect(pathname: string, destination?: string) {
@@ -69,11 +77,12 @@ export async function proxy(request: NextRequest) {
     if (api && !consoleSite) return new NextResponse(null, { status: 404 });
     if (consoleRoute && !consoleSite) return redirect(path, adminHost);
     if (consoleSite && auth) return redirect("/console/login");
-    if ((auth || dashboard) && !accountSite) return redirect(path, memberHost);
+    if ((auth || dashboard) && !accountSite && !mobileSite)
+      return redirect(path, memberHost);
     if (consoleSite && path === "/") return redirect("/console");
-    if (accountSite && path === "/") return redirect("/dashboard");
+    if (accountSite && path === "/" && !mobile) return redirect("/dashboard");
     if (
-      (consoleSite || accountSite) &&
+      (consoleSite || (accountSite && !mobile)) &&
       !(
         consoleRoute ||
         dashboard ||
@@ -148,6 +157,22 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;
 
+  // Existing mobile sessions on the account origin can return to the site
+  // without sharing credentials across sibling subdomains.
+  if (
+    !local &&
+    accountSite &&
+    mobile &&
+    !auth &&
+    !dashboard &&
+    !api &&
+    !path.startsWith("/api/") &&
+    !path.includes(".") &&
+    !userId
+  ) {
+    return redirect(path, "www.futureflipmultimedia.com");
+  }
+
   if ((consoleRoute && path !== "/console/login") || api) {
     const role = userId ? (await supabase.rpc("staff_role")).data : null;
     if (role !== "owner" && role !== "editor" && role !== "sales") {
@@ -157,7 +182,10 @@ export async function proxy(request: NextRequest) {
       target.searchParams.set("next", path);
       return redirect("/console/login");
     }
-    if (role !== "owner" && /^\/console\/(?:members|audit)(?:\/|$)/.test(path)) {
+    if (
+      role !== "owner" &&
+      /^\/console\/(?:members|audit)(?:\/|$)/.test(path)
+    ) {
       return new NextResponse("Owner access required.", { status: 403 });
     }
   }

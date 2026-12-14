@@ -22,8 +22,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function WatchPage() {
+export default async function WatchPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ video?: string }>;
+}) {
   const { videos, live } = await watchChannel();
+  const { video } = await searchParams;
+  const selected = videos.find((v) => v.id === video);
+  const playlist = selected
+    ? [selected, ...videos.filter((v) => v !== selected)]
+    : videos;
 
   return (
     <div className="relative isolate overflow-x-clip">
@@ -53,7 +62,12 @@ export default async function WatchPage() {
             ? "Live on YouTube · " + live.title
             : "The latest videos from Rap Rampage."}
         </p>
-        <ChannelStage videos={videos} eager className="mt-6 md:mt-8" />
+        <ChannelStage
+          key={selected?.id}
+          videos={playlist}
+          eager
+          className="mt-6 md:mt-8"
+        />
       </section>
       <EventSchedule compact />
     </div>

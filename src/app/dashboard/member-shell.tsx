@@ -19,8 +19,8 @@ import {
   Vote,
   X,
 } from "lucide-react";
-import { company } from "@/lib/content";
 import { Logo } from "@/components/brand/Logo";
+import { company } from "@/lib/content";
 import { AudiomackIcon } from "@/components/icons/brands/audiomack";
 import { watchLinks } from "@/components/public/watch/content";
 
@@ -142,7 +142,7 @@ export function MemberShell({
         : undefined;
   const row =
     "flex min-h-11 items-center gap-3 rounded-control px-4 py-2.5 font-medium hover:bg-paper/10";
-  const nav = (
+  const nav = (home: string) => (
     <>
       <div className="space-y-1">
         {[...primary, account[0]].map(({ href, label, Icon }) => (
@@ -184,10 +184,7 @@ export function MemberShell({
           </Link>
         ))}
       </div>
-      <a
-        href={process.env.NEXT_PUBLIC_SITE_URL || company.domain}
-        className={row + " mt-auto mb-9 text-mic-gold"}
-      >
+      <a href={home} className={row + " mt-auto mb-9 text-mic-gold"}>
         Visit FutureFlip
         <ArrowUpRight size={17} />
       </a>
@@ -200,7 +197,7 @@ export function MemberShell({
           <Logo href="/dashboard" variant="light" />
         </div>
         <nav aria-label="Member navigation" className="flex flex-1 flex-col">
-          {nav}
+          {nav(process.env.NEXT_PUBLIC_SITE_URL || company.domain)}
         </nav>
       </aside>
       <header className="sticky top-0 z-30 border-b border-line bg-paper">
@@ -331,7 +328,7 @@ export function MemberShell({
             <X />
           </button>
         </div>
-        <nav aria-label="All member pages">{nav}</nav>
+        <nav aria-label="All member pages">{nav("/")}</nav>
         <SignOut />
       </dialog>
     </div>

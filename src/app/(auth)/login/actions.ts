@@ -3,7 +3,8 @@
 import { formVerified } from "@/lib/turnstile";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { accountOrigin, getPublicEnv } from "@/lib/env";
+import { memberOrigin } from "@/lib/member-origin";
+import { getPublicEnv } from "@/lib/env";
 import { isGoogleSignInConfigured, safeNextPath } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -33,7 +34,7 @@ export async function startGoogleSignIn(entry: string, formData: FormData) {
   }
 
   const env = getPublicEnv();
-  const siteUrl = accountOrigin();
+  const siteUrl = await memberOrigin();
   const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL;
   if (!siteUrl || !supabaseUrl) {
     fail("unconfigured");

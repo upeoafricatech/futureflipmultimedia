@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/public/site-footer";
 import { SiteHeader, type SiteViewer } from "@/components/public/site-header";
 import { getClaims, getOwnProfile } from "@/lib/auth";
 import { getPublicEnv } from "@/lib/env";
+import { memberName } from "../dashboard/member-name";
 
 async function loadViewer(): Promise<SiteViewer | null> {
   const env = getPublicEnv();
@@ -20,8 +21,10 @@ async function loadViewer(): Promise<SiteViewer | null> {
       return null;
     }
     const emailValue = (claims as { email?: unknown }).email;
+    const profile = await getOwnProfile();
     return {
-      photo: (await getOwnProfile())?.photo,
+      name: memberName(profile?.fullName, claims.user_metadata),
+      photo: profile?.photo,
       email: typeof emailValue === "string" ? emailValue : null,
     };
   } catch {
@@ -42,7 +45,7 @@ export default async function PublicLayout({
       <main className="flex-1">{children}</main>
       <SiteFooter />
       <CookieConsent />
-      <MobileTabBar />
+      <MobileTabBar viewer={viewer} />
     </div>
   );
 }

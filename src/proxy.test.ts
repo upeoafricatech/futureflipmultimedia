@@ -92,3 +92,47 @@ it("routes console sign-in to the console host and rejects public sign-out on th
     "/console/login",
   );
 });
+
+function mobileRequest(path: string, host = "www.futureflipmultimedia.com") {
+  return new NextRequest("https://" + host + path, {
+    headers: { host, "user-agent": "Mozilla/5.0 (iPhone) Mobile Safari" },
+  });
+}
+
+it("keeps the signed-in mobile dashboard inside the installed www app", async () => {
+  mock.session.mockReturnValue({ sub: "member" });
+  mock.access.mockReturnValue(true);
+  expect((await proxy(mobileRequest("/dashboard/profile"))).status).toBe(200);
+  expect(
+    (await proxy(mobileRequest("/", "account.futureflipmultimedia.com")))
+      .status,
+  ).toBe(200);
+  expect(
+    (
+      await proxy(request("/dashboard", "www.futureflipmultimedia.com"))
+    ).headers.get("location"),
+  ).toBe("https://account.futureflipmultimedia.com/dashboard");
+});
+it("keeps mobile login and recovery on the same origin while protecting staff and member routes", async () => {
+  for (const path of [
+    "/login",
+    "/signup",
+    "/auth/callback",
+    "/forgot-password",
+    "/auth/update-password",
+  ]) {
+    expect((await proxy(mobileRequest(path))).status).toBe(200);
+  }
+  const login = await proxy(mobileRequest("/dashboard/tickets"));
+  expect(login.headers.get("location")).toBe(
+    "https://www.futureflipmultimedia.com/login?next=%2Fdashboard%2Ftickets",
+  );
+  mock.session.mockReturnValue({ sub: "staff" });
+  mock.access.mockReturnValue(false);
+  expect(
+    (await proxy(mobileRequest("/dashboard"))).headers.get("location"),
+  ).toContain("member_access");
+  expect(
+    (await proxy(mobileRequest("/console/login"))).headers.get("location"),
+  ).toBe("https://console.futureflipmultimedia.com/console/login");
+});
