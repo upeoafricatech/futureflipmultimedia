@@ -73,7 +73,7 @@ export default async function VideosPage({
   return (
     <AdminPage
       title="Video library"
-      hint="Published YouTube links appear on Watch. Manage automatic uploads and live links under Programmes."
+      hint="Published YouTube videos appear on public and member Watch. Manage live links under YouTube & live."
       action={addBtn}
     >
       <div className="space-y-4">

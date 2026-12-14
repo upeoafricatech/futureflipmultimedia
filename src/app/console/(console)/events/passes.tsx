@@ -4,7 +4,7 @@ import { getStaff } from "@/lib/cms";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { ticketPrice } from "@/lib/tickets";
+import { ticketPrice, ticketReference } from "@/lib/tickets";
 import { formatEventWhen } from "@/components/events/utils";
 import type { Database } from "@/lib/database.types";
 import Link from "next/link";
@@ -58,7 +58,7 @@ export function PassRow({
         </span>
       </div>
       <p className="text-sm">{p.email}</p>
-      <p className="font-mono text-xs">{p.id.toUpperCase()}</p>
+      <p className="font-mono text-xs">{ticketReference(p.id)}</p>
       {p.checkout_mode && (
         <p className="text-sm">
           Monime · {p.checkout_mode} · {p.checkout_session || "Session pending"}

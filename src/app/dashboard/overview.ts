@@ -170,7 +170,7 @@ export function buildHome({
   let feature: Feature = {
     title: "Rap Rampage",
     detail: "Step into the cypher with artists from Sierra Leone.",
-    href: "/watch",
+    href: "/dashboard/watch",
     action: "Watch performances",
     image: stage,
     play: true,

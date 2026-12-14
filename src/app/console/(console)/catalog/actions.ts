@@ -9,11 +9,7 @@ import { getStaff } from "@/lib/cms";
 import { createClient } from "@/lib/console-supabase/server";
 
 export type DeskResource =
-  | "experts"
-  | "clients"
-  | "partners"
-  | "videos"
-  | "events";
+  "experts" | "clients" | "partners" | "videos" | "events";
 
 type LiveMode = "boolean" | "timestamp" | null;
 
@@ -29,7 +25,12 @@ const RESOURCES: Record<
   },
   clients: { title: "name", slug: true, live: null, paths: ["/"] },
   partners: { title: "name", slug: true, live: null, paths: ["/about"] },
-  videos: { title: "title", slug: false, live: "timestamp", paths: [] },
+  videos: {
+    title: "title",
+    slug: false,
+    live: "timestamp",
+    paths: ["/watch", "/dashboard/watch", "/dashboard/library"],
+  },
   events: { title: "title", slug: true, live: "timestamp", paths: ["/events"] },
 };
 

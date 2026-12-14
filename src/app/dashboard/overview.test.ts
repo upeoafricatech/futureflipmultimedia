@@ -26,7 +26,7 @@ const enrolled = {
   registrations: [{ class_id: live.id, status: "confirmed" }],
 };
 it("does not imply bookings for a new member or unavailable data", () => {
-  expect(buildHome(input).feature.href).toBe("/watch");
+  expect(buildHome(input).feature.href).toBe("/dashboard/watch");
   const home = buildHome({ ...input, tickets: null, events: null });
   expect(home.agendaIncomplete).toBe(true);
   expect(

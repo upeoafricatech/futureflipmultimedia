@@ -13,6 +13,7 @@ import {
   Ellipsis,
   GraduationCap,
   House,
+  Bookmark,
   LogOut,
   Ticket,
   UserRound,
@@ -20,9 +21,9 @@ import {
   X,
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
-import { company } from "@/lib/content";
 import { AudiomackIcon } from "@/components/icons/brands/audiomack";
 import { watchLinks } from "@/components/public/watch/content";
+import { company } from "@/lib/content";
 
 const primary = [
   { href: "/dashboard", label: "My home", short: "Home", Icon: House },
@@ -45,8 +46,16 @@ const account = [
   { href: "/dashboard/profile", label: "My profile", Icon: UserRound },
   { href: "/dashboard/help", label: "Help", Icon: CircleHelp },
 ];
+const media = [
+  {
+    href: "/dashboard/watch",
+    label: "Watch",
+    short: "Watch",
+    Icon: CirclePlay,
+  },
+  { href: "/dashboard/library", label: "My library", Icon: Bookmark },
+];
 const explore = [
-  { href: "/watch", label: "Watch", Icon: CirclePlay },
   { href: watchLinks.audiomackArmy, label: "Audiomack", Icon: AudiomackIcon },
   { href: "/events", label: "Events", Icon: CalendarDays },
 ];
@@ -145,7 +154,7 @@ export function MemberShell({
   const nav = (home: string) => (
     <>
       <div className="space-y-1">
-        {[...primary, account[0]].map(({ href, label, Icon }) => (
+        {[...primary, ...media, account[0]].map(({ href, label, Icon }) => (
           <Link
             key={href}
             href={href}
@@ -165,7 +174,13 @@ export function MemberShell({
         Explore
       </p>
       {explore.map(({ href, label, Icon }) => (
-        <a key={href} href={href} className={row}>
+        <a
+          key={href}
+          href={href}
+          target={href.startsWith("https:") ? "_blank" : undefined}
+          rel="noopener noreferrer"
+          className={row}
+        >
           <Icon className="size-5" />
           {label}
           <ArrowUpRight className="ml-auto size-4 text-muted" />
@@ -283,23 +298,29 @@ export function MemberShell({
         aria-label="Member tabs"
         className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] text-body lg:hidden"
       >
-        {primary.map(({ href, short, Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={path === href ? "page" : undefined}
-            className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium aria-[current]:bg-brand-50 aria-[current]:font-bold aria-[current]:text-brand-600"
-          >
-            <Icon size={21} />
-            {short}
-          </Link>
-        ))}
+        {[primary[0], media[0], primary[1], primary[2]].map(
+          ({ href, short, Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={path === href ? "page" : undefined}
+              className="flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium aria-[current]:bg-brand-50 aria-[current]:font-bold aria-[current]:text-brand-600"
+            >
+              <Icon size={21} />
+              {short}
+            </Link>
+          ),
+        )}
         <button
           className="flex flex-col items-center justify-center gap-1 text-xs font-medium aria-[current]:bg-brand-50 aria-[current]:text-brand-600"
           onClick={() => more.current?.showModal()}
           aria-haspopup="dialog"
           aria-current={
-            account.some((a) => a.href === path) ? "page" : undefined
+            [...account, primary[3], ...media.slice(1)].some(
+              (a) => a.href === path,
+            )
+              ? "page"
+              : undefined
           }
         >
           <Ellipsis size={21} />

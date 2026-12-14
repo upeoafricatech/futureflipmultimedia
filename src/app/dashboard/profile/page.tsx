@@ -10,7 +10,18 @@ export const metadata = {
     "Edit your FutureFlip profile, preferences and account security.",
 };
 
-export default async function ProfilePage() {
+export default async function ProfilePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { tab } = await searchParams;
+  const initialTab =
+    tab === "preferences"
+      ? "Preferences"
+      : tab === "account"
+        ? "Account"
+        : "Profile";
   const user = await requireUser("/dashboard/profile");
   const db = await createClient();
   const [profile, updates, sessions] = await Promise.all([
@@ -21,6 +32,8 @@ export default async function ProfilePage() {
   if (!profile) throw new Error("Member profile unavailable");
   return (
     <ProfileSettings
+      key={initialTab}
+      initialTab={initialTab}
       profile={{
         name: memberName(profile.fullName, user.user_metadata) ?? "",
         email: user.email ?? "",

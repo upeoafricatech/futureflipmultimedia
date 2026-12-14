@@ -20,7 +20,7 @@ export const watchChannel = cache(async () => {
       .select("title,url")
       .eq("provider", "youtube")
       .is("deleted_at", null)
-      .not("published_at", "is", null)
+      .lte("published_at", new Date().toISOString())
       .order("published_at", { ascending: false })
       .limit(12),
   ]);

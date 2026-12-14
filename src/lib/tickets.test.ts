@@ -1,5 +1,12 @@
 import { it, expect } from "vitest";
-import { ticketTiers, availability, ticketPrice } from "./tickets";
+import {
+  ticketQR,
+  ticketReference,
+  demoAvailable,
+  ticketTiers,
+  availability,
+  ticketPrice,
+} from "./tickets";
 const tier = {
   id: "40000000-0000-4000-8000-000000001455",
   name: "Early bird",
@@ -30,4 +37,41 @@ it("prevents duplicate options, negative prices and invalid windows", () => {
     { closes: tier.opens },
   ])
     expect(ticketTiers.safeParse([{ ...tier, ...patch }]).success).toBe(false);
+});
+
+it("prints a short reference and keeps demo QR codes out of admission", () => {
+  const host = "https://console.futureflipmultimedia.com";
+  expect(ticketReference(tier.id)).toBe("FF-4000-0000-1455");
+  expect(ticketQR(tier.id, true, host)).toBe(
+    "FutureFlip DEMO / NO ADMISSION / FF-4000-0000-1455",
+  );
+  expect(ticketQR(tier.id, false, host)).toBe(
+    host + "/console/ticket/" + tier.id,
+  );
+});
+it("limits simulated checkout to open, published demo inventory", () => {
+  const event = {
+    ticket_demo: true,
+    cancelled: false,
+    registration_closes_at: null,
+    ends_at: null,
+    starts_at: tier.closes,
+  };
+  const now = Date.parse(tier.opens);
+  expect(demoAvailable(event, tier, 0, now)).toBe(true);
+  expect(demoAvailable(event, tier, 2, now)).toBe(false);
+  expect(demoAvailable({ ...event, ticket_demo: false }, tier, 0, now)).toBe(
+    false,
+  );
+  expect(demoAvailable({ ...event, cancelled: true }, tier, 0, now)).toBe(
+    false,
+  );
+  expect(
+    demoAvailable(
+      { ...event, registration_closes_at: tier.opens },
+      tier,
+      0,
+      now,
+    ),
+  ).toBe(false);
 });

@@ -98,6 +98,14 @@ export default async function EventDetail({ params }: Props) {
         </p>
         <h1 className={pageTitleClass}>{e.title}</h1>
       </header>
+      {e.ticket_demo && !e.cancelled && state !== "Past" && (
+        <a
+          href="#tickets"
+          className="inline-flex min-h-11 items-center rounded-full bg-mic-gold px-5 font-semibold text-stage"
+        >
+          Choose a demo ticket
+        </a>
+      )}
       {e.ticket_demo ? (
         <EventPoster />
       ) : (

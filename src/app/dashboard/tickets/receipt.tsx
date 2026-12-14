@@ -1,4 +1,5 @@
 "use client";
+import { ticketReference, ticketQR } from "@/lib/tickets";
 import QRCode from "qrcode";
 import { useRef, useState, useEffect } from "react";
 import { Download, Printer } from "lucide-react";
@@ -13,6 +14,7 @@ type ReceiptProps = {
   demo: boolean;
   issued: string;
   used: boolean;
+  holder?: string;
 };
 export function Receipt({ ticket: t }: { ticket: ReceiptProps }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -28,7 +30,7 @@ export function Receipt({ ticket: t }: { ticket: ReceiptProps }) {
         : "https://" +
           (process.env.NEXT_PUBLIC_ADMIN_HOST ||
             "console.futureflipmultimedia.com");
-    const qr = QRCode.create(host + "/console/ticket/" + t.id, {
+    const qr = QRCode.create(ticketQR(t.id, t.demo, host), {
       errorCorrectionLevel: "M",
     });
     const unit = 8,
@@ -63,7 +65,8 @@ export function Receipt({ ticket: t }: { ticket: ReceiptProps }) {
     line(t.tier, 32, true);
     line((t.demo ? "Sample price" : "Total") + "   " + t.total, 27, true);
     line("Issued " + t.issued, 20);
-    line(t.id.toUpperCase(), 20, true);
+    if (t.holder) line(t.holder, 22, true);
+    line(ticketReference(t.id), 24, true);
     canvas.width = width;
     canvas.height = lines.reduce((a, l) => a + l.size + 12, 0) + side + 128;
     // Thermal printers use monochrome pixels.
@@ -117,7 +120,7 @@ export function Receipt({ ticket: t }: { ticket: ReceiptProps }) {
         <div className="mt-3 flex flex-wrap gap-2 text-sm font-semibold">
           <a
             href={url}
-            download={"futureflip-" + t.id.slice(0, 8) + ".png"}
+            download={"futureflip-" + ticketReference(t.id) + ".png"}
             className="inline-flex min-h-11 grow items-center justify-center gap-2 rounded-lg bg-brand-600 px-3 text-white"
           >
             <Download size={16} />

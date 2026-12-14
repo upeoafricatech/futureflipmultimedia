@@ -23,13 +23,13 @@ export async function EventTickets({
     now >= Date.parse(e.registration_closes_at || e.ends_at || e.starts_at);
   return (
     <section id="tickets" className="scroll-mt-28">
-      <h2 className={sectionTitleClass}>Get your ticket now!</h2>
+      <h2 className={sectionTitleClass}>Choose a ticket</h2>
       <p className="mt-2 text-sm text-muted">
         {e.ticket_demo
-          ? "Preview only. No payment or real admission."
+          ? "Try checkout as a guest or member. No charge or admission."
           : "One ticket per member in each category."}
       </p>
-      {!user && (
+      {!user && !e.ticket_demo && (
         <p className="mt-3 text-sm text-muted">
           <a
             className="font-semibold text-mic-gold underline underline-offset-4"
@@ -106,15 +106,17 @@ export async function EventTickets({
                 ) : (
                   <a
                     aria-label={
-                      (e.ticket_demo ? "Preview " : "Choose ") + t.name
+                      "Choose " + t.name + (e.ticket_demo ? " demo ticket" : "")
                     }
                     className="inline-flex min-h-11 items-center gap-3 rounded-pill bg-mic-gold px-5 text-sm font-semibold text-night"
                     href={
-                      "/dashboard/tickets?event=" + e.slug + "&tier=" + t.id
+                      e.ticket_demo && !user
+                        ? "/events/" + e.slug + "/checkout?tier=" + t.id
+                        : "/dashboard/tickets?event=" + e.slug + "&tier=" + t.id
                     }
                   >
                     {e.ticket_demo
-                      ? "Preview"
+                      ? "Choose ticket"
                       : t.price
                         ? "Buy ticket"
                         : "Get ticket"}

@@ -639,8 +639,14 @@ function Account({ profile }: { profile: ProfileData }) {
   );
 }
 
-export function ProfileSettings({ profile }: { profile: ProfileData }) {
-  const [tab, setTab] = useState("Profile");
+export function ProfileSettings({
+  profile,
+  initialTab,
+}: {
+  profile: ProfileData;
+  initialTab: string;
+}) {
+  const [tab, setTab] = useState(initialTab);
   return (
     <div>
       <h1 className="text-3xl font-semibold sm:text-4xl">My profile</h1>

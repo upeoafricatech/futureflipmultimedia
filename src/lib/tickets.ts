@@ -49,3 +49,39 @@ export function availability(t: Tier, reserved: number, now: number) {
   if (reserved >= t.limit) return "Sold out";
   return null;
 }
+
+// Display only. Check-in always looks up the full identifier on the staff host.
+export function ticketReference(id: string) {
+  const code = id.replaceAll("-", "").toUpperCase();
+  return (
+    "FF-" + code.slice(0, 4) + "-" + code.slice(4, 8) + "-" + code.slice(-4)
+  );
+}
+export function ticketQR(id: string, demo: boolean, host: string) {
+  return demo
+    ? "FutureFlip DEMO / NO ADMISSION / " + ticketReference(id)
+    : host + "/console/ticket/" + id;
+}
+
+export function demoAvailable(
+  event: {
+    ticket_demo: boolean;
+    cancelled: boolean;
+    registration_closes_at: string | null;
+    ends_at: string | null;
+    starts_at: string;
+  },
+  tier: Tier,
+  reserved: number,
+  now: number,
+) {
+  return (
+    event.ticket_demo &&
+    !event.cancelled &&
+    now <
+      Date.parse(
+        event.registration_closes_at || event.ends_at || event.starts_at,
+      ) &&
+    availability(tier, reserved, now) === null
+  );
+}

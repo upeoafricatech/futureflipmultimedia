@@ -1,3 +1,5 @@
+import { DemoCheckout } from "./demo-checkout";
+import { latestDemo } from "@/lib/demo-ticket";
 import { formVerified } from "@/lib/turnstile";
 import { memberForm } from "@/lib/verified-forms";
 import { FormChallenge } from "@/components/security/TurnstileField";
@@ -67,6 +69,7 @@ async function book(form: FormData) {
   redirect(path + "?ticket=" + data);
 }
 type Params = {
+  demo?: string;
   event?: string;
   tier?: string;
   ticket?: string;
@@ -80,9 +83,10 @@ export default async function Tickets({
   const params = await searchParams;
   const user = await requireUser(path);
   const db = await createClient();
-  const [data, event] = await Promise.all([
+  const [data, event, sample] = await Promise.all([
     memberTickets(user.sub),
     params.event ? getEvent(params.event) : null,
+    latestDemo(user.sub),
   ]);
   const tier = tiers(event?.ticket_tiers).find((t) => t.id === params.tier);
   const existing = data.find(
@@ -97,7 +101,7 @@ export default async function Tickets({
   const now = scheduleTime();
   const paid = tier && tier.price > 0;
   const online =
-    paid && event?.ticket_methods.includes("Monime")
+    paid && !event?.ticket_demo && event?.ticket_methods.includes("Monime")
       ? await availableGateway()
       : null;
   const { data: stock, error: stockError } =
@@ -205,6 +209,13 @@ export default async function Tickets({
                   }}
                 />
               )
+            ) : event?.ticket_demo && tier ? (
+              <DemoCheckout
+                event={event}
+                tier={tier}
+                ready={params.demo === "ready"}
+                reason={reason}
+              />
             ) : reason || !tier || !event ? (
               <p>{reason || "Unavailable"}</p>
             ) : (
@@ -218,34 +229,23 @@ export default async function Tickets({
                   <span>{tier.name}</span>
                   <span>{ticketPrice(tier.price)}</span>
                 </div>
-                {event.ticket_demo && (
-                  <p className="border-l-4 border-mic-gold bg-surface-2 p-3 text-sm">
-                    Checkout preview only. Payments and ticket issuance are
-                    disabled.
-                  </p>
-                )}
-                <form
-                  action={event.ticket_demo ? undefined : book}
-                  className="space-y-5"
-                >
+                <form action={book} className="space-y-5">
                   <input type="hidden" name="event" value={event.id} />
                   <input type="hidden" name="tier" value={tier.id} />
                   <input type="hidden" name="price" value={tier.price} />
-                  {!event.ticket_demo && <FormChallenge action="ticket" />}
+                  <FormChallenge action="ticket" />
                   {paid ? (
                     <Payment
                       key={tier.id}
                       methods={event.ticket_methods.filter(
-                        (m) => m !== "Monime" || online || event.ticket_demo,
+                        (m) => m !== "Monime" || online,
                       )}
                       instructions={event.ticket_instructions}
-                      preview={event.ticket_demo}
+                      preview={false}
                       sandbox={online?.mode === "sandbox"}
                     />
                   ) : (
-                    !event.ticket_demo && (
-                      <AdminBtn type="submit">Claim free ticket</AdminBtn>
-                    )
+                    <AdminBtn type="submit">Claim free ticket</AdminBtn>
                   )}
                 </form>
                 <Link
@@ -258,7 +258,26 @@ export default async function Tickets({
             )}
           </section>
         )}
-        {!params.event && !selected && <TicketList tickets={data} />}
+        {!params.event && !selected && (
+          <>
+            {sample && (
+              <Link
+                className="block rounded-media border border-line bg-paper p-5 font-semibold text-brand-700 hover:underline"
+                href={
+                  path +
+                  "?event=" +
+                  sample.slug +
+                  "&tier=" +
+                  sample.tier +
+                  "&demo=ready"
+                }
+              >
+                View latest demo · {sample.title} · {sample.category}
+              </Link>
+            )}
+            <TicketList tickets={data} />
+          </>
+        )}
       </div>
     </AdminPage>
   );

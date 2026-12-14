@@ -96,6 +96,17 @@ export async function EventSchedule({
                 </div>
                 <ArrowUpRight aria-hidden className="size-5 text-mic-gold" />
               </Link>
+              {e.ticket_demo &&
+                !e.cancelled &&
+                eventState(e, now) !== "Past" && (
+                  <Link
+                    className="mb-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-mic-gold px-5 font-semibold text-stage"
+                    href={"/events/" + e.slug + "#tickets"}
+                  >
+                    <Ticket size={18} />
+                    Get demo tickets
+                  </Link>
+                )}
             </li>
           );
         })}

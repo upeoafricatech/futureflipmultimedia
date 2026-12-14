@@ -1604,6 +1604,81 @@ export type Database = {
         };
         Relationships: [];
       };
+      music_releases: {
+        Row: {
+          id: string
+          title: string
+          artist: string
+          url: string
+          cover_path: string | null
+          description: string | null
+          programme: string | null
+          season: string | null
+          featured: boolean
+          sort_order: number
+          published_at: string | null
+          deleted_at: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          title: string
+          artist: string
+          url: string
+          cover_path?: string | null
+          description?: string | null
+          programme?: string | null
+          season?: string | null
+          featured?: boolean
+          sort_order?: number
+          published_at?: string | null
+          deleted_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          title?: string
+          artist?: string
+          url?: string
+          cover_path?: string | null
+          description?: string | null
+          programme?: string | null
+          season?: string | null
+          featured?: boolean
+          sort_order?: number
+          published_at?: string | null
+          deleted_at?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      member_media: {
+        Row: {
+          member_id: string
+          media_key: string
+          saved: boolean
+          opened_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          member_id: string
+          media_key: string
+          saved?: boolean
+          opened_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          member_id?: string
+          media_key?: string
+          saved?: boolean
+          opened_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       videos: {
         Row: {
           case_study_id: string | null
