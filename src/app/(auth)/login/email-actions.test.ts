@@ -6,8 +6,16 @@ const auth = vi.hoisted(() => ({
   signOut: vi.fn(),
   signUp: vi.fn(),
   verifyOtp: vi.fn(),
+  getClaims: vi.fn(),
+  updateUser: vi.fn(),
   resend: vi.fn(),
 }));
+const recovery = vi.hoisted(() => ({
+  hasRecovery: vi.fn(),
+  grantRecovery: vi.fn(),
+  clearRecovery: vi.fn(),
+}));
+vi.mock("@/lib/recovery", () => recovery);
 const memberAccess = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({ auth }),
@@ -19,7 +27,10 @@ vi.mock("@/lib/auth", async () => ({
   safeNextPath: (await import("@/lib/return-path")).safeMemberNextPath,
   hasMemberAccess: memberAccess,
 }));
-vi.mock("@/lib/turnstile", () => ({ protectionRequired: () => true }));
+vi.mock("@/lib/turnstile", () => ({
+  protectionRequired: () => true,
+  formVerified: async () => true,
+}));
 vi.mock("next/navigation", () => ({
   redirect: (path: string) => {
     throw new Error(path);
@@ -65,7 +76,9 @@ it("preserves leading zeroes and redirects only with a session", async () => {
     .mockResolvedValueOnce({ data: { session: null } })
     .mockResolvedValueOnce({ data: { session: {} } });
   expect((await confirmSignup(idle, form)).status).toBe("error");
-  await expect(confirmSignup(idle, form)).rejects.toThrow("/dashboard/tickets");
+  await expect(confirmSignup(idle, form)).rejects.toThrow(
+    "/auth/complete?event=verified&next=%2Fdashboard%2Ftickets",
+  );
   expect(auth.verifyOtp).toHaveBeenCalledWith({
     type: "email",
     email,
@@ -97,4 +110,34 @@ it("resends only a signup code with a local callback", async () => {
         "https://account.example.org/auth/callback?next=%2Fdashboard",
     },
   });
+});
+it("blocks ordinary sessions from using the password reset action", async () => {
+  const { updatePassword } = await import("./email-actions");
+  form.set("password", "Test#9142875Z");
+  form.set("confirmPassword", "Test#9142875Z");
+  auth.getClaims.mockResolvedValue({
+    data: { claims: { session_id: "session" } },
+  });
+  expect((await updatePassword(idle, form)).status).toBe("error");
+  expect(auth.updateUser).not.toHaveBeenCalled();
+  recovery.hasRecovery.mockResolvedValue(true);
+  auth.updateUser.mockResolvedValue({ error: null });
+  await expect(updatePassword(idle, form)).rejects.toThrow(
+    "/auth/complete?event=reset",
+  );
+  expect(recovery.clearRecovery).toHaveBeenCalledWith("session");
+});
+it("binds a verified recovery code to its new session", async () => {
+  const { confirmRecovery } = await import("./email-actions");
+  auth.verifyOtp.mockResolvedValue({ data: { session: {} } });
+  auth.getClaims.mockResolvedValue({
+    data: { claims: { session_id: "reset-id" } },
+  });
+  await expect(confirmRecovery(idle, form)).rejects.toThrow(
+    "/auth/update-password",
+  );
+  expect(auth.verifyOtp).toHaveBeenCalledWith(
+    expect.objectContaining({ type: "recovery", token: "003456" }),
+  );
+  expect(recovery.grantRecovery).toHaveBeenCalledWith("session", "reset-id");
 });

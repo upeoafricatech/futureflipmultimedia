@@ -405,3 +405,27 @@ h4 {
   .release-notes h2 + *,
   .release-notes h3 + * { margin-top: 0.5em; }
 }
+
+.member-sidebar {
+  --scroll-thumb: color-mix(in srgb, var(--paper) 12%, transparent);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+.member-sidebar:is(:hover, :focus-within) {
+  --scroll-thumb: color-mix(in srgb, var(--paper) 25%, transparent);
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .member-sidebar {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+  .member-sidebar::-webkit-scrollbar { width: 3px; }
+  .member-sidebar::-webkit-scrollbar-track { background: transparent; }
+  .member-sidebar::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border-radius: var(--radius-pill);
+  }
+  .member-sidebar::-webkit-scrollbar-button { display: none; }
+}

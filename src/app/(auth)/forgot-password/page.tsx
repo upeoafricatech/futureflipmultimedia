@@ -15,7 +15,7 @@ function firstParam(value: string | string[] | undefined) {
 export default async function ForgotPasswordPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string | string[] }>;
+  searchParams: Promise<{ error?: string; next?: string | string[] }>;
 }) {
   const params = await searchParams;
   const next = safeNextPath(firstParam(params.next));
@@ -25,9 +25,13 @@ export default async function ForgotPasswordPage({
       mode="signin"
       next={next}
       title="Forgot password"
-      subtitle="Enter your email and we will send a reset link if an account exists."
+      subtitle={
+        params.error === "expired"
+          ? "That reset link expired or was opened in a different browser. Request another email below."
+          : undefined
+      }
     >
-      <ForgotPasswordForm />
+      <ForgotPasswordForm next={next} />
       <p className="mt-6 text-sm">
         <Link
           href={`/login?next=${encodeURIComponent(next)}`}

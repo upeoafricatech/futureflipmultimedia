@@ -1,7 +1,8 @@
+import { memberName } from "./member-name";
 import { memberTickets } from "@/lib/member-tickets";
 import { eventInbox } from "@/lib/events";
-import { AdminShell } from "@/components/admin/AdminShell";
-import { requireUser } from "@/lib/auth";
+import { getOwnProfile, requireUser } from "@/lib/auth";
+import { MemberShell } from "./member-shell";
 
 export const metadata = {
   title: "My FutureFlip",
@@ -13,21 +14,28 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const user = await requireUser("/dashboard");
-  const [notifications, tickets] = await Promise.all([
-    eventInbox(user.sub).catch(() => []),
-    memberTickets(user.sub).catch(() => []),
+  const [profile, notifications, tickets] = await Promise.all([
+    getOwnProfile(),
+    eventInbox(user.sub).catch(() => null),
+    memberTickets(user.sub).catch(() => null),
   ]);
-  const active = tickets.filter((t) => t.active);
-  const ends = active.flatMap((t) =>
+  const active = tickets?.filter((t) => t.active);
+  const ends = active?.flatMap((t) =>
     t.event.ends_at ? [Date.parse(t.event.ends_at)] : [],
   );
   return (
-    <AdminShell
-      ticketCount={active.length}
-      nextExpiry={ends.length ? Math.min(...ends) : undefined}
-      eventCount={notifications.filter((e) => e.unread).length}
+    <MemberShell
+      photo={profile?.photo}
+      name={
+        memberName(profile?.fullName, user.user_metadata) ||
+        user.email ||
+        "Member"
+      }
+      unread={notifications?.filter((e) => e.unread).length}
+      tickets={active?.length}
+      expiry={ends?.length ? Math.min(...ends) : undefined}
     >
       {children}
-    </AdminShell>
+    </MemberShell>
   );
 }

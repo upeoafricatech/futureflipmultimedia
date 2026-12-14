@@ -1,5 +1,11 @@
 "use server";
 
+import {
+  grantRecovery,
+  hasRecovery,
+  clearRecovery,
+  resetVerifier,
+} from "@/lib/recovery";
 import { formVerified, protectionRequired } from "@/lib/turnstile";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -228,7 +234,7 @@ export async function confirmSignup(
         "That code is invalid or has expired. Try the latest code or request a new one.",
     };
   if (!(await checkMemberSession(supabase))) return memberAccessError;
-  redirect(next);
+  redirect("/auth/complete?event=verified&next=" + encodeURIComponent(next));
 }
 
 export async function requestPasswordReset(
@@ -267,10 +273,52 @@ export async function requestPasswordReset(
     };
   }
 
+  const verifier = await resetVerifier();
+  if (verifier) await grantRecovery("link", verifier);
   return {
     status: "ok",
-    message: "If that email is registered, a reset link is on its way.",
+    email: email.data,
+    message: "If that email is registered, check your inbox for instructions.",
   };
+}
+
+export async function confirmRecovery(
+  prev: AuthFormState,
+  form: FormData,
+): Promise<AuthFormState> {
+  if (form.get("intent") === "resend") return requestPasswordReset(prev, form);
+  const email = emailSchema.safeParse(form.get("email"));
+  const token = z
+    .string()
+    .regex(/^\d{6,10}$/)
+    .safeParse(form.get("code"));
+  const captchaToken = read(form, "challenge");
+  if (!token.success || !email.success)
+    return {
+      status: "error",
+      message: "Enter the code from your reset email.",
+    };
+  if (captchaToken.length > 2048 || (protectionRequired() && !captchaToken))
+    return verificationError;
+  const db = await createClient();
+  const { data, error } = await db.auth.verifyOtp({
+    type: "recovery",
+    email: email.data,
+    token: token.data,
+    options: { captchaToken: captchaToken || undefined },
+  });
+  if (error || !data.session)
+    return {
+      status: "error",
+      message:
+        "That code has expired or is incorrect. Try the latest one or resend.",
+    };
+  if (!(await checkMemberSession(db))) return memberAccessError;
+  const id = (await db.auth.getClaims()).data?.claims.session_id;
+  if (!id) return memberAccessError;
+  await clearRecovery("link");
+  await grantRecovery("session", id);
+  redirect("/auth/update-password");
 }
 
 export async function updatePassword(
@@ -296,6 +344,12 @@ export async function updatePassword(
     return verificationError;
   const supabase = await createClient();
   if (!(await hasMemberAccess(supabase))) return memberAccessError;
+  const id = (await supabase.auth.getClaims()).data?.claims.session_id;
+  if (!id || !(await hasRecovery("session", id)))
+    return {
+      status: "error",
+      message: "Request a fresh reset link or code to continue.",
+    };
   const { error } = await supabase.auth.updateUser({ password });
 
   if (error) {
@@ -305,5 +359,7 @@ export async function updatePassword(
     };
   }
 
-  redirect("/dashboard");
+  await clearRecovery("session");
+  await supabase.auth.signOut({ scope: "local" });
+  redirect("/auth/complete?event=reset");
 }

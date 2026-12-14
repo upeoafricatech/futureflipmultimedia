@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -41,6 +42,7 @@ const primary = [
 ] as const;
 
 export type SiteViewer = {
+  photo?: string | null;
   email: string | null;
 };
 
@@ -112,9 +114,20 @@ function AccountMenu({ viewer }: { viewer: SiteViewer }) {
           viewer.email ? `Account menu for ${viewer.email}` : "Account menu"
         }
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-full border border-paper/25 bg-pl-purple px-3 text-xs font-semibold text-paper"
+        className="inline-flex size-10 items-center justify-center overflow-hidden rounded-full border border-paper/25 bg-pl-purple text-xs font-semibold text-paper"
       >
-        {initials(viewer.email)}
+        {viewer.photo ? (
+          <Image
+            unoptimized
+            src={viewer.photo}
+            alt=""
+            width={40}
+            height={40}
+            className="size-full object-cover"
+          />
+        ) : (
+          initials(viewer.email)
+        )}
       </button>
       <AnimatePresence>
         {open ? (

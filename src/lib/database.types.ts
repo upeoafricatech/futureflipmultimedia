@@ -1695,6 +1695,8 @@ export type Database = {
       }
     }
     Functions: {
+      member_sessions: { Args: never; Returns: { session_id: string; device: string; last_active: string; current_device: boolean }[] }
+      revoke_member_session: { Args: { p_session: string }; Returns: boolean }
       is_active_member: { Args: never; Returns: boolean }
       console_members: {
         Args: { p_query?: string; p_offset?: number }

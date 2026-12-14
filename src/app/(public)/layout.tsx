@@ -2,7 +2,7 @@ import { CookieConsent } from "@/components/public/cookie-consent";
 import { MobileTabBar } from "@/components/public/mobile-tab-bar";
 import { SiteFooter } from "@/components/public/site-footer";
 import { SiteHeader, type SiteViewer } from "@/components/public/site-header";
-import { getClaims } from "@/lib/auth";
+import { getClaims, getOwnProfile } from "@/lib/auth";
 import { getPublicEnv } from "@/lib/env";
 
 async function loadViewer(): Promise<SiteViewer | null> {
@@ -21,6 +21,7 @@ async function loadViewer(): Promise<SiteViewer | null> {
     }
     const emailValue = (claims as { email?: unknown }).email;
     return {
+      photo: (await getOwnProfile())?.photo,
       email: typeof emailValue === "string" ? emailValue : null,
     };
   } catch {

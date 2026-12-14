@@ -1,56 +1,65 @@
-import Link from "next/link";
-import type { Metadata } from "next";
+import { interestList } from "./profile/schema";
+import { memberName } from "./member-name";
 import { masterclassTopic } from "@/content/masterclass";
 import { getOwnProfile, requireUser } from "@/lib/auth";
+import { eventInbox, scheduleTime } from "@/lib/events";
+import { memberTickets } from "@/lib/member-tickets";
+import { createClient } from "@/lib/supabase/server";
+import { publicRounds } from "@/lib/voting-server";
+import { buildHome } from "./overview";
+import { MemberHome } from "./member-home";
 
-export const metadata: Metadata = {
-  title: "Dashboard",
+export const metadata = {
+  title: "My home",
+  description:
+    "Your FutureFlip classes, voting rounds, event tickets and updates.",
 };
-
-function firstParam(value: string | string[] | undefined) {
-  return Array.isArray(value) ? value[0] : value;
-}
 
 export default async function DashboardPage({
   searchParams,
 }: {
   searchParams: Promise<{ class?: string | string[] }>;
 }) {
-  const selected = masterclassTopic(firstParam((await searchParams).class));
-  await requireUser(
-    selected ? `/dashboard?class=${selected.slug}` : "/dashboard",
+  const param = (await searchParams).class;
+  const topic = masterclassTopic(Array.isArray(param) ? param[0] : param);
+  const user = await requireUser(
+    topic ? "/dashboard?class=" + topic.slug : "/dashboard",
   );
-  const profile = await getOwnProfile();
+  const db = await createClient();
+  const [profile, classes, registrations, rounds, votes, tickets, events] =
+    await Promise.all([
+      getOwnProfile(),
+      db.rpc("available_classes"),
+      db
+        .from("enrollments")
+        .select("class_id,status")
+        .eq("member_id", user.sub),
+      publicRounds().catch(() => null),
+      db
+        .from("votes")
+        .select("round_id,status,contestant_id")
+        .eq("voter_id", user.sub)
+        .order("created_at", { ascending: false }),
+      memberTickets(user.sub).catch(() => null),
+      eventInbox(user.sub).catch(() => null),
+    ]);
+  const home = buildHome({
+    now: scheduleTime(),
+    topic,
+    classes: classes.data,
+    registrations: registrations.data,
+    rounds,
+    votes: votes.data,
+    tickets,
+    events,
+  });
   return (
-    <main className="space-y-7">
-      <h1 className="text-3xl font-semibold">
-        Welcome{profile?.fullName && ", " + profile.fullName}
-      </h1>
-      {profile?.suspended && (
-        <p role="alert">
-          Your account is suspended. Contact FutureFlip for help.
-        </p>
-      )}
-      <section className="space-y-4 bg-studio p-6 text-paper sm:p-10">
-        <h2 className="text-3xl">
-          {selected?.title ?? "The Skills Advantage Masterclass"}
-        </h2>
-        <p className="max-w-xl">
-          {selected?.gain ??
-            "Explore camera work, editing and live production with Mamud Jalloh."}
-        </p>
-        <a
-          href="/masterclass"
-          className="inline-flex rounded-full bg-mic-gold px-5 py-3 font-medium text-night"
-        >
-          Explore masterclasses
-        </a>
-      </section>
-      <div className="flex flex-wrap gap-6 font-medium underline underline-offset-4">
-        <a href="/watch">Watch performances</a>
-        <Link href="/vote">Explore voting</Link>
-        <a href="https://www.futureflipmultimedia.com">FutureFlip home</a>
-      </div>
-    </main>
+    <MemberHome
+      name={memberName(profile?.fullName, user.user_metadata)}
+      interests={
+        interestList.safeParse(user.user_metadata?.member_interests).data
+      }
+      home={home}
+    />
   );
 }

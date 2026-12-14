@@ -10,15 +10,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import {
-  Bell,
-  LogOut,
-  Menu,
-  ChevronDown,
-  ChevronsLeft,
-  Search,
-  X,
-} from "lucide-react";
+import { Menu, ChevronDown, ChevronsLeft, Search, X } from "lucide-react";
 import { Logo, LogoMark } from "@/components/brand/Logo";
 import { cn } from "@/lib/utils";
 import type { Profile } from "@/lib/cms";
@@ -28,12 +20,7 @@ import { Shortcuts } from "@/components/admin/Shortcuts";
 import { AccountMenu } from "@/components/admin/shell/AccountMenu";
 import { CommandPalette } from "@/components/admin/shell/CommandPalette";
 import { Notifications } from "@/components/admin/shell/Notifications";
-import {
-  MEMBER_GROUPS,
-  NAV_GROUPS,
-  isActive,
-  pageTitle,
-} from "@/components/admin/shell/nav";
+import { NAV_GROUPS, isActive, pageTitle } from "@/components/admin/shell/nav";
 import type { PopoverId } from "@/components/admin/shell/usePopover";
 
 const NAV_KEY = "futureflip-admin-nav";
@@ -53,79 +40,50 @@ function readNav() {
 }
 
 export function AdminShell({
-  nextExpiry,
-  ticketCount = 0,
-  eventCount = 0,
   profile,
   badges,
   children,
-}: (
-  { profile: Profile; badges: DeskBadges } | { profile?: never; badges?: never }
-) & {
+}: {
+  profile: Profile;
+  badges: DeskBadges;
   children: React.ReactNode;
-  eventCount?: number;
-  ticketCount?: number;
-  nextExpiry?: number;
 }) {
   const router = useRouter();
-  const staff = !!profile;
+
   useEffect(() => {
-    // Refresh only when a new enquiry changes the count, or a member returns.
+    // Refresh only when a new enquiry changes the count.
     let stopped = false,
       pending = false;
     const check = async () => {
       if (document.hidden || pending) return;
-      if (!staff) {
-        router.refresh();
-        return;
-      }
+
       pending = true;
       try {
         const { count, error } = await createClient()
           .from("leads")
           .select("id", { count: "exact", head: true })
           .eq("status", "new");
-        if (!stopped && !error && count !== badges?.inbox) router.refresh();
+        if (!stopped && !error && count !== badges.inbox) router.refresh();
       } finally {
         pending = false;
       }
     };
-    const interval = staff ? window.setInterval(check, 30000) : undefined;
+    const interval = window.setInterval(check, 30000);
     document.addEventListener("visibilitychange", check);
     return () => {
       stopped = true;
       window.clearInterval(interval);
       document.removeEventListener("visibilitychange", check);
     };
-  }, [staff, badges?.inbox, router]);
-  useEffect(() => {
-    if (staff) return;
-    // Freetown runs on GMT year round.
-    let timer: number;
-    function nextDay() {
-      const now = Date.now();
-      const midnight = 86400000 - (now % 86400000);
-      timer = window.setTimeout(
-        () => {
-          if (!document.hidden) router.refresh();
-          nextDay();
-        },
-        (nextExpiry && nextExpiry > now
-          ? Math.min(midnight, nextExpiry - now)
-          : midnight) + 500,
-      );
-    }
-    nextDay();
-    return () => window.clearTimeout(timer);
-  }, [staff, router, nextExpiry]);
+  }, [badges.inbox, router]);
+
   const owner = profile?.role === "owner";
-  const groups = profile
-    ? NAV_GROUPS.map((group) => ({
-        ...group,
-        items: group.items.filter((item) => owner || !item.ownerOnly),
-      }))
-    : MEMBER_GROUPS;
-  const home = profile ? "/console" : "/dashboard";
+  const groups = NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => owner || !item.ownerOnly),
+  }));
+
+  const home = "/console";
   const pathname = usePathname();
   const collapsed = useSyncExternalStore(subscribeNav, readNav, () => false);
   const [popover, setPopover] = useState<PopoverId | null>(null);
@@ -136,7 +94,6 @@ export function AdminShell({
     setPopover((v) => (v === id ? null : id));
 
   useEffect(() => {
-    if (!profile) return;
     function onKey(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -199,7 +156,7 @@ export function AdminShell({
           groups={groups}
           pathname={pathname}
           badges={badges}
-          ticketCount={ticketCount}
+
           collapsed={collapsed}
         />
       </aside>
@@ -230,77 +187,46 @@ export function AdminShell({
             />
           </button>
           <p className="min-w-0 truncate pl-1 font-display text-[15px] font-semibold text-ink-900">
-            {profile
-              ? pageTitle(pathname)
-              : groups
-                  .flatMap((group) => group.items)
-                  .find((item) => item.href === pathname)?.label}
+            {pageTitle(pathname)}
           </p>
-          {profile ? (
-            <>
-              <button
-                type="button"
-                onClick={openPalette}
-                className="ml-auto hidden h-9 w-full max-w-xs cursor-pointer items-center gap-2 rounded-[5px] border border-line px-3 text-left text-[13px] text-muted transition-colors hover:border-brand-300 sm:inline-flex"
-              >
-                <Search className="h-3.5 w-3.5" aria-hidden />
-                Search
-                <kbd className="ml-auto rounded-[4px] border border-line px-1.5 py-0.5 text-[10px] text-muted">
-                  Ctrl K
-                </kbd>
-              </button>
-              <button
-                type="button"
-                onClick={openPalette}
-                aria-label="Search"
-                className="ml-auto inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[5px] hover:bg-surface-3 sm:hidden"
-              >
-                <Search className="h-4 w-4" />
-              </button>
-              <Shortcuts
-                profile={profile}
-                open={popover === "shortcuts"}
-                onToggle={() => togglePopover("shortcuts")}
-                onClose={closePopover}
-              />
-              <Notifications
-                unreadHint={badges.notices}
-                open={popover === "notices"}
-                onToggle={() => togglePopover("notices")}
-                onClose={closePopover}
-              />
-              <AccountMenu
-                profile={profile}
-                open={popover === "account"}
-                onToggle={() => togglePopover("account")}
-                onClose={closePopover}
-              />
-            </>
-          ) : (
-            <div className="ml-auto flex items-center gap-1">
-              <Link
-                href="/dashboard/notifications"
-                className="relative p-3"
-                aria-label={"Notifications, " + eventCount + " unread events"}
-              >
-                <Bell size={18} />
-                {eventCount > 0 && (
-                  <span className="absolute right-0 top-0 min-w-5 rounded-full bg-brand-600 px-1 text-center text-xs font-semibold leading-5 text-white">
-                    {eventCount}
-                  </span>
-                )}
-              </Link>
-              <form action="/auth/sign-out" method="post">
-                <button
-                  className="flex items-center gap-2 p-3 text-sm"
-                  type="submit"
-                >
-                  <LogOut size={16} />
-                  Sign out
-                </button>
-              </form>
-            </div>
-          )}
+
+          <button
+            type="button"
+            onClick={openPalette}
+            className="ml-auto hidden h-9 w-full max-w-xs cursor-pointer items-center gap-2 rounded-[5px] border border-line px-3 text-left text-[13px] text-muted transition-colors hover:border-brand-300 sm:inline-flex"
+          >
+            <Search className="h-3.5 w-3.5" aria-hidden />
+            Search
+            <kbd className="ml-auto rounded-[4px] border border-line px-1.5 py-0.5 text-[10px] text-muted">
+              Ctrl K
+            </kbd>
+          </button>
+          <button
+            type="button"
+            onClick={openPalette}
+            aria-label="Search"
+            className="ml-auto inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[5px] hover:bg-surface-3 sm:hidden"
+          >
+            <Search className="h-4 w-4" />
+          </button>
+          <Shortcuts
+            profile={profile}
+            open={popover === "shortcuts"}
+            onToggle={() => togglePopover("shortcuts")}
+            onClose={closePopover}
+          />
+          <Notifications
+            unreadHint={badges.notices}
+            open={popover === "notices"}
+            onToggle={() => togglePopover("notices")}
+            onClose={closePopover}
+          />
+          <AccountMenu
+            profile={profile}
+            open={popover === "account"}
+            onToggle={() => togglePopover("account")}
+            onClose={closePopover}
+          />
         </header>
         <div className="min-w-0 flex-1 overflow-x-clip px-4 py-6 lg:px-8 lg:py-8">
           {children}
@@ -334,21 +260,23 @@ export function AdminShell({
               groups={groups}
               pathname={pathname}
               badges={badges}
-              ticketCount={ticketCount}
+
               collapsed={false}
               onNavigate={() => setMobileNav(false)}
             />
           </aside>
         </div>
       ) : null}
-      {cmdOpen ? <CommandPalette owner={owner} onClose={() => setCmdOpen(false)} /> : null}
+      {cmdOpen ? (
+        <CommandPalette owner={owner} onClose={() => setCmdOpen(false)} />
+      ) : null}
     </div>
   );
 }
 
 function ConsoleNav({
   groups,
-  ticketCount,
+
   pathname,
   badges,
   collapsed,
@@ -356,21 +284,18 @@ function ConsoleNav({
 }: {
   pathname: string;
   groups: typeof NAV_GROUPS;
-  ticketCount: number;
-  badges?: DeskBadges;
+
+  badges: DeskBadges;
   collapsed: boolean;
   onNavigate?: () => void;
 }) {
   const countFor = (item: (typeof groups)[number]["items"][number]) =>
-    item.badge === "tickets"
-      ? ticketCount
-      : item.badge && badges
-        ? badges[item.badge]
-        : 0;
+    item.badge ? badges[item.badge] : 0;
+
   return (
     <nav
       className="desk-nav min-h-0 flex-1 overflow-y-auto overscroll-contain pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]"
-      aria-label={badges ? "Console" : "My account"}
+      aria-label="Console"
     >
       {groups.map((group) => (
         <NavGroup
@@ -381,7 +306,6 @@ function ConsoleNav({
           label={group.label}
           simple={collapsed || group.items.length === 1}
           initial={
-            groups === MEMBER_GROUPS ||
             group.items.some((item) => isActive(pathname, item.href)) ||
             (group.label === "Programmes" && pathname === "/console")
           }

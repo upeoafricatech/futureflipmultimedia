@@ -12,6 +12,7 @@ import {
 } from "@/components/auth/auth-shell";
 import {
   confirmSignup,
+  confirmRecovery,
   requestPasswordReset,
   signInWithEmail,
   signUpWithEmail,
@@ -22,7 +23,7 @@ import { cn } from "@/lib/utils";
 
 const idle: AuthFormState = { status: "idle", message: "" };
 
-function Field({
+export function Field({
   label,
   name,
   type = "text",
@@ -157,15 +158,28 @@ export function EmailSignInForm({
   );
 }
 
-function SignupCode({ email, next }: { email: string; next: string }) {
-  const [state, action, pending] = useActionState(confirmSignup, idle);
+function EmailCode({
+  email,
+  next,
+  recovery = false,
+}: {
+  email: string;
+  next: string;
+  recovery?: boolean;
+}) {
+  const [state, action, pending] = useActionState(
+    recovery ? confirmRecovery : confirmSignup,
+    idle,
+  );
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="next" value={next} />
       <input type="hidden" name="email" value={email} />
       <h2 className="text-2xl font-bold">Check your email</h2>
       <p className="text-muted" role="status">
-        Enter the code we sent to{" "}
+        {recovery
+          ? "If your account exists, open the reset link in this browser or enter the code if included in the email sent to "
+          : "Enter the code we sent to "}
         <strong className="break-all text-paper">{email}</strong>.
       </p>
       <label className="block text-sm font-semibold">
@@ -180,7 +194,7 @@ function SignupCode({ email, next }: { email: string; next: string }) {
           required
         />
       </label>
-      <FormChallenge action="signup" theme="dark" />
+      <FormChallenge action={recovery ? "recovery" : "signup"} theme="dark" />
       {state.message && (
         <p
           role="status"
@@ -199,7 +213,11 @@ function SignupCode({ email, next }: { email: string; next: string }) {
         name="intent"
         value="confirm"
       >
-        Verify email
+        {pending
+          ? "Please wait…"
+          : recovery
+            ? "Verify reset code"
+            : "Verify email"}
       </button>
       <div className="flex flex-wrap justify-between gap-3 text-sm font-semibold">
         <button
@@ -209,9 +227,16 @@ function SignupCode({ email, next }: { email: string; next: string }) {
           value="resend"
           formNoValidate
         >
-          Resend code
+          {recovery ? "Resend email" : "Resend code"}
         </button>
-        <a href={"/signup?next=" + encodeURIComponent(next)}>Change email</a>
+        <a
+          href={
+            (recovery ? "/forgot-password?next=" : "/signup?next=") +
+            encodeURIComponent(next)
+          }
+        >
+          Change email
+        </a>
       </div>
     </form>
   );
@@ -227,7 +252,7 @@ export function EmailSignUpForm({
   variant?: "default" | "pl";
 }) {
   const [state, action, pending] = useActionState(signUpWithEmail, idle);
-  if (state.email) return <SignupCode email={state.email} next={next} />;
+  if (state.email) return <EmailCode email={state.email} next={next} />;
   return (
     <>
       <SignupFields
@@ -329,8 +354,10 @@ function SignupFields({
   );
 }
 
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState(requestPasswordReset, idle);
+  if (state.email)
+    return <EmailCode recovery email={state.email} next={next} />;
 
   return (
     <form action={action} className="space-y-5">

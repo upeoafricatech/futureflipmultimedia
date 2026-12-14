@@ -1,17 +1,10 @@
 import {
-  Receipt,
   Tv,
   Radio,
   MicVocal,
   Vote,
-  Headphones,
   GraduationCap,
   BookOpen,
-  Award,
-  HeartHandshake,
-  Bell,
-  Bookmark,
-  LifeBuoy,
   Inbox,
   Mail,
   Newspaper,
@@ -40,7 +33,7 @@ export type NavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
-  badge?: keyof DeskBadges | "tickets";
+  badge?: keyof DeskBadges;
   ownerOnly?: boolean;
 };
 
@@ -114,60 +107,20 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { href: "/console/clients", label: "Clients", icon: Building2 },
       { href: "/console/partners", label: "Partners", icon: Handshake },
       { href: "/console/team", label: "Team", icon: Users },
-      { href: "/console/members", label: "Members", icon: UserRound, ownerOnly: true },
-      { href: "/console/audit", label: "Audit log", icon: ShieldCheck, ownerOnly: true },
+      {
+        href: "/console/members",
+        label: "Members",
+        icon: UserRound,
+        ownerOnly: true,
+      },
+      {
+        href: "/console/audit",
+        label: "Audit log",
+        icon: ShieldCheck,
+        ownerOnly: true,
+      },
       { href: "/console/experts", label: "Experts", icon: UserRound },
       { href: "/console/settings", label: "Settings", icon: SlidersHorizontal },
-    ],
-  },
-];
-
-export const MEMBER_GROUPS: typeof NAV_GROUPS = [
-  {
-    label: "My FutureFlip",
-    items: [
-      { href: "/dashboard", label: "My home", icon: LayoutGrid },
-      { href: "/dashboard/schedule", label: "Schedule", icon: CalendarDays },
-      { href: "/dashboard/notifications", label: "Notifications", icon: Bell },
-    ],
-  },
-  {
-    label: "Watch & listen",
-    items: [
-      { href: "/dashboard/music", label: "Audiomack", icon: Headphones },
-      { href: "/dashboard/library", label: "Saved items", icon: Bookmark },
-    ],
-  },
-  {
-    label: "Learning",
-    items: [
-      {
-        href: "/dashboard/classes",
-        label: "Masterclasses",
-        icon: GraduationCap,
-      },
-      { href: "/dashboard/certificates", label: "Certificates", icon: Award },
-    ],
-  },
-  {
-    label: "My season",
-    items: [
-      { href: "/dashboard/votes", label: "Vote history", icon: Vote },
-      { href: "/dashboard/support", label: "My support", icon: HeartHandshake },
-      {
-        href: "/dashboard/tickets",
-        label: "My tickets",
-        icon: Ticket,
-        badge: "tickets",
-      },
-      { href: "/dashboard/payments", label: "Payments", icon: Receipt },
-    ],
-  },
-  {
-    label: "Account",
-    items: [
-      { href: "/dashboard/profile", label: "My profile", icon: UserRound },
-      { href: "/dashboard/help", label: "Help", icon: LifeBuoy },
     ],
   },
 ];
@@ -177,7 +130,7 @@ export const NAV_ITEMS = NAV_GROUPS.flatMap((group) =>
 );
 
 export function isActive(pathname: string, href: string) {
-  return href === "/console" || href === "/dashboard"
+  return href === "/console"
     ? pathname === href
     : pathname === href || pathname.startsWith(`${href}/`);
 }

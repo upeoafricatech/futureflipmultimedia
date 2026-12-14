@@ -16,6 +16,10 @@ const { auth, formVerified, googleConfigured, memberAccess } = vi.hoisted(
   }),
 );
 
+vi.mock("@/lib/recovery", () => ({
+  hasRecovery: async () => false,
+  resetVerifier: async () => undefined,
+}));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({ auth }),
 }));
@@ -127,4 +131,15 @@ it("does not keep a member session for an ineligible account", async () => {
   expect(response.headers.get("location")).toBe(
     "/login?next=%2Fdashboard&error=member_access#_",
   );
+});
+it("does not turn a normal callback into password recovery by changing next", async () => {
+  const response = await GET(
+    new NextRequest(
+      "https://account.example.org/auth/callback?code=ordinary&next=/auth/update-password",
+    ),
+  );
+  expect(response.headers.get("location")).toBe(
+    "/forgot-password?error=expired#_",
+  );
+  expect(auth.exchangeCodeForSession).not.toHaveBeenCalled();
 });

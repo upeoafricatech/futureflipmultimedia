@@ -1,3 +1,9 @@
+import {
+  clearRecovery,
+  grantRecovery,
+  hasRecovery,
+  resetVerifier,
+} from "@/lib/recovery";
 import type { NextRequest } from "next/server";
 import { hasMemberAccess, safeNextPath } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -25,6 +31,10 @@ export async function GET(request: NextRequest) {
   const isGoogle = google === "signup" || google === "login";
   const entry = google === "signup" ? "/signup" : "/login";
   const retry = `${entry}?next=${encodeURIComponent(next)}${isGoogle ? "&method=google" : ""}`;
+  const reset = next === "/auth/update-password";
+  const expired = "/forgot-password?error=expired";
+  if (reset && (!code || !(await hasRecovery("link", await resetVerifier()))))
+    return redirectHere(expired);
   if (!code) {
     const error = isGoogle ? "oauth" : "confirmation";
     return redirectHere(`${retry}&error=${error}`);
@@ -33,6 +43,7 @@ export async function GET(request: NextRequest) {
   const supabase = await createClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
 
+  if (reset && error) return redirectHere(expired);
   if (error) {
     return redirectHere(retry + "&error=callback");
   }
@@ -41,5 +52,15 @@ export async function GET(request: NextRequest) {
     return redirectHere(retry + "&error=member_access");
   }
 
-  return redirectHere(next);
+  if (reset) {
+    const id = (await supabase.auth.getClaims()).data?.claims.session_id;
+    if (!id) return redirectHere(expired);
+    await clearRecovery("link");
+    await grantRecovery("session", id);
+    return redirectHere(next);
+  }
+  if (isGoogle) return redirectHere(next);
+  return redirectHere(
+    "/auth/complete?event=verified&next=" + encodeURIComponent(next),
+  );
 }

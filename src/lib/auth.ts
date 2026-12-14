@@ -1,4 +1,5 @@
 import "server-only";
+import { memberAvatar } from "./member-avatar";
 import { safeMemberNextPath as safeNextPath } from "./return-path";
 
 import { cache } from "react";
@@ -132,6 +133,9 @@ export async function requireAnyRole(
 
 export type OwnProfile = {
   fullName: string | null;
+  phone: string | null;
+  district: string | null;
+  photo: string | null;
   suspended: boolean;
 };
 
@@ -143,7 +147,7 @@ export const getOwnProfile = cache(async (): Promise<OwnProfile | null> => {
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("profiles")
-      .select("full_name, suspended_at")
+      .select("full_name, suspended_at, phone, district, avatar_url")
       .eq("id", claims.sub)
       .maybeSingle();
 
@@ -160,6 +164,9 @@ export const getOwnProfile = cache(async (): Promise<OwnProfile | null> => {
 
     return {
       fullName,
+      phone: data.phone,
+      district: data.district,
+      photo: memberAvatar(data.avatar_url),
       suspended: row.suspended_at != null && row.suspended_at !== "",
     };
   } catch {
