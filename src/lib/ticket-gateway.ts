@@ -1,3 +1,6 @@
+import { z } from "zod";
+import { sendHtml, escapeHtml } from "./notify";
+import { modes, checkoutId } from "./monime";
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { openSecrets, sealSecrets } from "./billing";
@@ -86,7 +89,8 @@ export async function saveGateway(
       .select("id", { count: "exact", head: true })
       .eq("checkout_mode", mode)
       .eq("state", "pending");
-    if (error || count)
+    const held = await db.rpc("hosted_pending", { p_mode: mode });
+    if (error || count || held.error || held.data)
       return "Resolve pending checkouts before replacing credentials.";
     const ciphertext = sealSecrets(parsed.data);
     if (!ciphertext) return "Encryption unavailable.";
@@ -103,97 +107,193 @@ export async function saveGateway(
     .eq("id", id);
   return error ? "Settings could not be saved." : null;
 }
-export async function availableGateway() {
+export const availableGateway = cache(async () => {
   const mode = paymentMode(),
     g = await gateway(mode);
-  return g?.enabled && g.keys && accountOrigin() ? g.keys : null;
+  if (!g?.enabled || !g.keys || !accountOrigin()) return null;
+  const { data } = await service().rpc("hosted_enabled", { p_mode: mode });
+  return data === true ? g.keys : null;
+});
+export async function checkoutMode(guest = false) {
+  if (guest && !originFor(true)) return null;
+  return (await availableGateway())?.mode ?? null;
+}
+export type Buyer =
+  { member: string; token?: never } | { member?: never; token: string };
+type Order =
+  | {
+      kind: "ticket";
+      target: string;
+      tier: string;
+      price: number;
+      holder?: string;
+    }
+  | {
+      kind: "vote";
+      target: string;
+      pick: string;
+      revision: number;
+      price: number;
+    }
+  | { kind: "class"; target: string; price: number };
+const attempt = z.object({
+  id: z.uuid(),
+  kind: z.enum(["ticket", "class", "vote"]),
+  title: z.string(),
+  source_id: z.uuid(),
+  destination: z.uuid(),
+  minor: z.int().positive(),
+  guest: z.boolean(),
+  mode: modes,
+  session_id: checkoutId.nullable(),
+  state: z.enum(["pending", "completed", "cancelled", "expired", "exception"]),
+});
+export type Attempt = z.infer<typeof attempt>;
+const identity = (buyer: Buyer) => ({
+  p_member: buyer.member ?? null,
+  p_token: buyer.token ?? null,
+});
+export async function historyFor(buyer: Buyer, id?: string) {
+  const { data, error } = await service().rpc("hosted_history", {
+    ...identity(buyer),
+    p_id: id ?? null,
+  });
+  if (error) throw Error("Order unavailable");
+  return z.array(attempt).parse(data);
+}
+export async function abandon(buyer: Buyer, id: string) {
+  const { error } = await service().rpc("abandon_hosted", {
+    ...identity(buyer),
+    p_id: id,
+  });
+  if (error) throw Error("Checkout changed");
+}
+function pathFor(h: Pick<Attempt, "guest" | "id">) {
+  return (h.guest ? "/guest" : "/dashboard/payments") + "?checkout=" + h.id;
+}
+function originFor(guest: boolean) {
+  if (!guest) return accountOrigin();
+  try {
+    const url = new URL(process.env.NEXT_PUBLIC_SITE_URL || "");
+    return url.protocol === "https:" && !url.username && !url.password
+      ? url.origin
+      : null;
+  } catch {
+    return null;
+  }
 }
 type Session = Awaited<ReturnType<typeof requestSession>>;
 async function settle(keys: Credentials, s: Session, event?: string) {
-  const { error, data } = await service().rpc("settle_checkout", {
+  const { error, data } = await service().rpc("resolve_hosted", {
     p_id: s.reference,
     p_mode: keys.mode,
     p_session: s.id,
     p_minor: s.minor,
     p_status: s.status,
-    p_event: event,
+    p_event: event ?? null,
   });
-  if (error) throw Error("Payment reconciliation failed");
-  return data as string;
+  if (error || !data?.state) throw Error("Payment reconciliation failed");
+  // Only the first terminal transition returns a delivery address.
+  if (data.email) {
+    const exception = data.state === "exception";
+    const heading =
+      (keys.mode === "sandbox" ? "Sandbox · " : "") +
+      (exception ? "Payment needs attention" : "Payment confirmed");
+    const note = exception
+      ? "We received your payment but could not complete the order. Please contact support. Do not pay again."
+      : data.kind === "vote"
+        ? "Your vote has been counted."
+        : data.kind === "class"
+          ? "Your class is ready."
+          : keys.mode === "sandbox"
+            ? "Your test ticket is ready. No admission."
+            : "Your ticket is ready.";
+    const origin = originFor(data.guest);
+    if (origin)
+      try {
+        await sendHtml({
+          to: data.email,
+          subject: heading,
+          heading,
+          preview: note,
+          body: escapeHtml(data.title) + "<br/>" + note,
+          buttonLabel: data.guest
+            ? "Verify email and view order"
+            : "View order",
+          buttonUrl: origin + pathFor(data),
+        });
+      } catch {
+        /* The payment is durable even if email delivery fails. */
+      }
+  }
+  return data.state as string;
 }
-export async function reconcile(keys: Credentials, id: string, event?: string) {
-  const s = await requestSession(keys, { id });
-  const { data: bound } = await service()
-    .from("event_passes")
-    .select("id")
-    .eq("checkout_session", s.id)
-    .eq("checkout_mode", keys.mode)
-    .maybeSingle();
-  if (bound?.id !== s.reference) throw Error("Unexpected checkout");
-  return settle(keys, s, event);
+export async function reconcile(
+  keys: Credentials,
+  id: string,
+  event?: string,
+  expected?: string,
+) {
+  const session = await requestSession(keys, { id });
+  if (expected && session.reference !== expected)
+    throw Error("Checkout mismatch");
+  return settle(keys, session, event);
+}
+export async function openAttempt(h: Attempt) {
+  const path = pathFor(h);
+  if (h.state !== "pending") return path;
+  const keys = await availableGateway(),
+    origin = originFor(h.guest);
+  if (!keys || h.mode !== keys.mode || !origin) throw Error("Unavailable");
+  try {
+    const s = await requestSession(
+      keys,
+      h.session_id
+        ? { id: h.session_id }
+        : {
+            pass: h.id,
+            minor: h.minor,
+            name: h.title,
+            returnUrl: origin + path,
+          },
+    );
+    if (s.reference !== h.id || s.minor !== h.minor) throw Error("Mismatch");
+    if ((await settle(keys, s)) !== "pending") return path;
+    const url = new URL(s.redirectUrl ?? "");
+    if (
+      url.origin !== "https://checkout.monime.io" ||
+      url.username ||
+      url.password
+    )
+      throw Error("Invalid destination");
+    return url.href;
+  } catch {
+    // Keep the same reservation and idempotency key across ambiguous timeouts.
+    return path + "&delayed=1";
+  }
+}
+export async function beginHosted(buyer: Buyer, order: Order) {
+  const keys = await availableGateway();
+  if (!keys || !originFor(!!buyer.token)) throw Error("Unavailable");
+  const { data, error } = await service().rpc("begin_hosted", {
+    ...identity(buyer),
+    p_mode: keys.mode,
+    p_order: { ...order, minor: Math.round(order.price * 100) },
+  });
+  if (error) throw Error("Order unavailable");
+  return openAttempt(attempt.parse(data));
 }
 export async function startCheckout(
   member: string,
   order: { event: string; tier: string; price: number },
 ) {
-  const keys = await availableGateway(),
-    origin = accountOrigin();
-  if (!keys || !origin) return "/dashboard/tickets?error=gateway";
-  const db = service();
-  const { data: id, error } = await db.rpc("reserve_checkout", {
-    p_member: member,
-    p_event: order.event,
-    p_tier: order.tier,
-    p_price: order.price,
-    p_mode: keys.mode,
-  });
-  if (error)
-    return (
-      "/dashboard/tickets?error=" +
-      (error.message === "sold_out" ? "sold" : "invalid")
-    );
-  const path = "/dashboard/tickets?ticket=" + id;
-  const { data: pass } = await db
-    .from("event_passes")
-    .select("checkout_mode,checkout_session,state,tier_name,price_sle")
-    .eq("id", id)
-    .eq("member_id", member)
-    .single();
-  if (!pass || pass.state !== "pending" || pass.checkout_mode !== keys.mode)
-    return path;
-  try {
-    const s = await requestSession(
-      keys,
-      pass.checkout_session
-        ? { id: pass.checkout_session }
-        : {
-            pass: id,
-            minor: Math.round(Number(pass.price_sle) * 100),
-            name: pass.tier_name,
-            returnUrl: origin + path,
-          },
-    );
-    if (s.reference !== id) throw Error("Invalid reservation");
-    if ((await settle(keys, s)) !== "pending") return path;
-    const url = new URL(s.redirectUrl ?? "");
-    if (
-      url.protocol !== "https:" ||
-      url.username ||
-      url.password ||
-      url.hostname !== "checkout.monime.io"
-    )
-      throw Error("Invalid payment URL");
-    return url.href;
-  } catch {
-    // A buyer cannot pay before the redirect. Release only an unbound hold;
-    // a parallel request may have already attached a session.
-    if (!pass.checkout_session)
-      await db
-        .from("event_passes")
-        .update({ state: "rejected" })
-        .eq("id", id)
-        .eq("state", "pending")
-        .is("checkout_session", null);
-    return "/dashboard/tickets?error=gateway";
-  }
+  return beginHosted(
+    { member },
+    {
+      kind: "ticket",
+      target: order.event,
+      tier: order.tier,
+      price: order.price,
+    },
+  );
 }

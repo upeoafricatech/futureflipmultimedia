@@ -1,4 +1,6 @@
 "use client";
+import type { Operations } from "./operation-model";
+import { OperationButton } from "./operation-button";
 import { Fragment, useState, useTransition } from "react";
 import { ChevronDown, TriangleAlert } from "lucide-react";
 import {
@@ -184,10 +186,12 @@ function DecisionForm({
 }
 export function PaymentTable({
   rows,
+  operations,
   owner,
   selected,
 }: {
   rows: Row[];
+  operations?: Operations;
   owner: boolean;
   selected: boolean;
 }) {
@@ -222,6 +226,7 @@ export function PaymentTable({
               </EmptyRow>
             )}
             {rows.map((r) => {
+              const op = operations?.[r.code];
               const active = open === r.code;
               const review = r.status === "review";
               const settled = r.status === "paid" || r.status === "refunded";
@@ -300,7 +305,7 @@ export function PaymentTable({
                             reference cannot be reused.
                           </Notice>
                         )}
-                        {r.mismatch && (
+                        {r.mismatch && op?.state !== "exception" && (
                           <Notice>
                             Order missing or amount mismatch. Check the original
                             record.
@@ -308,6 +313,34 @@ export function PaymentTable({
                         )}
                         {r.locked && (
                           <p>{r.locked}. Manual changes are unavailable.</p>
+                        )}
+                        {owner && op?.attempt && (
+                          <div className="space-y-2 rounded-control border border-line bg-paper p-3 text-sm">
+                            <p className="font-semibold capitalize">
+                              Monime · {op.mode} · {op.state}
+                            </p>
+                            <p className="select-all text-xs">
+                              {op.session ?? "No provider session yet"}
+                            </p>
+                            {op.resolved && (
+                              <p className="text-xs">
+                                Resolved {stamp(op.resolved)}
+                              </p>
+                            )}
+                            {op.session && (
+                              <AdminBtn
+                                variant="ghost"
+                                href={
+                                  "/console/payments?view=webhooks&mode=" +
+                                  op.mode +
+                                  "&q=" +
+                                  encodeURIComponent(op.session)
+                                }
+                              >
+                                Webhook history
+                              </AdminBtn>
+                            )}
+                          </div>
                         )}
                         <ol className="grid gap-1 text-xs text-body">
                           <li>Created · {stamp(r.created)}</li>
@@ -326,6 +359,18 @@ export function PaymentTable({
                                 " · Refund reference " + v.refundRef}
                             </li>
                           ))}
+                          {op?.history.map((a, i) => (
+                            <li key={"op" + i}>
+                              {stamp(a.created_at)} ·{" "}
+                              {a.actor_email ?? "Monime"} ·{" "}
+                              {a.category === "check"
+                                ? "Status check"
+                                : a.category === "receipt"
+                                  ? "Receipt resend"
+                                  : "Webhook"}{" "}
+                              · {a.result}
+                            </li>
+                          ))}
                           {!r.history.length && r.paid && (
                             <li>Paid · {stamp(r.paid)}</li>
                           )}
@@ -334,6 +379,24 @@ export function PaymentTable({
                           )}
                         </ol>
                         <div className="flex flex-wrap gap-2">
+                          {owner &&
+                            op?.state === "pending" &&
+                            op.session &&
+                            op.attempt && (
+                              <OperationButton
+                                input={{ action: "check", target: op.attempt }}
+                              />
+                            )}
+                          {owner && settled && r.email && (
+                            <OperationButton
+                              input={{
+                                action: "receipt",
+                                target: r.code,
+                                revision: r.revision,
+                              }}
+                              recipient={r.email}
+                            />
+                          )}
                           {!r.locked && review && (
                             <>
                               <AdminBtn

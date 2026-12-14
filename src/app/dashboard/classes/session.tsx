@@ -1,26 +1,29 @@
 "use client";
 import { TurnstileField } from "@/components/security/TurnstileField";
 import { useState, useTransition } from "react";
-import { AdminBtn, inputClass } from "@/components/admin/ui";
+import { AdminBtn } from "@/components/admin/ui";
 import {
   feeLabel,
   sessionTime,
   type Enrollment,
   type Session,
 } from "@/lib/programmes";
-import {
-  PaymentChoices,
-  PaymentMethod,
-} from "@/components/billing/PaymentMethod";
-import { methods } from "@/lib/voting";
+import { PaymentMethod } from "@/components/billing/PaymentMethod";
+import { CheckoutChoices } from "@/components/billing/CheckoutChoices";
+import { launchCheckout } from "@/components/billing/hosted-actions";
+import type { Mode } from "@/lib/monime";
+
 import { register } from "./actions";
 export function SessionCard({
   session: c,
+  mode,
   entry: e,
 }: {
   session: Session;
+  mode: Mode | null;
   entry?: Enrollment;
 }) {
+  const [chosen, choose] = useState(mode ? "Monime" : "");
   const [token, setToken] = useState("");
   const [busy, start] = useTransition();
   const [error, message] = useState("");
@@ -70,9 +73,15 @@ export function SessionCard({
                 {
                   pending: "Awaiting payment",
                   waitlisted: "On the waitlist",
-                  submitted: "Payment under review",
+                  submitted:
+                    e.method === "Monime"
+                      ? "Awaiting Monime confirmation"
+                      : "Payment under review",
                   confirmed: "Enrolment confirmed",
-                  rejected: "Reference rejected. Check and resubmit.",
+                  rejected:
+                    e.method === "Monime"
+                      ? "Checkout closed. Try again."
+                      : "Reference rejected. Check and resubmit.",
                   refunded: "Payment refunded",
                   cancelled: "Place cancelled",
                 } as Record<string, string>
@@ -86,40 +95,61 @@ export function SessionCard({
           )}
           {c.status === "archived" ? <p>Session archived</p> : null}
 
-          {c.status !== "archived" && c.instructions && (
-            <form
-              className="grid gap-3 text-sm"
-              onSubmit={(event) => {
-                event.preventDefault();
-                submit({
-                  kind: "payment",
-                  id: e.id,
-                  ...Object.fromEntries(new FormData(event.currentTarget)),
-                });
-              }}
-            >
-              <p className="whitespace-pre-wrap">{c.instructions}</p>
-              <PaymentChoices methods={methods} />
-              <label>
-                Transaction or receipt reference
-                <input
-                  name="reference"
-                  className={inputClass}
-                  required
-                  minLength={3}
-                  maxLength={100}
-                />
-              </label>
-              <TurnstileField
-                action="class"
-                onToken={setToken}
-                resetSignal={busy ? 1 : 0}
-              />
-              <AdminBtn pending={busy} type="submit" className="h-11">
-                Submit for review
-              </AdminBtn>
-            </form>
+          {e.status === "submitted" && e.method === "Monime" && (
+            <AdminBtn href="/dashboard/payments">Check payment status</AdminBtn>
           )}
+          {c.status !== "archived" &&
+            ["pending", "rejected"].includes(e.status) &&
+            (c.instructions || mode) && (
+              <form
+                className="grid gap-3 text-sm"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (chosen === "Monime") {
+                    start(async () => {
+                      try {
+                        const res = await launchCheckout(
+                          {
+                            kind: "class",
+                            target: e.id,
+                            price: e.amount,
+                            guest: false,
+                          },
+                          token,
+                        );
+                        if (res.url) window.location.assign(res.url);
+                        else message(res.error ?? "Checkout unavailable.");
+                      } catch {
+                        message("Check your connection and try again.");
+                      }
+                    });
+                    return;
+                  }
+                  submit({
+                    kind: "payment",
+                    id: e.id,
+                    ...Object.fromEntries(new FormData(event.currentTarget)),
+                  });
+                }}
+              >
+                <CheckoutChoices
+                  mode={mode}
+                  chosen={chosen}
+                  choose={choose}
+                  instructions={c.instructions ?? ""}
+                />
+                <TurnstileField
+                  action="class"
+                  onToken={setToken}
+                  resetSignal={busy ? 1 : 0}
+                />
+                <AdminBtn pending={busy} type="submit" className="h-11">
+                  {chosen === "Monime"
+                    ? "Continue to Monime"
+                    : "Submit for review"}
+                </AdminBtn>
+              </form>
+            )}
         </>
       )}
       {error && (

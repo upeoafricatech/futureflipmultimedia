@@ -74,6 +74,7 @@ export function Booking({
   price,
   methods,
   instructions,
+  sandbox,
   demo,
 }: {
   event: string;
@@ -81,6 +82,7 @@ export function Booking({
   price: number;
   methods: string[];
   instructions: string;
+  sandbox: boolean;
   demo: boolean;
 }) {
   const [error, action, busy] = useActionState(book, "");
@@ -128,7 +130,7 @@ export function Booking({
           <Payment
             methods={methods}
             instructions={instructions}
-            sandbox={false}
+            sandbox={sandbox}
             preview={demo}
           />
         )}

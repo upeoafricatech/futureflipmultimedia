@@ -90,11 +90,14 @@ export function Registrations({
                 row.amount,
                 course?.status,
               );
-              const financial = options.some((a) =>
-                a === "refunded"
+              const financial =
+                row.method === "Monime"
                   ? owner
-                  : (a === "confirmed" || a === "rejected") && reviewer,
-              );
+                  : options.some((a) =>
+                      a === "refunded"
+                        ? owner
+                        : (a === "confirmed" || a === "rejected") && reviewer,
+                    );
               const actions = options.filter(
                 (a) => a === "admit" || a === "cancelled",
               );
@@ -135,8 +138,12 @@ export function Registrations({
                     </td>
                     <td>
                       <Pill tone={tones[row.status]}>
-                        {statuses[row.status as keyof typeof statuses] ??
-                          row.status}
+                        {row.method === "Monime" && row.status === "submitted"
+                          ? "Awaiting Monime"
+                          : row.method === "Monime" && row.status === "rejected"
+                            ? "Checkout closed"
+                            : (statuses[row.status as keyof typeof statuses] ??
+                              row.status)}
                       </Pill>
                     </td>
                     <td className="text-xs text-muted max-md:col-span-2">
@@ -174,7 +181,8 @@ export function Registrations({
                             <AdminBtn
                               href={"/console/payments?source=" + row.id}
                             >
-                              {row.status === "confirmed"
+                              {row.method === "Monime" ||
+                              row.status === "confirmed"
                                 ? "View payment"
                                 : "Review payment"}
                             </AdminBtn>

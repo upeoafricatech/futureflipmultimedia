@@ -38,6 +38,7 @@ const history = z.object({
   tickets: z.array(
     base.extend({
       state: z.enum(["issued", "review", "used", "rejected", "pending"]),
+      preview: z.boolean().optional(),
       listed: z.boolean(),
       slug: z.string().nullable(),
       tierId: z.uuid(),
@@ -48,10 +49,17 @@ const history = z.object({
     z.object({
       round: z.uuid(),
       pick: z.uuid(),
+      method: z.string().nullable().optional(),
       created: z.string(),
       title: z.string(),
       artist: z.string(),
-      status: z.enum(["counted", "pending", "rejected", "refunded"]),
+      status: z.enum([
+        "counted",
+        "pending",
+        "rejected",
+        "refunded",
+        "unfulfilled",
+      ]),
     }),
   ),
 });

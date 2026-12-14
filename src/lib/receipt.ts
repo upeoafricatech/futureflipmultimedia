@@ -19,7 +19,12 @@ export async function receiptPdf(row: Payment) {
   const studio = rgb(44 / 255, 8 / 255, 51 / 255),
     gold = rgb(245 / 255, 184 / 255, 46 / 255);
   const refund = row.status === "refunded";
-  const title = refund ? "Refund receipt" : "Payment receipt";
+  const title =
+    row.method === "Monime" && row.reference?.startsWith("TEST-")
+      ? "Sandbox · No charge"
+      : refund
+        ? "Refund receipt"
+        : "Payment receipt";
   pdf.setTitle(title + " " + row.code);
   page.drawRectangle({ x: 0, y: 720, width: 595, height: 122, color: studio });
   page.drawText("FutureFlip Multimedia", {

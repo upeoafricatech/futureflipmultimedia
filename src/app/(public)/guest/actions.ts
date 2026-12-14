@@ -1,4 +1,5 @@
 "use server";
+import { beginHosted } from "@/lib/ticket-gateway";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -123,6 +124,21 @@ export async function book(_: string, form: FormData) {
   if (!(await formVerified(form.get("challenge"), "ticket")))
     return "Complete the security check.";
   const t = parsed.data;
+  if (t.method === "Monime" && t.demo === "false") {
+    const url = await beginHosted(
+      { token },
+      {
+        kind: "ticket",
+        target: t.event,
+        tier: t.tier,
+        price: t.price,
+        holder: t.holder,
+      },
+    ).catch(() => null);
+    if (!url)
+      return "Unable to open checkout. Check your orders before retrying.";
+    redirect(url);
+  }
   const { data, error } = await guestDB().rpc("guest_ticket", {
     token,
     p_event: t.event,

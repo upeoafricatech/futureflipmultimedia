@@ -1,3 +1,4 @@
+import { HostedPanel } from "@/components/billing/HostedPanel";
 import { receiptCode } from "@/lib/customer-payments";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
@@ -5,9 +6,9 @@ import { PaymentPanel } from "@/components/billing/PaymentPanel";
 export default async function Payments({
   searchParams,
 }: {
-  searchParams: Promise<{ code?: string }>;
+  searchParams: Promise<{ checkout?: string; code?: string }>;
 }) {
-  await requireUser("/dashboard/payments");
+  const user = await requireUser("/dashboard/payments");
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -19,6 +20,10 @@ export default async function Payments({
           Find guest payments
         </Link>
       </div>
+      <HostedPanel
+        buyer={{ member: user.sub }}
+        checkout={(await searchParams).checkout}
+      />
       <PaymentPanel
         code={receiptCode.safeParse((await searchParams).code).data}
         guest={false}

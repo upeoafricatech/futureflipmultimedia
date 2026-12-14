@@ -4,6 +4,7 @@ import {
   checkoutResult,
   credentials,
   requestSession,
+  testGateway,
   validSignature,
 } from "./monime";
 const reference = "40000000-0000-4000-8000-000000001800";
@@ -111,4 +112,17 @@ it("creates an idempotent hosted checkout and checks the canonical session", asy
     "completed",
   );
   expect(mock.mock.calls[1][1].method).toBe("GET");
+});
+
+it("tests read access without creating an order or exposing provider details", async () => {
+  const mock = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json({ success: true, result: [] }))
+    .mockResolvedValueOnce(new Response("secret", { status: 403 }))
+    .mockRejectedValueOnce(Error("timeout"));
+  vi.stubGlobal("fetch", mock);
+  expect(await testGateway(keys)).toBe("connected");
+  expect(mock.mock.calls[0][1].method).toBe("GET");
+  expect(await testGateway(keys)).toBe("denied");
+  expect(await testGateway(keys)).toBe("unavailable");
 });

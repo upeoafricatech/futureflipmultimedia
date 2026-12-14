@@ -315,10 +315,14 @@ function Details({
                 {sessionTime(p.created_at)} ·{" "}
                 {r.choices.find((c) => c.id === p.contestant_id)?.name}
               </div>
-              {reviewer && (
-                <AdminBtn href={"/console/payments?source=" + p.id}>
-                  Review payment
-                </AdminBtn>
+              {p.method === "Monime" ? (
+                <span className="text-sm text-body">Awaiting Monime</span>
+              ) : (
+                reviewer && (
+                  <AdminBtn href={"/console/payments?source=" + p.id}>
+                    Review payment
+                  </AdminBtn>
+                )
               )}
             </div>
           ))}

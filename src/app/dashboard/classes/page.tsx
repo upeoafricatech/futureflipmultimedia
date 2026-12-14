@@ -1,3 +1,4 @@
+import { checkoutMode } from "@/lib/ticket-gateway";
 import { RefreshSchedule } from "@/components/live/refresh";
 import { scheduleTime } from "@/lib/events";
 import { Reveal } from "@/components/motion/reveal";
@@ -253,7 +254,16 @@ export default async function MyClasses({
           </p>
         </header>
         {(!playable || c.format === "live") && (
-          <SessionCard session={c} entry={entry} />
+          <SessionCard
+            key={entry?.status ?? c.id}
+            session={c}
+            entry={entry}
+            mode={
+              entry?.currency === "SLE" && entry.amount > 0
+                ? await checkoutMode()
+                : null
+            }
+          />
         )}
         {entry?.status === "confirmed" &&
           c.format === "recorded" &&

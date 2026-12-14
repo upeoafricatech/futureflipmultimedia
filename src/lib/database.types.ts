@@ -1809,6 +1809,11 @@ export type Database = {
       can_review_payments:{Args:never;Returns:boolean}
       payment_reviewers:{Args:never;Returns:string[]}
       set_payment_reviewer:{Args:{p_editor:string;p_enabled:boolean};Returns:undefined}
+      gateway_monitor:{Args:{p_mode:string;p_view:string;p_query:string;p_page:number;p_issues:boolean};Returns:Json}
+      payment_operations:{Args:{p_codes:string[]};Returns:Json}
+      start_gateway_action:{Args:{p_action:string;p_target:string};Returns:Json}
+      finish_gateway_action:{Args:{p_id:string;p_result:string};Returns:undefined}
+      log_gateway_delivery:{Args:{p_mode:string;p_session:string;p_event:string;p_name:string;p_result:string};Returns:undefined}
       finance_list:{Args:{p_filter:Json;p_page:number};Returns:Json}
       finance_decide:{Args:{p_code:string;p_revision:number;p_action:string;p_minor:number;p_reason:string;p_refund:string};Returns:Json}
       payment_notifications:{Args:never;Returns:Json}

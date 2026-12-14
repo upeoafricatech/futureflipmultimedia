@@ -2,23 +2,29 @@
 import { TurnstileField } from "@/components/security/TurnstileField";
 import { useState, useTransition } from "react";
 import { Share2 } from "lucide-react";
-import { AdminBtn, inputClass } from "@/components/admin/ui";
+import { AdminBtn } from "@/components/admin/ui";
 import { Thumb } from "@/components/admin/studio/Thumb";
 import { feeLabel, sessionTime } from "@/lib/programmes";
-import { PaymentChoices } from "@/components/billing/PaymentMethod";
-import { methods, type Round } from "@/lib/voting";
+import { CheckoutChoices } from "@/components/billing/CheckoutChoices";
+import { launchCheckout } from "@/components/billing/hosted-actions";
+import type { Mode } from "@/lib/monime";
+
+import { type Round } from "@/lib/voting";
 import { guestVote } from "@/app/(public)/guest/actions";
 import { submitVote } from "./actions";
 
 export function Confirmation({
   guest = false,
+  mode,
   round: r,
   choice: c,
 }: {
   guest?: boolean;
+  mode: Mode | null;
   round: Round;
   choice: Round["choices"][number];
 }) {
+  const [chosen, choose] = useState(mode ? "Monime" : "");
   const [error, message] = useState("");
   const [token, setToken] = useState("");
   const [busy, start] = useTransition();
@@ -30,6 +36,22 @@ export function Confirmation({
         const f = new FormData(e.currentTarget);
         start(async () => {
           try {
+            if (chosen === "Monime" && r.fee > 0) {
+              const res = await launchCheckout(
+                {
+                  kind: "vote",
+                  target: r.id,
+                  pick: c.id,
+                  revision: r.revision,
+                  price: r.fee,
+                  guest,
+                },
+                token,
+              );
+              if (res.url) window.location.assign(res.url);
+              else message(res.error ?? "Checkout unavailable.");
+              return;
+            }
             message(
               await (guest ? guestVote : submitVote)(
                 {
@@ -57,26 +79,12 @@ export function Confirmation({
         </div>
       </div>
       {r.fee > 0 && (
-        <>
-          <p className="whitespace-pre-wrap break-words rounded-lg bg-surface-2 p-4">
-            {r.instructions}
-          </p>
-          <PaymentChoices methods={methods} />
-          <label className="grid gap-1">
-            Transaction or receipt reference
-            <input
-              name="reference"
-              required
-              minLength={3}
-              maxLength={100}
-              className={inputClass}
-            />
-          </label>
-          <p>
-            Pay only once. Your vote counts after staff verify receipt. Submit
-            before closing, even if verification happens later.
-          </p>
-        </>
+        <CheckoutChoices
+          mode={mode}
+          chosen={chosen}
+          choose={choose}
+          instructions={r.instructions}
+        />
       )}
       <label className="flex items-start gap-3">
         <input
@@ -97,7 +105,11 @@ export function Confirmation({
         resetSignal={busy ? 1 : 0}
       />
       <AdminBtn pending={busy} type="submit" className="h-11">
-        {r.fee ? "Submit paid vote" : "Confirm vote"}
+        {chosen === "Monime"
+          ? "Continue to Monime"
+          : r.fee
+            ? "Submit paid vote"
+            : "Confirm vote"}
       </AdminBtn>
     </form>
   );

@@ -297,6 +297,7 @@ export function buildHome({
                 " · " +
                 {
                   counted: "Counted",
+                  unfulfilled: "Payment needs attention",
                   refunded: "Refunded",
                   pending: "Under review",
                   rejected: "Rejected",

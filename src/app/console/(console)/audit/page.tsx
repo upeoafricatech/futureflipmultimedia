@@ -48,6 +48,7 @@ const areas = [
   "newsletter_subscribers",
   "orders",
   "partners",
+  "payment_operations",
   "payment_reviewers",
   "payments",
   "products",

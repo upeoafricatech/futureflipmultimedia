@@ -82,6 +82,40 @@ export function checkoutResult(
     throw Error("Checkout mismatch");
   return { ...session, minor };
 }
+function apiHeaders(keys: Credentials) {
+  return {
+    Authorization: "Bearer " + keys.token,
+    "Monime-Space-Id": keys.space,
+    "Monime-Version": "caph.2025-08-23",
+  };
+}
+// A read-only probe. Never return the provider body or log headers.
+export async function testGateway(keys: Credentials) {
+  try {
+    const response = await fetch(
+      "https://api.monime.io/v1/checkout-sessions?limit=1",
+      {
+        method: "GET",
+        headers: apiHeaders(keys),
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(9000),
+      },
+    );
+    if (response.status === 401 || response.status === 403) return "denied";
+    if (!response.ok) return "unavailable";
+    return z
+      .object({
+        success: z.literal(true),
+        result: z.array(z.unknown()).nullable(),
+      })
+      .safeParse(await response.json()).success
+      ? "connected"
+      : "unavailable";
+  } catch {
+    return "unavailable";
+  }
+}
 export async function requestSession(
   keys: Credentials,
   operation:
@@ -98,9 +132,7 @@ export async function requestSession(
     cache: "no-store",
     signal: AbortSignal.timeout(9000),
     headers: {
-      Authorization: "Bearer " + keys.token,
-      "Monime-Space-Id": keys.space,
-      "Monime-Version": "caph.2025-08-23",
+      ...apiHeaders(keys),
       ...(create
         ? {
             "Idempotency-Key": operation.pass,
@@ -110,7 +142,7 @@ export async function requestSession(
     },
     body: create
       ? JSON.stringify({
-          name: "FutureFlip ticket",
+          name: "FutureFlip checkout",
           reference: operation.pass,
           lineItems: [
             {

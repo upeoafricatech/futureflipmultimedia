@@ -15,7 +15,7 @@ const steps = [
   },
   {
     title: "Confirm your vote",
-    body: "Verify your email as a guest or sign in. Your choice is final. For a paid round, submit your payment reference before voting closes.",
+    body: "Verify your email as a guest or sign in. Your choice is final. For a paid round, complete checkout or submit a manual reference before voting closes.",
   },
   {
     title: "Check the results",
@@ -112,9 +112,9 @@ export async function VoteShell({ id }: { id?: string }) {
                 )}
                 {status === "Open" && r.fee > 0 && (
                   <p className="mt-4 text-muted">
-                    Choose a contestant to see payment instructions. Submit
-                    before closing. Staff can verify an on-time submission after
-                    the deadline.
+                    Choose a contestant to see payment options. Complete
+                    checkout before the round closes. Staff can review manual
+                    references submitted before the deadline.
                   </p>
                 )}
               </div>

@@ -68,6 +68,7 @@ export async function sendHtml(opts: {
   buttonLabel?: string;
   buttonUrl?: string;
   replyNote?: string;
+  receipt?: { filename: string; content: Buffer };
 }): Promise<{ id: string | null; error: string | null }> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return { id: null, error: "Email is not configured on this deployment." };
@@ -76,6 +77,7 @@ export async function sendHtml(opts: {
       from: RESEND_FROM,
       to: opts.to,
       replyTo: opts.replyTo,
+      attachments: opts.receipt ? [opts.receipt] : undefined,
       subject: opts.subject,
       text: opts.body.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, ""),
       html: brandedEmailHtml({

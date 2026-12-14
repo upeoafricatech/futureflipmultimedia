@@ -1,3 +1,4 @@
+import { checkoutMode } from "@/lib/ticket-gateway";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { publicRounds } from "@/lib/voting-server";
@@ -18,7 +19,7 @@ export default async function VoteHistory({
     publicRounds(),
     db
       .from("votes")
-      .select("round_id,contestant_id,status,created_at,reference")
+      .select("round_id,contestant_id,status,created_at,method,reference")
       .eq("voter_id", user.sub)
       .order("created_at", { ascending: false }),
     searchParams,
@@ -55,19 +56,30 @@ export default async function VoteHistory({
           {mine && (
             <div role="status" className="space-y-2">
               <h3 className="text-lg font-semibold">
-                {mine.status === "counted"
-                  ? "Vote counted"
-                  : mine.status === "pending"
-                    ? "Payment under review"
-                    : mine.status === "refunded"
-                      ? "Vote refunded"
-                      : "Payment reference rejected"}
+                {mine.status === "unfulfilled"
+                  ? "Payment received · Vote not counted"
+                  : mine.status === "counted"
+                    ? "Vote counted"
+                    : mine.status === "pending"
+                      ? mine.method === "Monime"
+                        ? "Awaiting Monime confirmation"
+                        : "Payment under review"
+                      : mine.status === "refunded"
+                        ? "Vote refunded"
+                        : mine.method === "Monime"
+                          ? "Checkout closed"
+                          : "Payment reference rejected"}
               </h3>
               <p>
                 {c?.name} · {feeLabel(r.fee, r.currency)}{" "}
                 {mine.reference && " · " + mine.reference}
               </p>
-              {mine.status === "pending" && (
+              {mine.status === "pending" && mine.method === "Monime" && (
+                <Link href="/dashboard/payments" className="underline">
+                  Check payment status
+                </Link>
+              )}
+              {mine.status === "pending" && mine.method !== "Monime" && (
                 <p>Staff will check your reference before your vote counts.</p>
               )}
               {mine.status === "counted" && <ShareRound id={r.id} />}
@@ -75,7 +87,16 @@ export default async function VoteHistory({
           )}
           {(!mine || mine.status === "rejected") &&
             (phase(r) === "Open" && c?.photo ? (
-              <Confirmation key={r.id + c.id} round={r} choice={c} />
+              <Confirmation
+                mode={
+                  r.fee > 0 && r.currency === "SLE"
+                    ? await checkoutMode()
+                    : null
+                }
+                key={r.id + c.id}
+                round={r}
+                choice={c}
+              />
             ) : (
               <p>
                 {phase(r) === "Open"
@@ -116,7 +137,12 @@ export default async function VoteHistory({
                 </p>
               </div>
               <span className="text-sm font-medium text-brand-600 capitalize">
-                {v.status} · {feeLabel(round.fee, round.currency)}
+                {v.status === "unfulfilled"
+                  ? "Payment needs attention"
+                  : v.status === "rejected" && v.method === "Monime"
+                    ? "Checkout closed"
+                    : v.status}{" "}
+                · {feeLabel(round.fee, round.currency)}
               </span>
             </Link>
           );

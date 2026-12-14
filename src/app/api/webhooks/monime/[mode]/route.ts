@@ -1,3 +1,4 @@
+import { formsService } from "@/lib/verified-forms";
 import { limitedBody } from "@/lib/request-body";
 import { gateway, reconcile } from "@/lib/ticket-gateway";
 import { modes, notification, validSignature, checkoutId } from "@/lib/monime";
@@ -34,13 +35,23 @@ export async function POST(
     return new Response(null, { status: 204 });
   if (!checkoutId.safeParse(payload.object.id).success)
     return new Response(null, { status: 400 });
+  let state = "failed";
   try {
-    const state = await reconcile(
-      config.keys,
-      payload.object.id,
-      payload.event.id,
-    );
-    return new Response(null, { status: state === "pending" ? 503 : 204 });
+    state = await reconcile(config.keys, payload.object.id, payload.event.id);
+  } catch {
+    // Only verified deliveries are journalled. Never store the request or signature.
+  }
+  try {
+    const log = await formsService()?.rpc("log_gateway_delivery", {
+      p_mode: mode.data,
+      p_session: payload.object.id,
+      p_event: payload.event.id,
+      p_name: payload.event.name,
+      p_result: state,
+    });
+    if (!log || log.error || state === "pending" || state === "failed")
+      return new Response(null, { status: 503 });
+    return new Response(null, { status: 204 });
   } catch {
     return new Response(null, { status: 503 });
   }

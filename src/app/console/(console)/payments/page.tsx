@@ -1,3 +1,4 @@
+import { Monitor, PaymentViews, paymentOperations } from "./monitor";
 import {
   SlidersHorizontal,
   Download,
@@ -31,6 +32,8 @@ export default async function Payments({
   if (!owner && !(await (await createClient()).rpc("can_review_payments")).data)
     notFound();
   const params = await searchParams;
+  if (owner && (params.view === "sessions" || params.view === "webhooks"))
+    return <Monitor params={params} />;
   const page = z.coerce
     .number()
     .int()
@@ -54,6 +57,9 @@ export default async function Payments({
       </AdminPage>
     );
   const { totals, counts, rows, count } = data;
+  const operations = owner
+    ? await paymentOperations(rows.map((r) => r.code))
+    : undefined;
   const start = (page - 1) * 25;
   const key = pathFor(f, page);
   const tabs = [
@@ -88,6 +94,7 @@ export default async function Payments({
       }
     >
       <div className="min-w-0 space-y-4">
+        {owner && <PaymentViews view="transactions" />}
         {owner &&
           (totals.length
             ? totals
@@ -253,6 +260,7 @@ export default async function Payments({
           key={key}
           rows={rows}
           owner={owner}
+          operations={operations}
           selected={!!(f.source || f.code)}
         />
         <nav

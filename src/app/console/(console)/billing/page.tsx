@@ -1,3 +1,4 @@
+import { Diagnostics } from "../payments/monitor";
 import { PaymentMethod } from "@/components/billing/PaymentMethod";
 import {
   AdminPage,
@@ -11,6 +12,7 @@ import { billingCards } from "@/lib/billing";
 import { getStaff } from "@/lib/cms";
 import {
   accountOrigin,
+  checkoutMode,
   gateway,
   paymentMode,
   saveGateway,
@@ -63,15 +65,13 @@ export default async function BillingPage({
   const mode = modes.catch(active).parse(params.mode);
   const [cards, config] = await Promise.all([billingCards(), gateway(mode)]);
   const origin = accountOrigin();
-  const ready = config?.enabled && config.keys && origin && mode === active;
+  const ready = mode === active && (await checkoutMode()) === mode;
   const label = mode === "sandbox" ? "Sandbox" : "Live";
   return (
     <AdminPage title="Billing">
       <div className="space-y-7">
         <Panel
-          title={
-            <PaymentMethod method="Monime" label="Monime ticket payments" />
-          }
+          title={<PaymentMethod method="Monime" label="Monime checkout" />}
         >
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:gap-10">
             <form
@@ -160,13 +160,14 @@ export default async function BillingPage({
                 </h2>
                 <p className="text-sm leading-relaxed">
                   {mode === "sandbox"
-                    ? "Test payments issue preview tickets only."
-                    : "Live payments issue admission tickets once confirmed."}
+                    ? "Test checkout requires an isolated sandbox database. Test tickets cannot be used for admission."
+                    : "Verified payments issue tickets, count votes and unlock Masterclasses."}
                 </p>
                 {!config && (
                   <p className="text-xs">Editing is currently unavailable.</p>
                 )}
               </div>
+              <Diagnostics mode={mode} />
               {origin && (
                 <div className="space-y-3 border-t border-line py-5">
                   <h3 className="flex items-center gap-2 font-semibold text-ink-900">

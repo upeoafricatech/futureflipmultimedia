@@ -1,9 +1,11 @@
+import { checkoutMode } from "@/lib/ticket-gateway";
+import { HostedPanel } from "@/components/billing/HostedPanel";
 import { PaymentPanel } from "@/components/billing/PaymentPanel";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getClaims } from "@/lib/auth";
-import { guestHistory, type GuestHistory } from "@/lib/guest";
+import { guestHistory, sessionDigest, type GuestHistory } from "@/lib/guest";
 import { publicRounds } from "@/lib/voting-server";
 import { phase } from "@/lib/voting";
 import { getEvent, scheduleTime } from "@/lib/events";
@@ -28,6 +30,7 @@ const card =
   "space-y-4 rounded-media bg-paper p-5 text-night wrap-anywhere sm:p-8";
 const link = "font-semibold text-brand-700 underline underline-offset-4";
 const query = z.object({
+  checkout: z.uuid().optional(),
   round: z.uuid().optional(),
   pick: z.uuid().optional(),
   event: z
@@ -55,6 +58,8 @@ export default async function Guest({
       : null;
   if (next && (await getClaims())) redirect(next);
   const h = await guestHistory();
+  const token = h ? await sessionDigest() : null;
+  const mode = h && (q.event || q.round) ? await checkoutMode(true) : null;
   const event = q.event ? await getEvent(q.event) : null;
   const tier = event && tiers(event.ticket_tiers).find((t) => t.id === q.tier);
   const round = q.round
@@ -103,6 +108,7 @@ export default async function Guest({
           <button className="underline">End guest session</button>
         </form>
       )}
+      {token && <HostedPanel buyer={{ token }} checkout={q.checkout} />}
       <section className={card}>
         {q.event &&
           (event && tier ? (
@@ -129,8 +135,9 @@ export default async function Guest({
                     tier={tier.id}
                     price={tier.price}
                     demo={event.ticket_demo}
+                    sandbox={mode === "sandbox"}
                     methods={event.ticket_methods.filter(
-                      (m) => event.ticket_demo || m !== "Monime",
+                      (m) => event.ticket_demo || m !== "Monime" || !!mode,
                     )}
                     instructions={event.ticket_instructions}
                   />
@@ -156,14 +163,19 @@ export default async function Guest({
               (vote && vote.status !== "rejected" ? (
                 <p role="status">
                   {vote.artist} ·{" "}
-                  {vote.status === "pending"
-                    ? "Payment under review"
-                    : vote.status === "refunded"
-                      ? "Vote refunded"
-                      : "Vote counted"}
+                  {vote.status === "unfulfilled"
+                    ? "Payment received · Vote not counted"
+                    : vote.status === "pending"
+                      ? vote.method === "Monime"
+                        ? "Awaiting Monime confirmation"
+                        : "Payment under review"
+                      : vote.status === "refunded"
+                        ? "Vote refunded"
+                        : "Vote counted"}
                 </p>
               ) : round && phase(round) === "Open" && choice?.photo ? (
                 <Confirmation
+                  mode={round.currency === "SLE" ? mode : null}
                   guest
                   key={choice.id}
                   round={round}
@@ -244,7 +256,7 @@ function History({
         <h2 className="text-xl font-semibold">My tickets</h2>
         {!tickets.length && <p>No guest tickets yet.</p>}
         {tickets.map((t) => {
-          const demo = t.demo;
+          const demo = t.demo || t.preview === true;
           const status = !t.demo
             ? ticketStatus(
                 t.state,
@@ -269,7 +281,9 @@ function History({
                 <span className="block text-sm text-brand-700">
                   {!t.demo && t.state === "rejected" && t.issued
                     ? "Refunded"
-                    : status.label}{" "}
+                    : demo && t.issued
+                      ? "Demo · No admission"
+                      : status.label}{" "}
                   · {ticketReference(t.id)}
                 </span>
               </summary>
@@ -286,7 +300,7 @@ function History({
                     className={link}
                     href={"/guest?event=" + t.slug + "&tier=" + t.tierId}
                   >
-                    Try another payment reference
+                    Try payment again
                   </Link>
                 )}
               {status.active && t.issued && (
@@ -324,11 +338,17 @@ function History({
             <p>
               {v.status === "counted"
                 ? "Vote counted"
-                : v.status === "pending"
-                  ? "Payment under review"
-                  : v.status === "refunded"
-                    ? "Vote refunded"
-                    : "Payment declined"}
+                : v.status === "unfulfilled"
+                  ? "Payment received · Vote not counted"
+                  : v.status === "pending"
+                    ? v.method === "Monime"
+                      ? "Awaiting Monime confirmation"
+                      : "Payment under review"
+                    : v.status === "refunded"
+                      ? "Vote refunded"
+                      : v.method === "Monime"
+                        ? "Checkout closed"
+                        : "Payment declined"}
             </p>
             {v.status === "rejected" && (
               <Link
