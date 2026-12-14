@@ -2,8 +2,15 @@
 import { useEffect, useRef } from "react";
 import { Check, AudioLines } from "lucide-react";
 import animationData from "./complete.json";
+import burstData from "./milestone.json";
 import sound from "./wave.json";
-export function Celebration({ wave = false }: { wave?: boolean }) {
+export function Celebration({
+  wave = false,
+  burst = false,
+}: {
+  burst?: boolean;
+  wave?: boolean;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const container = ref.current;
@@ -22,7 +29,9 @@ export function Celebration({ wave = false }: { wave?: boolean }) {
             renderer: "svg",
             loop: false,
             autoplay: true,
-            animationData: structuredClone(wave ? sound : animationData),
+            animationData: structuredClone(
+              burst ? burstData : wave ? sound : animationData,
+            ),
           });
           remove = () => anim.destroy();
         })
@@ -34,9 +43,15 @@ export function Celebration({ wave = false }: { wave?: boolean }) {
       observer.disconnect();
       remove?.();
     };
-  }, [wave]);
+  }, [wave, burst]);
   return (
-    <span aria-hidden className="relative block size-10 shrink-0 text-mic-gold">
+    <span
+      aria-hidden
+      className={
+        "relative block shrink-0 text-mic-gold " +
+        (burst ? "h-20 w-44" : "size-10")
+      }
+    >
       <span className="peer absolute inset-0" ref={ref} />
       {wave ? (
         <AudioLines className="size-full peer-[:not(:empty)]:hidden" />

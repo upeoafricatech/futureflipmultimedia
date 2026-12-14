@@ -56,10 +56,14 @@ export function PlayerPane({
   lesson,
   classId,
   next,
+  nextTitle,
+  moduleDone,
 }: {
   lesson: Episode;
   classId: string;
   next?: string;
+  nextTitle?: string;
+  moduleDone: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null),
     player = useRef<Player | null>(null);
@@ -74,6 +78,7 @@ export function PlayerPane({
     [pending, wait] = useState(false);
   const [warning, warn] = useState(""),
     [ready, setReady] = useState(false);
+  const [milestone, celebrate] = useState("");
   const retry = useRef<"manual" | "ended" | null>(null);
   const save = useCallback(
     (position: number, completion: "manual" | "ended" | null = null) => {
@@ -107,6 +112,13 @@ export function PlayerPane({
           if (result.value.completed) {
             finished.current = true;
             mark(true);
+            celebrate(
+              result.value.earned
+                ? "Masterclass complete"
+                : moduleDone
+                  ? "Module complete"
+                  : "Lesson complete",
+            );
             retry.current = null;
             end(true);
             play(null);
@@ -119,7 +131,7 @@ export function PlayerPane({
         }
       });
     },
-    [classId, lesson.version],
+    [classId, lesson.version, moduleDone],
   );
   useEffect(() => {
     if (start === null || !root.current || !lesson.videoId) return;
@@ -213,13 +225,19 @@ export function PlayerPane({
     "inline-flex min-h-11 items-center justify-center gap-2 rounded-pill bg-mic-gold px-5 font-semibold text-night";
   function begin(position: number) {
     fail(false);
+    celebrate("");
     end(false);
     setReady(false);
     play(position);
   }
   return (
     <div className="space-y-4">
-      <div className="relative grid aspect-video place-items-center overflow-hidden rounded-media bg-studio text-paper">
+      <div
+        className={
+          "relative grid place-items-center overflow-hidden rounded-media bg-studio text-paper " +
+          (ended ? "min-h-80 py-5" : "aspect-video")
+        }
+      >
         <div ref={root} className="absolute inset-0" />
         {start !== null && !ready && !issue && (
           <span role="status" className="pointer-events-none absolute">
@@ -251,17 +269,32 @@ export function PlayerPane({
         ) : (
           start === null && (
             <div className="relative grid justify-items-center gap-2 p-3 text-center">
-              {ended && complete && <Celebration />}
+              {ended && complete && <Celebration burst={!!milestone} />}
               {ended && (
-                <p className="font-semibold">
-                  {complete
-                    ? "Lesson complete"
-                    : pending
-                      ? "Saving progress…"
-                      : "End of lesson"}
+                <p role="status" className="text-xl font-semibold sm:text-2xl">
+                  {milestone ? (
+                    <>
+                      <span className="block text-mic-gold">Woohoo!</span>
+                      {milestone}
+                    </>
+                  ) : complete ? (
+                    "Lesson complete"
+                  ) : pending ? (
+                    "Saving progress…"
+                  ) : (
+                    "End of lesson"
+                  )}
                 </p>
               )}
-              {ended && next && !pending && (
+              {ended && complete && nextTitle && (
+                <p className="mb-2 text-sm">Up next · {nextTitle}</p>
+              )}
+              {ended && complete && !next && (
+                <Link href="/dashboard/classes?tab=history" className={button}>
+                  View learning history <ArrowRight size={17} />
+                </Link>
+              )}
+              {ended && next && complete && !pending && (
                 <Link href={next} className={button}>
                   Next lesson <ArrowRight size={17} />
                 </Link>
@@ -269,7 +302,9 @@ export function PlayerPane({
               <button
                 onClick={() => begin(!complete && !ended ? seconds.current : 0)}
                 className={
-                  ended ? "flex items-center gap-2 text-sm underline" : button
+                  ended
+                    ? "flex min-h-11 items-center gap-2 rounded-pill border border-paper/40 px-5 text-sm"
+                    : button
                 }
               >
                 <Play size={18} fill="currentColor" />

@@ -284,7 +284,7 @@ export default async function MyClasses({
                 activeTab === label.toLowerCase() ? "page" : undefined
               }
               href={address + "&tab=" + label.toLowerCase()}
-              className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-control px-2 text-body aria-[current=page]:bg-paper aria-[current=page]:text-brand-700 aria-[current=page]:shadow-sm"
+              className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-control px-2 text-body aria-[current=page]:bg-brand-700 aria-[current=page]:text-paper aria-[current=page]:shadow-sm"
             >
               {label === "Live" ? "Live sessions" : label}
               {label === "Resources" && resources && (
@@ -323,7 +323,7 @@ export default async function MyClasses({
           )
         ) : (
           <Classroom
-            key={c.id}
+            key={c.id + (lesson ?? "")}
             course={course}
             selected={lesson}
             files={resources?.files}
@@ -366,14 +366,14 @@ export default async function MyClasses({
       {session && <p role="alert">This class is no longer available.</p>}
       <nav
         aria-label="Masterclasses"
-        className="flex gap-5 border-b border-line text-sm font-semibold sm:text-base"
+        className="grid grid-cols-3 gap-1 rounded-media border border-line bg-surface-3 p-1 text-sm font-semibold sm:inline-flex sm:text-base"
       >
         {(Object.keys(tabs) as (keyof typeof tabs)[]).map((t) => (
           <Link
             key={t}
             href={base + "?tab=" + t}
             aria-current={t === active ? "page" : undefined}
-            className="border-b-2 border-transparent py-3 text-body aria-[current=page]:border-brand-600 aria-[current=page]:text-brand-600"
+            className="flex min-h-11 items-center justify-center rounded-control text-body sm:px-6 aria-[current=page]:bg-brand-700 aria-[current=page]:text-paper"
           >
             {tabs[t]}
           </Link>

@@ -1805,6 +1805,8 @@ export type Database = {
       class_materials:{Args:{p_class:string;p_editor:boolean};Returns:Json}
       change_class_material:{Args:{p_class:string;p_version:string|null;p_remove:string|null;p_file:string|null;p_label:string|null;p_extension:string|null;p_bytes:number|null};Returns:undefined}
       learning_report:{Args:never;Returns:Json}
+      member_payments:{Args:{p_code:string|null};Returns:Json}
+      guest_payments:{Args:{token:string;p_code:string|null};Returns:Json}
       learning_updates:{Args:never;Returns:Json}
       read_learning_update:{Args:{p_notice:string};Returns:boolean}
       learning_dashboard:{Args:never;Returns:Json}

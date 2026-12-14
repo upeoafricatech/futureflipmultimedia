@@ -8,7 +8,6 @@ const sections = new Map(
     schedule: "Schedule",
     certificates: "Certificates",
     support: "My support",
-    payments: "Payments",
     help: "Help",
   }),
 );

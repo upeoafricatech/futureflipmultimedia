@@ -59,7 +59,10 @@ export function Classroom({
   const [filter, setFilter] = useState("All");
   const { lessons, id } = course;
   const { next, remaining } = progress(course);
-  const current = lessons.find((l) => l.id === selected) ?? next;
+  // Keep the current lesson mounted when saving progress changes the suggested next lesson.
+  const [initialLesson] = useState(next?.id);
+  const current =
+    lessons.find((l) => l.id === (selected ?? initialLesson)) ?? next;
   if (!current) return null;
   const downloads = files.filter(
     (f) => !f.version || f.version === current.version,
@@ -103,6 +106,16 @@ export function Classroom({
             key={current.version}
             classId={id}
             lesson={current}
+            nextTitle={after?.title}
+            moduleDone={
+              !!current.section &&
+              lessons.every(
+                (l) =>
+                  l.section !== current.section ||
+                  l === current ||
+                  !!l.completed,
+              )
+            }
             next={after ? learningLink(id, after.id) : undefined}
           />
           {downloads.length > 0 && (
@@ -153,13 +166,13 @@ export function Classroom({
           {playable && (
             <>
               <Meter course={course} />
-              <div className="flex flex-wrap gap-1 text-xs">
+              <div className="grid grid-cols-[0.65fr_1fr_1fr] gap-1 rounded-media border border-line bg-surface-2 p-1 text-xs">
                 {["All", "Remaining", "Completed"].map((f) => (
                   <button
                     key={f}
                     aria-pressed={filter === f}
                     onClick={() => setFilter(f)}
-                    className="min-h-11 rounded-pill px-3 font-semibold aria-pressed:bg-brand-100 aria-pressed:text-brand-700"
+                    className="min-h-11 rounded-control font-semibold aria-pressed:bg-brand-700 aria-pressed:text-paper"
                   >
                     {f}
                   </button>

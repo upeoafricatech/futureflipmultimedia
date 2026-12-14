@@ -1,3 +1,4 @@
+import { PaymentPanel } from "@/components/billing/PaymentPanel";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -20,7 +21,7 @@ import { Receipt } from "@/app/dashboard/tickets/receipt";
 import { Access, Booking, SendTicket } from "./forms";
 import { leave } from "./actions";
 export const metadata = {
-  title: "Guest tickets and votes",
+  title: "Guest orders and payments",
   robots: { index: false, follow: false },
 };
 const card =
@@ -88,7 +89,7 @@ export default async function Guest({
           ? "Guest checkout"
           : q.round
             ? "My vote"
-            : "Guest tickets and votes"}
+            : "Guest orders and payments"}
       </h1>
       {h && (
         <form
@@ -96,6 +97,9 @@ export default async function Guest({
           className="flex flex-wrap justify-between gap-3 text-sm wrap-anywhere"
         >
           <span>{h.email}</span>
+          <a href="#payments" className="underline">
+            My payments
+          </a>
           <button className="underline">End guest session</button>
         </form>
       )}
@@ -172,6 +176,12 @@ export default async function Guest({
         )}
         {!h ? (
           <>
+            {!next && (
+              <p>
+                Verify the email you used to retrieve your tickets, votes and
+                payment receipts.
+              </p>
+            )}
             <Access />
             {next && (
               <Link
@@ -202,6 +212,12 @@ export default async function Guest({
         </p>
       )}
       {h && <History history={h} order={q.order} />}
+      {h && (
+        <section className={card + " scroll-mt-28"} id="payments">
+          <h2 className="text-2xl font-semibold">My payments</h2>
+          <PaymentPanel guest />
+        </section>
+      )}
     </div>
   );
 }

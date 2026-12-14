@@ -15,6 +15,7 @@ import {
   House,
   Bookmark,
   LogOut,
+  ReceiptText,
   Ticket,
   UserRound,
   Vote,
@@ -25,6 +26,11 @@ import { AudiomackIcon } from "@/components/icons/brands/audiomack";
 import { watchLinks } from "@/components/public/watch/content";
 import { company } from "@/lib/content";
 
+const payments = {
+  href: "/dashboard/payments",
+  label: "My payments",
+  Icon: ReceiptText,
+};
 const primary = [
   { href: "/dashboard", label: "My home", short: "Home", Icon: House },
   {
@@ -154,21 +160,23 @@ export function MemberShell({
   const nav = (home: string) => (
     <>
       <div className="space-y-1">
-        {[...primary, ...media, account[0]].map(({ href, label, Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={path === href ? "page" : undefined}
-            className={
-              row +
-              " aria-[current]:bg-paper aria-[current]:text-night aria-[current]:hover:bg-paper"
-            }
-          >
-            <Icon size={20} />
-            <span className="flex-1">{label}</span>
-            <Badge value={count(href)} />
-          </Link>
-        ))}
+        {[...primary, payments, ...media, account[0]].map(
+          ({ href, label, Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={path === href ? "page" : undefined}
+              className={
+                row +
+                " aria-[current]:bg-paper aria-[current]:text-night aria-[current]:hover:bg-paper"
+              }
+            >
+              <Icon size={20} />
+              <span className="flex-1">{label}</span>
+              <Badge value={count(href)} />
+            </Link>
+          ),
+        )}
       </div>
       <p className="mt-7 mb-2 px-4 text-xs font-semibold tracking-widest text-muted uppercase">
         Explore
@@ -316,7 +324,7 @@ export function MemberShell({
           onClick={() => more.current?.showModal()}
           aria-haspopup="dialog"
           aria-current={
-            [...account, primary[3], ...media.slice(1)].some(
+            [...account, primary[3], payments, ...media.slice(1)].some(
               (a) => a.href === path,
             )
               ? "page"

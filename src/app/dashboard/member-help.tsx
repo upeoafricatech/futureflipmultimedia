@@ -18,7 +18,7 @@ const topics = [
     icon: Ticket,
     question: "Where can I check my ticket payment?",
     answer:
-      "Open My tickets and find the event you paid for. If the payment is missing, contact support with the event name and payment reference.",
+      "Open My payments and search for the event. Expand a confirmed payment to download its receipt. Your entry ticket stays in My tickets. If the payment is missing, contact support with the event name and payment reference.",
     href: "/dashboard/tickets",
     label: "View my tickets",
   },

@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap;
-select plan(5);
+select plan(9);
 select ok(not has_function_privilege('anon','public.guest_history(text)','execute')
  and not has_function_privilege('authenticated','public.guest_access(text,jsonb)','execute')
  and not has_function_privilege('anon','public.guest_ticket(text,text,boolean,uuid,uuid,numeric,text,text)','execute')
@@ -83,7 +83,12 @@ begin
  update private.guest_access set expires_at=now()-interval '1 second' where email='expired@example.org';
  if public.guest_access('verify',req) is not null then raise exception 'expired code';end if;
 end $$;
+select ok(jsonb_array_length(public.guest_payments('second'))=3 and
+ (select sum((p->>'minor')::int) from jsonb_array_elements(public.guest_payments('second')) p where p->>'status'='paid')=6000,'Paid vote and ticket counted once, free and demo excluded');
+select ok((select bool_and(jsonb_array_length(public.guest_payments('second',p->>'code'))=case when p->>'status'='paid' then 1 else 0 end) from jsonb_array_elements(public.guest_payments('second')) p),'Receipts only for settled orders');
+select ok(public.guest_payments('isolated')='[]' and public.guest_payments('token') is null,'Guest sessions isolated and revocable');
 update private.guest_access set expires_at=now()-interval '1 second';
+select ok(public.guest_payments('second') is null,'Expired session blocks guest payments');
 select ok(public.guest_history('second') is null,'Expired sessions cannot retrieve records');
 select * from finish();
 rollback;
