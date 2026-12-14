@@ -6,19 +6,41 @@ import { SectionHeading } from "@/components/public/rap-rampage/section-heading"
 import type { DancePlusContestant } from "./content";
 import { ContestantRail } from "./contestant-rail";
 
-function ContestantCard({ profile }: { profile: DancePlusContestant }) {
+function ContestantCard({
+  profile,
+  previewPanel,
+}: {
+  profile: DancePlusContestant;
+  previewPanel?: number;
+}) {
   return (
     <details
       name="show-profiles"
       className="group overflow-hidden rounded-media bg-studio"
     >
       <summary className="relative isolate flex aspect-[4/5] cursor-pointer list-none items-end justify-between gap-3 overflow-hidden p-4 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-mic-gold sm:p-5 lg:p-6 [&::-webkit-details-marker]:hidden">
-        <span className="absolute inset-0 -z-20 motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105">
+        <span
+          className="absolute inset-0 -z-20 motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+          style={
+            previewPanel === undefined
+              ? undefined
+              : {
+                  width: "300%",
+                  left: -100 * previewPanel + "%",
+                  transformOrigin:
+                    ((previewPanel + 0.5) / 3) * 100 + "% center",
+                }
+          }
+        >
           <Image
             src={profile.photoSrc}
             alt={profile.photoAlt}
             fill
-            sizes="(min-width: 768px) 33vw, 85vw"
+            sizes={
+              previewPanel === undefined
+                ? "(min-width: 768px) 33vw, 85vw"
+                : "1200px"
+            }
             className="object-cover object-top"
           />
         </span>
@@ -65,9 +87,11 @@ function ContestantCard({ profile }: { profile: DancePlusContestant }) {
 
 export function ContestantBoard({
   contestants,
+  demo = false,
   title,
 }: {
   title: string;
+  demo?: boolean;
   contestants: readonly DancePlusContestant[];
 }) {
   if (!contestants.length) return null;
@@ -80,14 +104,22 @@ export function ContestantBoard({
     >
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 md:mb-8">
         <SectionHeading id="contestants-heading" title={title} />
+        {demo && (
+          <p className="text-sm font-medium text-mic-gold">
+            Demo lineup · Fictional profiles
+          </p>
+        )}
       </div>
       <ContestantRail>
-        {contestants.map((profile) => (
+        {contestants.map((profile, index) => (
           <li
             key={profile.slug}
             className="w-[calc(100%-0.75rem)] max-w-sm shrink-0 snap-start snap-always only:w-full min-[520px]:w-[calc(50%-0.75rem)] md:w-full md:max-w-none"
           >
-            <ContestantCard profile={profile} />
+            <ContestantCard
+              profile={profile}
+              previewPanel={demo ? index : undefined}
+            />
           </li>
         ))}
       </ContestantRail>

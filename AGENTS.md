@@ -25,6 +25,11 @@ Rules
 - Public auth is for members; staff console lives on `console.futureflipmultimedia.com`.
 - Follow `.cursor/rules/entertainment-ui.mdc` for all frontend work.
 
+## Release responsibilities
+
+- The user handles production deployments, promotions, environment variables, domains, and production database changes. Do not trigger a production release or change deployment settings.
+- After pushing an authorized commit, monitor the GitHub CI/CD checks for that exact commit until they finish. Fix failures within scope, rerun the checks, and report the commit, run link, and final status. Stop at CI/CD verification and leave the production rollout to the user.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

@@ -8,6 +8,7 @@ import {
   YouTubeIcon,
 } from "@/components/icons/brands";
 import { Reveal } from "@/components/motion/reveal";
+import { dancePlusDemo } from "@/components/public/dance-plus/content";
 import { ContestantBoard } from "@/components/public/dance-plus/contestant-board";
 
 import { DancePlusTimeline } from "@/components/public/dance-plus/timeline";
@@ -31,9 +32,12 @@ export default async function DancePlusPage() {
       r.season_id === season.seasonId &&
       ["Open", "Results", "Scheduled"].includes(phase(r)),
   );
-  const contestants = (await publicRoster("dance-plus")).filter(
+  const roster = (await publicRoster("dance-plus")).filter(
     (c) => c.seasonId === season.seasonId,
   );
+  const demo =
+    !roster.length && !ballot && process.env.DANCE_PLUS_DEMO !== "false";
+  const contestants = demo ? dancePlusDemo : roster;
   const platforms = [
     { name: "YouTube", href: follow.youtube, Icon: YouTubeIcon },
     { name: "Facebook", href: follow.facebook, Icon: FacebookIcon },
@@ -128,6 +132,7 @@ export default async function DancePlusPage() {
       </Section>
       <ContestantBoard
         title={season.contestantsTitle}
+        demo={demo}
         contestants={contestants}
       />
       <Section id="reach" labelledBy="watch-heading" className="scroll-mt-24">
