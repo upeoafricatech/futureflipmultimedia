@@ -6,12 +6,15 @@ import { AdminBtn, inputClass } from "@/components/admin/ui";
 import { Thumb } from "@/components/admin/studio/Thumb";
 import { feeLabel, sessionTime } from "@/lib/programmes";
 import { methods, type Round } from "@/lib/voting";
+import { guestVote } from "@/app/(public)/guest/actions";
 import { submitVote } from "./actions";
 
 export function Confirmation({
+  guest = false,
   round: r,
   choice: c,
 }: {
+  guest?: boolean;
   round: Round;
   choice: Round["choices"][number];
 }) {
@@ -27,7 +30,7 @@ export function Confirmation({
         start(async () => {
           try {
             message(
-              await submitVote(
+              await (guest ? guestVote : submitVote)(
                 {
                   p_round: r.id,
                   p_revision: r.revision,

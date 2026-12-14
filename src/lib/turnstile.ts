@@ -5,6 +5,7 @@ const ACTIONS = [
   "contact",
   "inquiry",
   "checkout",
+  "guest",
   "ticket",
   "vote",
   "class",

@@ -43,7 +43,7 @@ export function VoteRoster({ round: r }: { round: Round }) {
                 {open && c.photo && (
                   <Link
                     className="mt-4 inline-flex min-h-12 items-center justify-between rounded-full bg-mic-gold px-5 font-semibold text-night"
-                    href={"/dashboard/votes?round=" + r.id + "&pick=" + c.id}
+                    href={"/guest?round=" + r.id + "&pick=" + c.id}
                     aria-label={"Vote for " + c.name}
                   >
                     Vote <ArrowUpRight size={18} />

@@ -15,7 +15,7 @@ const steps = [
   },
   {
     title: "Confirm your vote",
-    body: "Sign in with a verified member account. Your choice is final. For a paid round, submit your payment reference before voting closes.",
+    body: "Verify your email as a guest or sign in. Your choice is final. For a paid round, submit your payment reference before voting closes.",
   },
   {
     title: "Check the results",
@@ -38,6 +38,12 @@ export async function VoteShell({ id }: { id?: string }) {
           <h2 id="roster-heading" className={sectionTitleClass}>
             Voting rounds
           </h2>
+          <Link
+            className="inline-block py-3 text-mic-gold underline"
+            href="/guest"
+          >
+            Find my guest votes
+          </Link>
           {r && rounds ? (
             <>
               {rounds.length > 1 && (
@@ -95,7 +101,7 @@ export async function VoteShell({ id }: { id?: string }) {
                         : "Voting " + status?.toLowerCase()}
                     </p>
                     <p className="mt-1 text-mic-gold">
-                      {feeLabel(r.fee, r.currency)} · One vote per member
+                      {feeLabel(r.fee, r.currency)} · One vote per email
                     </p>
                   </div>
                 </div>
@@ -119,7 +125,7 @@ export async function VoteShell({ id }: { id?: string }) {
               )}
               <VoteRoster round={r} />
               <Link
-                href={"/dashboard/votes?round=" + r.id}
+                href={"/guest?round=" + r.id}
                 className="mt-6 inline-flex min-h-11 items-center text-mic-gold underline underline-offset-4"
               >
                 My vote and payment status
@@ -154,7 +160,7 @@ export async function VoteShell({ id }: { id?: string }) {
           <VoteSteps steps={steps} />
           <p className="mt-10 text-muted">
             Voting requires a connection. Votes cannot be queued offline. One
-            account per person cannot be guaranteed.
+            email per person cannot be guaranteed.
           </p>
         </div>
       </section>

@@ -13,6 +13,11 @@ export default function EventsPage() {
         title="Events"
         description="Find your next show, audition or workshop. All times are in Freetown time (GMT)."
       />
+      <div className="mx-auto max-w-[var(--content-max)] px-4 md:px-6">
+        <a href="/guest" className="text-mic-gold underline">
+          Find my guest tickets
+        </a>
+      </div>
       <EventSchedule />
     </>
   );

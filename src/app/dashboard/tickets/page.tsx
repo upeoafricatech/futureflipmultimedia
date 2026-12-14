@@ -131,6 +131,12 @@ export default async function Tickets({
         </Link>
       }
     >
+      <Link
+        className="mb-4 inline-block text-sm text-brand-700 underline"
+        href="/guest"
+      >
+        Find tickets booked as a guest
+      </Link>
       {params.error && (
         <p className="mb-4 text-red-700" role="alert">
           {params.error === "challenge"

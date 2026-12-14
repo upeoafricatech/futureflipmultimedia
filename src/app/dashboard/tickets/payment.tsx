@@ -1,9 +1,43 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { Smartphone, Banknote, ArrowRight } from "lucide-react";
 import { AdminBtn, Field, inputClass } from "@/components/admin/ui";
 import { refreshCheckout } from "./refresh";
+
+function PaymentIcon({ method }: { method: string }) {
+  // Show the symbol at the left of each brand lockup beside its text label.
+  return (
+    <span aria-hidden className="grid h-6 w-8 shrink-0 place-items-center">
+      {method === "Orange Money" ? (
+        <Image
+          src="/icons/brands/orange-money.svg"
+          alt=""
+          unoptimized
+          width={32}
+          height={16}
+          className="h-4 w-8 object-cover object-left"
+        />
+      ) : method === "Afrimoney" ? (
+        <span className="rounded-md bg-brand-600 p-1">
+          <Image
+            src="/icons/brands/afrimoney.png"
+            alt=""
+            unoptimized
+            width={14}
+            height={18}
+            className="h-[18px] w-[14px] object-cover object-left"
+          />
+        </span>
+      ) : method === "Cash" ? (
+        <Banknote size={20} />
+      ) : (
+        <Smartphone size={20} />
+      )}
+    </span>
+  );
+}
 
 export function Payment({
   methods,
@@ -26,13 +60,12 @@ export function Payment({
       <fieldset className="space-y-2">
         <legend className="pb-3 font-semibold">Choose a payment method</legend>
         {methods.map((method) => {
-          const Icon = method === "Cash" ? Banknote : Smartphone;
           return (
             <label
               key={method}
               className="flex cursor-pointer items-center gap-3 rounded-md border border-line p-4 text-sm font-semibold has-checked:border-brand-700 has-checked:bg-surface-2 has-checked:text-brand-700"
             >
-              <Icon size={20} aria-hidden />
+              <PaymentIcon method={method} />
               {method === "Monime" ? "Mobile money via Monime" : method}
               <input
                 required

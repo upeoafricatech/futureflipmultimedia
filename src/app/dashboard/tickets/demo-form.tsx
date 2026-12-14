@@ -61,6 +61,7 @@ export function DemoForm({
           <input
             required
             name="holder"
+            placeholder="Enter name"
             maxLength={80}
             pattern={".*\\S.*"}
             defaultValue={member?.name}

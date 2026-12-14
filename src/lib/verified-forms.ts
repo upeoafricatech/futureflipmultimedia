@@ -13,7 +13,7 @@ type MemberAction =
   | "my_email_updates";
 
 // Never attach the request cookie jar to a privileged client.
-function formsService() {
+export function formsService() {
   const secret = process.env.SUPABASE_SECRET_KEY;
   if (!secret && !protectionRequired()) return null; // local, pre-migration only
   if (!secret) throw Error("Missing form service credentials");

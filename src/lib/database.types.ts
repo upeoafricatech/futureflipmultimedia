@@ -423,7 +423,7 @@ export type Database = {
         ]
       }
       event_passes: {
-        Row: {checkout_mode:string|null;checkout_session:string|null;checkout_event:string|null;payment_method:string|null;event_title:string;event_start:string;event_end:string|null;event_venue:string|null;event_cover:string|null;event_cancelled:boolean;id:string;event_id:string;member_id:string;email:string;tier_id:string;tier_name:string;price_sle:number;reference:string|null;state:"issued"|"used"|"review"|"rejected"|"pending";demo:boolean;created_at:string;issued_at:string|null;checked_at:string|null;checked_by:string|null;reviewed_by:string|null}
+        Row: {checkout_mode:string|null;checkout_session:string|null;checkout_event:string|null;payment_method:string|null;event_title:string;event_start:string;event_end:string|null;event_venue:string|null;event_cover:string|null;event_cancelled:boolean;id:string;event_id:string;member_id:string|null;guest_id:string|null;holder:string|null;email:string;tier_id:string;tier_name:string;price_sle:number;reference:string|null;state:"issued"|"used"|"review"|"rejected"|"pending";demo:boolean;created_at:string;issued_at:string|null;checked_at:string|null;checked_by:string|null;reviewed_by:string|null}
         Insert: never
         Update: never
         Relationships: []

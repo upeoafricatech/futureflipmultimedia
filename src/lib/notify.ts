@@ -19,7 +19,7 @@ export function rateLimit(key: string, max = 8, windowMs = 10 * 60 * 1000) {
   return true;
 }
 
-function escapeHtml(s: string) {
+export function escapeHtml(s: string) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
@@ -58,7 +58,7 @@ export async function logOutboundEmail(opts: {
   });
 }
 
-async function sendHtml(opts: {
+export async function sendHtml(opts: {
   to: string;
   subject: string;
   preview: string;

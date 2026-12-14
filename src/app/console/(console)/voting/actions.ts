@@ -1,4 +1,5 @@
 "use server";
+import { notifyGuest } from "@/lib/guest";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { getStaff } from "@/lib/cms";
@@ -41,6 +42,7 @@ export async function updateVoting(raw: unknown) {
     return error.code === "P0001"
       ? error.message
       : "The round could not be updated. Reload and try again.";
+  if (v.kind === "review") await notifyGuest("vote", v.args.p_id);
   for (const path of [
     "/console/voting",
     "/vote",

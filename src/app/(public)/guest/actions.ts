@@ -1,0 +1,188 @@
+"use server";
+import { randomBytes, randomInt, randomUUID } from "node:crypto";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { getClaims } from "@/lib/auth";
+import {
+  guestCookie,
+  guestHistory,
+  digest,
+  sessionDigest,
+  guestDB,
+  notifyGuest,
+} from "@/lib/guest";
+import { sendHtml, rateLimit } from "@/lib/notify";
+import { formVerified } from "@/lib/turnstile";
+import { paymentMethods, ticketReference } from "@/lib/tickets";
+import { ballotInput } from "@/lib/voting";
+
+export async function access(_: { id: string; error: string }, form: FormData) {
+  const fail = (error: string, id = "") => ({ error, id });
+  const id = form.get("id");
+  try {
+    if (id) {
+      const check = z
+        .object({ id: z.uuid(), code: z.string().regex(/^\d{8}$/) })
+        .safeParse(Object.fromEntries(form));
+      if (!check.success)
+        return fail("Enter the eight digits from your email.", String(id));
+      const value = randomBytes(32).toString("hex");
+      const { data } = await guestDB().rpc("guest_access", {
+        p_action: "verify",
+        p: {
+          id,
+          code: digest(id + ":" + check.data.code),
+          session: digest(value),
+        },
+      });
+      if (data === false)
+        return fail(
+          "Guest access is unavailable for this email. Please contact support.",
+        );
+      if (!data)
+        return fail(
+          "Invalid or expired code. Try again or request a new code.",
+          check.data.id,
+        );
+      (await cookies()).set(guestCookie, value, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 3600,
+      });
+      return fail("");
+    }
+    const parsed = z
+      .string()
+      .trim()
+      .toLowerCase()
+      .pipe(z.email().max(254))
+      .safeParse(form.get("email"));
+    if (!parsed.success) return fail("Enter a valid email address.");
+    if (!(await formVerified(form.get("challenge"), "guest")))
+      return fail("Complete the security check.");
+    const email = parsed.data,
+      code = String(randomInt(10000000, 100000000)),
+      challenge = randomUUID();
+    const { data, error } = await guestDB().rpc("guest_access", {
+      p_action: "request",
+      p: { email, id: challenge, code: digest(challenge + ":" + code) },
+    });
+    if (error) return fail("Guest access is unavailable. Try again later.");
+    if (!data)
+      return fail(
+        "Wait one minute between codes. You can request five per hour.",
+      );
+    const sent = await sendHtml({
+      to: email,
+      subject: "Your FutureFlip guest code",
+      heading: "Verify your email",
+      preview: "Your code expires in 10 minutes.",
+      body:
+        "Use this code to access your tickets and votes. It expires in 10 minutes.<br /><strong>" +
+        code +
+        "</strong><br />Do not share this code.",
+    });
+    if (!sent.id)
+      return fail("Unable to email your code. Try again in a minute.");
+    return fail("", challenge);
+  } catch {
+    return fail("Guest access is unavailable. Try again later.");
+  }
+}
+export async function leave() {
+  const session = await sessionDigest();
+  if (session)
+    await guestDB().rpc("guest_access", { p_action: "logout", p: { session } });
+  (await cookies()).delete(guestCookie);
+  redirect("/guest");
+}
+const order = z.object({
+  event: z.uuid(),
+  tier: z.uuid(),
+  price: z.coerce.number().nonnegative(),
+  holder: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .regex(/^[^\p{Cc}]+$/u),
+  method: z.enum(paymentMethods).optional(),
+  reference: z.string().trim().min(4).max(90).optional(),
+  demo: z.enum(["true", "false"]),
+});
+export async function book(_: string, form: FormData) {
+  const token = await sessionDigest();
+  if (!token || (await getClaims()))
+    return "Your session changed. Refresh and verify your email.";
+  const parsed = order.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return "Check your details and payment reference.";
+  if (!(await formVerified(form.get("challenge"), "ticket")))
+    return "Complete the security check.";
+  const t = parsed.data;
+  const { data, error } = await guestDB().rpc("guest_ticket", {
+    token,
+    p_event: t.event,
+    p_tier: t.tier,
+    p_holder: t.holder,
+    p_price: t.price,
+    p_demo: t.demo === "true",
+    p_method: t.method ?? null,
+    p_reference: t.reference ?? null,
+  });
+  if (error || !data)
+    return error?.message === "already_booked"
+      ? "You already have this order. Open your tickets below."
+      : error?.code === "23505"
+        ? "This payment reference is already in use."
+        : "Unable to book. Refresh to check availability, payment details and guest access.";
+  revalidatePath("/console/events", "layout");
+  const sent = await notifyGuest(t.demo === "true" ? "demo" : "ticket", data);
+  redirect(
+    "/guest?order=" + ticketReference(data) + (sent ? "" : "&mail=failed"),
+  );
+}
+export async function guestVote(input: unknown, challenge?: string) {
+  const token = await sessionDigest();
+  if (!token || (await getClaims()))
+    return "Refresh and verify your email again.";
+  const parsed = ballotInput.safeParse(input);
+  if (!parsed.success) return "Check your selection and payment details.";
+  if (!(await formVerified(challenge, "vote")))
+    return "Complete the security check.";
+  const { data, error } = await guestDB().rpc("guest_vote", {
+    token,
+    ...parsed.data,
+  });
+  if (error || !data)
+    return error?.code === "P0001"
+      ? error.message
+      : "Unable to confirm. Refresh to check your vote.";
+  const sent = await notifyGuest("vote", data);
+  revalidatePath("/console/voting");
+  revalidatePath("/guest");
+  return sent ? "" : "Vote saved. Email failed. Check your vote below.";
+}
+
+export async function resendTicket(_: string, form: FormData) {
+  const id = z.uuid().safeParse(form.get("id"));
+  const guest = await guestHistory();
+  if (!guest || !id.success) return "Verify your email again.";
+  const demo = guest.samples.some((t) => t.id === id.data);
+  if (
+    !demo &&
+    !guest.tickets.some(
+      (t) =>
+        t.id === id.data && t.state === "issued" && t.listed && !t.cancelled,
+    )
+  )
+    return "Ticket unavailable.";
+  if (!rateLimit("guest-ticket:" + digest(guest.email), 3))
+    return "Please wait ten minutes before requesting more emails.";
+  return (await notifyGuest(demo ? "demo" : "ticket", id.data))
+    ? "Check your inbox for the ticket link."
+    : "Unable to send. You can still download your ticket here.";
+}

@@ -27,31 +27,12 @@ export async function EventTickets({
       <p className="mt-2 text-sm text-muted">
         {e.ticket_demo
           ? "Try checkout as a guest or member. No charge or admission."
-          : "One ticket per member in each category."}
+          : "One ticket per email in each category."}
       </p>
-      {!user && !e.ticket_demo && (
-        <p className="mt-3 text-sm text-muted">
-          <a
-            className="font-semibold text-mic-gold underline underline-offset-4"
-            href={
-              "/signup?next=" +
-              encodeURIComponent("/events/" + e.slug + "#tickets")
-            }
-          >
-            Create an account
-          </a>{" "}
-          or{" "}
-          <a
-            className="font-semibold text-mic-gold underline underline-offset-4"
-            href={
-              "/login?next=" +
-              encodeURIComponent("/events/" + e.slug + "#tickets")
-            }
-          >
-            sign in
-          </a>{" "}
-          to book and download tickets.
-        </p>
+      {!user && (
+        <a className="text-sm text-mic-gold underline" href="/guest">
+          Find my guest tickets
+        </a>
       )}
       <div className="mt-7 grid gap-5 md:grid-cols-2">
         {tickets.map((t) => {
@@ -110,7 +91,7 @@ export async function EventTickets({
                     }
                     className="inline-flex min-h-11 items-center gap-3 rounded-pill bg-mic-gold px-5 text-sm font-semibold text-night"
                     href={
-                      e.ticket_demo && !user
+                      !user
                         ? "/events/" + e.slug + "/checkout?tier=" + t.id
                         : "/dashboard/tickets?event=" + e.slug + "&tier=" + t.id
                     }

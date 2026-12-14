@@ -39,6 +39,12 @@ export default async function VoteHistory({
         </AdminBtn>
       }
     >
+      <Link
+        className="mb-4 inline-block text-sm text-brand-700 underline"
+        href="/guest"
+      >
+        Find votes made as a guest
+      </Link>
       {params.round && !r && <p>This voting round is unavailable.</p>}
       {r && (
         <section className="mb-6 max-w-2xl space-y-4 rounded-xl border border-line bg-white p-5 sm:p-7">

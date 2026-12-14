@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
       },
       {
         source:
-          "/:area(admin|console|dashboard|login|signup|forgot-password|auth|unsubscribe|api)/:path*",
+          "/:area(admin|console|dashboard|guest|login|signup|forgot-password|auth|unsubscribe|api)/:path*",
         headers: privateHeaders,
       },
       ...[

@@ -1,3 +1,4 @@
+import { notifyGuest } from "@/lib/guest";
 import { AdminBtn } from "@/components/admin/ui";
 import { createClient } from "@/lib/console-supabase/server";
 import { getStaff } from "@/lib/cms";
@@ -25,6 +26,7 @@ async function processPass(id: string, action: string) {
     p_action: action,
   });
   if (error) redirect("/console/ticket/" + id + "?error=1");
+  if (action !== "checkin") await notifyGuest("ticket", id);
   revalidatePath("/console/events", "layout");
   revalidatePath("/console/ticket/" + id);
   revalidatePath("/dashboard/tickets");
@@ -57,7 +59,10 @@ export function PassRow({
                   : "Rejected"}
         </span>
       </div>
-      <p className="text-sm">{p.email}</p>
+      <p className="text-sm">
+        {p.holder && <strong>{p.holder} · </strong>}
+        {p.email}
+      </p>
       <p className="font-mono text-xs">{ticketReference(p.id)}</p>
       {p.checkout_mode && (
         <p className="text-sm">
