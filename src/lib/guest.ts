@@ -43,6 +43,8 @@ const history = z.object({
       slug: z.string().nullable(),
       tierId: z.uuid(),
       cancelled: z.boolean(),
+      voided: z.boolean().optional(),
+      checked: z.string().nullable().optional(),
     }),
   ),
   votes: z.array(

@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 export function TicketCard({ pass }: { pass: MemberTicket }) {
   const e = pass.event;
   const image = publicMediaUrl(e.cover_path);
-  const issued = pass.state === "issued" || pass.state === "used";
+  const issued = pass.active || (pass.demo && !pass.voided_at);
   const status =
     pass.label === "Event ended" && pass.state === "used"
       ? "Event ended · Checked in"

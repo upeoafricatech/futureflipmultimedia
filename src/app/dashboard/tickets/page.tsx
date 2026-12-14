@@ -1,3 +1,4 @@
+import { TicketTools } from "./tools";
 import { DemoCheckout } from "./demo-checkout";
 import { latestDemo } from "@/lib/demo-ticket";
 import { formVerified } from "@/lib/turnstile";
@@ -174,7 +175,21 @@ export default async function Tickets({
               </p>
             )}
             {selected ? (
-              !info || info.cancelled || selected.label === "Unavailable" ? (
+              selected.voided_at ? (
+                <p>
+                  This ticket was voided and cannot be used for admission.
+                  Contact FutureFlip for help.
+                </p>
+              ) : selected.checked_at ? (
+                <p>
+                  Checked in {formatEventWhen(selected.checked_at)} · This
+                  ticket has been used.
+                </p>
+              ) : selected.ended ? (
+                <p>This event has ended.</p>
+              ) : !info ||
+                info.cancelled ||
+                selected.label === "Unavailable" ? (
                 <p>
                   Event unavailable or cancelled. Contact FutureFlip for help.
                 </p>
@@ -218,19 +233,38 @@ export default async function Tickets({
                   </Link>
                 </p>
               ) : (
-                <Receipt
-                  ticket={{
-                    id: selected.id,
-                    title: info.title,
-                    tier: selected.tier_name,
-                    issued: formatEventWhen(selected.issued_at!),
-                    when: formatEventWhen(info.starts_at, info.ends_at),
-                    venue: ticketVenue(info),
-                    total: ticketPrice(selected.price_sle),
-                    demo: selected.demo,
-                    used: selected.state === "used",
-                  }}
-                />
+                <>
+                  {" "}
+                  <Receipt
+                    ticket={{
+                      holder: selected.holder ?? undefined,
+                      id: selected.id,
+                      title: info.title,
+                      tier: selected.tier_name,
+                      issued: formatEventWhen(selected.issued_at!),
+                      when: formatEventWhen(info.starts_at, info.ends_at),
+                      venue: ticketVenue(info),
+                      total: ticketPrice(selected.price_sle),
+                      demo: selected.demo,
+                      used: selected.state === "used",
+                    }}
+                  />
+                  {selected.active && (
+                    <TicketTools
+                      member
+                      id={selected.id}
+                      title={info.title}
+                      start={info.starts_at}
+                      end={info.ends_at}
+                      venue={info.venue}
+                      updated={
+                        "updated_at" in info &&
+                        Date.parse(info.updated_at) >
+                          Date.parse(selected.created_at)
+                      }
+                    />
+                  )}
+                </>
               )
             ) : event?.ticket_demo && tier ? (
               <DemoCheckout

@@ -1,106 +1,55 @@
-import { PaymentMethod } from "@/components/billing/PaymentMethod";
-import { canReview } from "../payments/data";
-import { AdminBtn } from "@/components/admin/ui";
+"use server";
 import { createClient } from "@/lib/console-supabase/server";
 import { getStaff } from "@/lib/cms";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
-import { ticketPrice, ticketReference } from "@/lib/tickets";
-import { formatEventWhen } from "@/components/events/utils";
-import type { Database } from "@/lib/database.types";
-import Link from "next/link";
+import { reasons } from "@/lib/admission";
+import { sendTicketLink } from "@/lib/ticket-mail";
 
-async function processPass(id: string) {
-  "use server";
+export async function operate(input: unknown) {
   const staff = await getStaff();
-  if (!staff || staff.role === "sales" || !z.uuid().safeParse(id).success)
-    throw new Error("Not permitted");
+  const parsed = z
+    .object({
+      event: z.uuid(),
+      id: z.uuid(),
+      source: z.enum(["pass", "order"]),
+      action: z.enum(["checkin", "void", "send"]),
+      reason: z.enum(reasons).optional(),
+    })
+    .safeParse(input);
+  if (!staff || staff.role === "sales" || !parsed.success)
+    return "Not permitted.";
+  const { event, id, source, action, reason } = parsed.data;
   const db = await createClient();
-  const { error } = await db.rpc("manage_event_pass", {
-    p_action: "checkin",
-    p_pass: id,
+  if (action === "send") {
+    if (source !== "pass") return "Ticket unavailable.";
+    const [{ data: p }, { data: e }] = await Promise.all([
+      db
+        .from("event_passes")
+        .select("*")
+        .eq("event_id", event)
+        .eq("id", id)
+        .maybeSingle(),
+      db.from("events").select("*").eq("id", event).maybeSingle(),
+    ]);
+    if (!p || !e) return "Ticket unavailable.";
+    return sendTicketLink(p, e);
+  }
+  if (action === "void" && (staff.role !== "owner" || !reason))
+    return "Not permitted.";
+  const { error } = await db.rpc("event_admission", {
+    p_event: event,
+    p_source: source,
+    p_id: id,
+    p_action: action,
+    p_reason: reason,
   });
-  if (error) redirect("/console/ticket/" + id + "?error=1");
-
-  revalidatePath("/console/events", "layout");
-  revalidatePath("/console/ticket/" + id);
+  revalidatePath("/console/events/" + event + "/attendees");
   revalidatePath("/dashboard/tickets");
-}
-export async function PassRow({
-  pass: p,
-  edit,
-  scan = false,
-}: {
-  pass: Database["public"]["Tables"]["event_passes"]["Row"];
-  edit: boolean;
-  scan?: boolean;
-}) {
-  return (
-    <div className="space-y-3 border-b border-line py-4 wrap-anywhere">
-      <div className="flex flex-wrap items-center gap-3">
-        <strong>
-          {p.tier_name} · {ticketPrice(p.price_sle)}
-        </strong>
-        <span className="text-sm font-semibold text-brand-700">
-          {p.demo ? "DEMO · No admission · " : ""}
-          {p.state === "used"
-            ? "Already checked in"
-            : p.state === "issued"
-              ? "Issued"
-              : p.state === "pending"
-                ? "Awaiting Monime"
-                : p.state === "review"
-                  ? "Payment review"
-                  : p.issued_at
-                    ? "Refunded"
-                    : "Rejected"}
-        </span>
-      </div>
-      <p className="text-sm">
-        {p.holder && <strong>{p.holder} · </strong>}
-        {p.email}
-      </p>
-      <p className="font-mono text-xs">{ticketReference(p.id)}</p>
-      {p.checkout_mode && (
-        <p className="text-sm">
-          <PaymentMethod method="Monime" /> · {p.checkout_mode} ·{" "}
-          {p.checkout_session || "Session pending"}
-        </p>
-      )}
-      {p.reference && (
-        <p>
-          {p.payment_method ? (
-            <PaymentMethod method={p.payment_method} />
-          ) : (
-            "Reference"
-          )}{" "}
-          · {p.reference}
-        </p>
-      )}
-      {p.checked_at && <p>{formatEventWhen(p.checked_at)}</p>}
-      {edit && p.state === "review" && (await canReview()) && (
-        <AdminBtn href={"/console/payments?source=" + p.id}>
-          Review payment
-        </AdminBtn>
-      )}
-      {edit &&
-        !p.demo &&
-        p.state === "issued" &&
-        (scan ? (
-          <form action={processPass.bind(null, p.id)}>
-            <AdminBtn type="submit">
-              {p.demo ? "Simulate check-in" : "Check in"}
-            </AdminBtn>
-          </form>
-        ) : (
-          <Link
-            className="inline-block py-2 font-semibold text-brand-700"
-            href={"/console/ticket/" + p.id}
-          >
-            Verify ticket
-          </Link>
-        ))}
-    </div>
-  );
+  revalidatePath("/guest");
+  return error
+    ? "Entry blocked. Check the latest status before proceeding."
+    : action === "checkin"
+      ? "Check-in confirmed."
+      : "Ticket voided.";
 }

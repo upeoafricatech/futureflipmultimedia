@@ -206,7 +206,11 @@ export async function resendTicket(_: string, form: FormData) {
     !demo &&
     !guest.tickets.some(
       (t) =>
-        t.id === id.data && t.state === "issued" && t.listed && !t.cancelled,
+        !t.voided &&
+        t.id === id.data &&
+        t.state === "issued" &&
+        t.listed &&
+        !t.cancelled,
     )
   )
     return "Ticket unavailable.";

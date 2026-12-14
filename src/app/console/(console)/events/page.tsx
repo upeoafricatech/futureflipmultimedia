@@ -102,7 +102,7 @@ export default async function EventsListPage({
                 <>
                   <Link href={"/console/events/" + e.id}>Edit</Link>
                   <Link href={"/console/events/" + e.id + "/attendees"}>
-                    Tickets
+                    Attendees &amp; check-in
                   </Link>
                 </>
               )}

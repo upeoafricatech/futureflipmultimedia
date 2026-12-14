@@ -92,31 +92,7 @@ export function Planner({ course }: { course: string }) {
     </form>
   );
 }
-function calendar(s: Slot) {
-  const stamp = (d: string) =>
-    new Date(d).toISOString().replace(/[-:]/g, "").replace(".000", "");
-  const title = s.title.replace(/[\r\n]/g, " ").replace(/[;,\\]/g, "\\$&");
-  return (
-    "data:text/calendar;charset=utf-8," +
-    encodeURIComponent(
-      [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//FutureFlip//Classes//EN",
-        "BEGIN:VEVENT",
-        "UID:" + s.id + "@futureflipmultimedia.com",
-        "DTSTAMP:" + stamp(s.start),
-        "DTSTART:" + stamp(s.start),
-        "DTEND:" + stamp(s.end),
-        "SUMMARY:" + title,
-        "DESCRIPTION:Join from My FutureFlip under Masterclasses.",
-        "END:VEVENT",
-        "END:VCALENDAR",
-        "",
-      ].join("\r\n"),
-    )
-  );
-}
+import { calendar } from "@/lib/calendar";
 
 export function Sessions({
   items,
@@ -324,7 +300,7 @@ export function Sessions({
                 {ongoing && (
                   <a
                     download="futureflip.ics"
-                    href={calendar(s)}
+                    href={calendar({ ...s, venue: undefined })}
                     className={subtle}
                   >
                     <CalendarPlus size={16} />

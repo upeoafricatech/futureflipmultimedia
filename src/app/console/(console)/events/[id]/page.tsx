@@ -25,7 +25,7 @@ export default async function EditEventPage({
       title={data.title}
       action={
         <AdminBtn variant="ghost" href={"/console/events/" + id + "/attendees"}>
-          Attendees
+          Attendees &amp; check-in
         </AdminBtn>
       }
     >

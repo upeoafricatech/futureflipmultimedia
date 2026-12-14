@@ -423,7 +423,7 @@ export type Database = {
         ]
       }
       event_passes: {
-        Row: {checkout_mode:string|null;checkout_session:string|null;checkout_event:string|null;payment_method:string|null;event_title:string;event_start:string;event_end:string|null;event_venue:string|null;event_cover:string|null;event_cancelled:boolean;id:string;event_id:string;member_id:string|null;guest_id:string|null;holder:string|null;email:string;tier_id:string;tier_name:string;price_sle:number;reference:string|null;state:"issued"|"used"|"review"|"rejected"|"pending";demo:boolean;created_at:string;issued_at:string|null;checked_at:string|null;checked_by:string|null;reviewed_by:string|null}
+        Row: {voided_at:string|null;voided_by:string|null;void_reason:string|null;checkout_mode:string|null;checkout_session:string|null;checkout_event:string|null;payment_method:string|null;event_title:string;event_start:string;event_end:string|null;event_venue:string|null;event_cover:string|null;event_cancelled:boolean;id:string;event_id:string;member_id:string|null;guest_id:string|null;holder:string|null;email:string;tier_id:string;tier_name:string;price_sle:number;reference:string|null;state:"issued"|"used"|"review"|"rejected"|"pending";demo:boolean;created_at:string;issued_at:string|null;checked_at:string|null;checked_by:string|null;reviewed_by:string|null}
         Insert: never
         Update: never
         Relationships: []
@@ -1004,6 +1004,7 @@ export type Database = {
           fx_rate: number | null
           list_amount: number | null
           website_url: string | null
+          checked_in_by:string|null;voided_at:string|null;voided_by:string|null;void_reason:string|null
           checked_in_at: string | null
           created_at: string
           download_expires_at: string | null
@@ -1794,6 +1795,8 @@ export type Database = {
       }
         current_email_updates:{Args:Record<PropertyKey,never>;Returns:boolean}
         book_event_pass:{Args:{p_event:string;p_tier:string;p_price:number;p_reference?:string;p_method?:string};Returns:string}
+        event_admission:{Args:{p_event:string;p_source:string;p_id:string;p_action:string;p_reason?:string};Returns:undefined}
+        event_roster:{Args:{p_event:string};Returns:Json}
         manage_event_pass:{Args:{p_pass:string;p_action:string};Returns:undefined}
         ticket_availability:{Args:{p_event:string};Returns:{tier_id:string;reserved:number}[]}
       voting_board:{Args:never;Returns:Json}

@@ -105,3 +105,11 @@ export function ticketVenue(event: { venue: string | null; mode?: string }) {
     (event.mode === "online" ? "Online" : "Venue to be announced")
   );
 }
+
+export function ticketOrigin(location: Pick<Location, "hostname" | "origin">) {
+  return ["localhost", "127.0.0.1"].includes(location.hostname)
+    ? location.origin
+    : "https://" +
+        (process.env.NEXT_PUBLIC_ADMIN_HOST ||
+          "console.futureflipmultimedia.com");
+}

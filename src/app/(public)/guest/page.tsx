@@ -1,3 +1,4 @@
+import { TicketTools } from "@/app/dashboard/tickets/tools";
 import { GuestTicketCheckout } from "./ticket-checkout";
 import { checkoutMode } from "@/lib/ticket-gateway";
 import { HostedPanel } from "@/components/billing/HostedPanel";
@@ -240,7 +241,7 @@ function History({
                 {
                   starts_at: t.starts,
                   ends_at: t.ends,
-                  cancelled: t.cancelled,
+                  cancelled: t.cancelled || !!t.voided,
                 },
                 t.listed,
                 scheduleTime(),
@@ -256,11 +257,13 @@ function History({
               <summary className="cursor-pointer font-semibold">
                 {t.title} · {t.tier}
                 <span className="block text-sm text-brand-700">
-                  {!t.demo && t.state === "rejected" && t.issued
-                    ? "Refunded"
-                    : demo && t.issued
-                      ? "Demo · No admission"
-                      : status.label}{" "}
+                  {!t.demo && t.voided
+                    ? "Voided · No admission"
+                    : !t.demo && t.state === "rejected" && t.issued
+                      ? "Refunded"
+                      : demo && t.issued
+                        ? "Demo · No admission"
+                        : status.label}{" "}
                   · {ticketReference(t.id)}
                 </span>
               </summary>
@@ -294,6 +297,9 @@ function History({
                     Choose another category
                   </Link>
                 )}
+              {!t.demo && t.checked && (
+                <p>Checked in {formatEventWhen(t.checked)}</p>
+              )}
               {status.active && t.issued && (
                 <>
                   <Receipt
@@ -310,6 +316,15 @@ function History({
                       used: false,
                     }}
                   />
+                  {!demo && (
+                    <TicketTools
+                      id={t.id}
+                      title={t.title}
+                      start={t.starts}
+                      end={t.ends}
+                      venue={t.venue}
+                    />
+                  )}
                   <SendTicket id={t.id} />
                 </>
               )}

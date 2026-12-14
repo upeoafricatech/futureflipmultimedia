@@ -1,5 +1,5 @@
 "use client";
-import { ticketReference, ticketQR } from "@/lib/tickets";
+import { ticketReference, ticketQR, ticketOrigin } from "@/lib/tickets";
 import QRCode from "qrcode";
 import { useRef, useState, useEffect } from "react";
 import { Download, Printer } from "lucide-react";
@@ -24,12 +24,7 @@ export function Receipt({ ticket: t }: { ticket: ReceiptProps }) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const host =
-      location.hostname === "localhost" || location.hostname === "127.0.0.1"
-        ? location.origin
-        : "https://" +
-          (process.env.NEXT_PUBLIC_ADMIN_HOST ||
-            "console.futureflipmultimedia.com");
+    const host = ticketOrigin(location);
     const qr = QRCode.create(ticketQR(t.id, t.demo, host), {
       errorCorrectionLevel: "M",
     });
