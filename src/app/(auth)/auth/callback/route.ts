@@ -21,14 +21,20 @@ export async function GET(request: NextRequest) {
     });
   }
 
-  const signin = `/login?next=${encodeURIComponent(next)}`;
-  if (!code) return redirectHere(signin + "&error=confirmation");
+  const google = url.searchParams.get("google");
+  const isGoogle = google === "signup" || google === "login";
+  const entry = google === "signup" ? "/signup" : "/login";
+  const retry = `${entry}?next=${encodeURIComponent(next)}${isGoogle ? "&method=google" : ""}`;
+  if (!code) {
+    const error = isGoogle ? "oauth" : "confirmation";
+    return redirectHere(`${retry}&error=${error}`);
+  }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
 
   if (error) {
-    return redirectHere(signin + "&error=callback");
+    return redirectHere(retry + "&error=callback");
   }
 
   return redirectHere(next);

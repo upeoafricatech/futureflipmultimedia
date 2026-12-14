@@ -8,63 +8,71 @@ import { isGoogleSignInConfigured, safeNextPath } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 const nextFieldSchema = z.string().max(512).optional();
+const googleEntrySchema = z.enum(["login", "signup"]);
 
-function fail(next: string, code: "unconfigured" | "oauth"): never {
-  redirect(`/login?next=${encodeURIComponent(next)}&error=${code}`);
-}
-
-export async function startGoogleSignIn(formData: FormData) {
+export async function startGoogleSignIn(entry: string, formData: FormData) {
+  const parsedEntry = googleEntrySchema.safeParse(entry);
+  const page = parsedEntry.success ? parsedEntry.data : "login";
   const nextField = formData.get("next");
   const parsed = nextFieldSchema.safeParse(
     typeof nextField === "string" ? nextField : undefined,
   );
   const next = safeNextPath(parsed.success ? parsed.data : undefined);
 
-  if (!(await formVerified(formData.get("challenge"), "google")))
-    fail(next, "oauth");
+  function fail(code: "unconfigured" | "oauth" | "challenge"): never {
+    redirect(
+      `/${page}?next=${encodeURIComponent(next)}&method=google&error=${code}`,
+    );
+  }
+
   if (!isGoogleSignInConfigured()) {
-    fail(next, "unconfigured");
+    fail("unconfigured");
+  }
+  if (!(await formVerified(formData.get("challenge"), "google"))) {
+    fail("challenge");
   }
 
   const env = getPublicEnv();
   const siteUrl = accountOrigin();
   const supabaseUrl = env.NEXT_PUBLIC_SUPABASE_URL;
   if (!siteUrl || !supabaseUrl) {
-    fail(next, "unconfigured");
+    fail("unconfigured");
   }
 
   const supabase = await createClient();
   const redirectTo = new URL("/auth/callback", siteUrl);
   redirectTo.searchParams.set("next", next);
+  redirectTo.searchParams.set("google", page);
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
       redirectTo: redirectTo.toString(),
+      scopes: "openid email profile",
       skipBrowserRedirect: true,
     },
   });
 
   if (error || !data.url) {
-    fail(next, "oauth");
+    fail("oauth");
   }
 
   let target: URL;
   try {
     target = new URL(data.url);
   } catch {
-    fail(next, "oauth");
+    fail("oauth");
   }
 
   let allowed: URL;
   try {
     allowed = new URL(supabaseUrl);
   } catch {
-    fail(next, "unconfigured");
+    fail("unconfigured");
   }
 
   if (target.origin !== allowed.origin) {
-    fail(next, "oauth");
+    fail("oauth");
   }
 
   redirect(target.toString());

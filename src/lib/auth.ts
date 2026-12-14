@@ -47,9 +47,9 @@ export function isSupabaseConfigured() {
   }
 }
 
-/** Public site URL plus Supabase publishable config. The OAuth callback route is separate. */
+/** Google sign-in requires explicit opt-in and public Supabase configuration. */
 export function isGoogleSignInConfigured() {
-  if(process.env.NEXT_PUBLIC_GOOGLE_SIGN_IN==="false")return false;
+  if (process.env.NEXT_PUBLIC_GOOGLE_SIGN_IN !== "true") return false;
   try {
     const env = getPublicEnv();
     return Boolean(

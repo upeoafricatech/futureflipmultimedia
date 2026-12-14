@@ -1,15 +1,13 @@
-import { FormChallenge } from "@/components/security/TurnstileField";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { GoogleIcon } from "@/components/icons/google";
 import { EmailSignUpForm } from "@/components/auth/email-auth-forms";
-import { AuthShell, authGoogleButtonClass } from "@/components/auth/auth-shell";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { GoogleAuthOption } from "@/components/auth/google-auth-option";
 import { CopyPageLink } from "../login/copy-page-link";
 import { accountOrigin } from "@/lib/env";
 import { getClaims, isGoogleSignInConfigured, safeNextPath } from "@/lib/auth";
 import { classFromNext } from "@/content/masterclass";
-import { startGoogleSignIn } from "../login/actions";
 
 export const metadata: Metadata = {
   title: "Join FutureFlip",
@@ -18,6 +16,15 @@ export const metadata: Metadata = {
 const IN_APP_BROWSER =
   /FBAN|FBAV|Instagram|TikTok|musical_ly|BytedanceWebview|; wv\)/;
 
+const SIGNUP_ERRORS: Record<string, string> = {
+  callback:
+    "Could not finish joining with Google. Try again in the browser where you started.",
+  challenge: "Complete the security check and try again.",
+  oauth: "Could not join with Google. Try again.",
+  unconfigured:
+    "Google sign-up is currently unavailable. You can still join with email.",
+};
+
 function firstParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
@@ -25,10 +32,19 @@ function firstParam(value: string | string[] | undefined) {
 export default async function SignUpPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string | string[] }>;
+  searchParams: Promise<{
+    next?: string | string[];
+    error?: string | string[];
+    method?: string | string[];
+  }>;
 }) {
   const params = await searchParams;
   const next = safeNextPath(firstParam(params.next));
+  const errorCode = firstParam(params.error);
+  const errorMessage =
+    errorCode && Object.hasOwn(SIGNUP_ERRORS, errorCode)
+      ? SIGNUP_ERRORS[errorCode]
+      : null;
   const selectedClass = classFromNext(next);
   const claims = await getClaims();
   if (claims?.sub) redirect(next);
@@ -36,6 +52,7 @@ export default async function SignUpPage({
   const headerStore = await headers();
   const inAppBrowser = IN_APP_BROWSER.test(headerStore.get("user-agent") ?? "");
   const googleReady = isGoogleSignInConfigured();
+  const googleSelected = googleReady && firstParam(params.method) === "google";
   const site = accountOrigin();
   const pageUrl = site
     ? new URL(`/signup?next=${encodeURIComponent(next)}`, site).toString()
@@ -62,30 +79,29 @@ export default async function SignUpPage({
           </p>
           <CopyPageLink url={pageUrl} />
         </section>
+      ) : googleSelected ? (
+        <GoogleAuthOption
+          entry="signup"
+          next={next}
+          enabled={googleReady}
+          selected
+        />
       ) : (
         <div className="space-y-6">
           <EmailSignUpForm next={next} variant="pl">
-            {googleReady ? (
-              <>
-                <div className="flex items-center gap-3 text-sm text-muted">
-                  <span className="h-px flex-1 bg-paper/15" />
-                  Or
-                  <span className="h-px flex-1 bg-paper/15" />
-                </div>
-
-                <form action={startGoogleSignIn} className="space-y-3">
-                  <FormChallenge action="google" theme="dark" />
-                  <input type="hidden" name="next" value={next} />
-                  <button type="submit" className={authGoogleButtonClass}>
-                    <GoogleIcon className="h-5 w-5" />
-                    Join with Google
-                  </button>
-                </form>
-              </>
-            ) : null}
+            <GoogleAuthOption
+              entry="signup"
+              next={next}
+              enabled={googleReady}
+            />
           </EmailSignUpForm>
         </div>
       )}
+      {errorMessage ? (
+        <p className="mt-4 text-sm text-on-air" role="alert">
+          {errorMessage}
+        </p>
+      ) : null}
     </AuthShell>
   );
 }

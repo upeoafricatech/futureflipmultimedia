@@ -1,15 +1,13 @@
-import { FormChallenge } from "@/components/security/TurnstileField";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { GoogleIcon } from "@/components/icons/google";
 import { EmailSignInForm } from "@/components/auth/email-auth-forms";
-import { AuthShell, authGoogleButtonClass } from "@/components/auth/auth-shell";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { GoogleAuthOption } from "@/components/auth/google-auth-option";
 import { CopyPageLink } from "./copy-page-link";
 import { accountOrigin } from "@/lib/env";
 import { getClaims, isGoogleSignInConfigured, safeNextPath } from "@/lib/auth";
 import { classFromNext } from "@/content/masterclass";
-import { startGoogleSignIn } from "./actions";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -23,8 +21,8 @@ const LOGIN_ERRORS: Record<string, string> = {
   callback:
     "This link could not sign you in. Try signing in again in the browser where you started.",
   unconfigured: "Sign-in is not fully configured on this server yet.",
-  oauth:
-    "Google sign-in did not start. Open this page in Chrome or Safari and try again.",
+  oauth: "Could not sign in with Google. Try again.",
+  challenge: "Complete the security check and try again.",
   forbidden: "This account cannot open the staff console.",
 };
 
@@ -49,6 +47,7 @@ export default async function LoginPage({
   searchParams: Promise<{
     next?: string | string[];
     error?: string | string[];
+    method?: string | string[];
   }>;
 }) {
   const params = await searchParams;
@@ -66,6 +65,7 @@ export default async function LoginPage({
   const headerStore = await headers();
   const inAppBrowser = IN_APP_BROWSER.test(headerStore.get("user-agent") ?? "");
   const googleReady = isGoogleSignInConfigured();
+  const googleSelected = googleReady && firstParam(params.method) === "google";
 
   return (
     <AuthShell
@@ -89,31 +89,17 @@ export default async function LoginPage({
           </p>
           <CopyPageLink url={loginPageUrl(next)} />
         </section>
+      ) : googleSelected ? (
+        <GoogleAuthOption
+          entry="login"
+          next={next}
+          enabled={googleReady}
+          selected
+        />
       ) : (
         <div className="space-y-6">
           <EmailSignInForm next={next} variant="pl" />
-
-          <div className="flex items-center gap-3 text-sm text-muted">
-            <span className="h-px flex-1 bg-paper/15" />
-            Or
-            <span className="h-px flex-1 bg-paper/15" />
-          </div>
-
-          {googleReady ? (
-            <form action={startGoogleSignIn} className="space-y-3">
-              <FormChallenge action="google" theme="dark" />
-              <input type="hidden" name="next" value={next} />
-              <button type="submit" className={authGoogleButtonClass}>
-                <GoogleIcon className="h-5 w-5" />
-                Sign in with Google
-              </button>
-            </form>
-          ) : (
-            <button type="button" className={authGoogleButtonClass} disabled>
-              <GoogleIcon className="h-5 w-5 opacity-60" />
-              Sign in with Google
-            </button>
-          )}
+          <GoogleAuthOption entry="login" next={next} enabled={googleReady} />
         </div>
       )}
 

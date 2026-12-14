@@ -20,7 +20,7 @@ The local file `env.vercel` is excluded from Git. Complete the three blank publi
 | NEXT_PUBLIC_SUPABASE_URL | Public HTTPS production project origin with no trailing slash |
 | NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Public key from the same project |
 | NEXT_PUBLIC_TURNSTILE_SITE_KEY | Public site key from the production Turnstile widget |
-| NEXT_PUBLIC_GOOGLE_SIGN_IN | Keep false until Google OAuth and redirects have been verified |
+| NEXT_PUBLIC_GOOGLE_SIGN_IN | Defaults to disabled. Set to `true` to enable member Google sign-up and sign-in once approved and the OAuth redirects are verified. |
 | TURNSTILE_HOSTNAMES | Comma-separated local or production hosts. Preview uses the exact VERCEL_URL automatically. Register the new hostname in Cloudflare after each Preview deployment. |
 | SUPABASE_SECRET_KEY | Sensitive. Required server key from the same project |
 | TURNSTILE_SECRET_KEY | Sensitive. Required matching Turnstile secret |
