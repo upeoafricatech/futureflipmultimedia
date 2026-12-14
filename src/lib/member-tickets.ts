@@ -34,6 +34,9 @@ export const memberTickets = cache(async (memberId: string) => {
       ...pass,
       event,
       ...status,
+      ...(pass.state === "rejected" && pass.issued_at
+        ? { label: "Refunded" }
+        : {}),
       ...(pass.checkout_mode && pass.state === "rejected"
         ? { label: "Checkout closed" }
         : {}),

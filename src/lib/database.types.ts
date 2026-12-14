@@ -1805,6 +1805,14 @@ export type Database = {
       class_materials:{Args:{p_class:string;p_editor:boolean};Returns:Json}
       change_class_material:{Args:{p_class:string;p_version:string|null;p_remove:string|null;p_file:string|null;p_label:string|null;p_extension:string|null;p_bytes:number|null};Returns:undefined}
       learning_report:{Args:never;Returns:Json}
+      payment_queue_count:{Args:never;Returns:number|null}
+      can_review_payments:{Args:never;Returns:boolean}
+      payment_reviewers:{Args:never;Returns:string[]}
+      set_payment_reviewer:{Args:{p_editor:string;p_enabled:boolean};Returns:undefined}
+      finance_list:{Args:{p_filter:Json;p_page:number};Returns:Json}
+      finance_decide:{Args:{p_code:string;p_revision:number;p_action:string;p_minor:number;p_reason:string;p_refund:string};Returns:Json}
+      payment_notifications:{Args:never;Returns:Json}
+      read_payment_notification:{Args:{p_id:string};Returns:boolean}
       partner_logos: {
         Args: never
         Returns: {id:string;name:string;url:string|null;logo_path:string|null}[]

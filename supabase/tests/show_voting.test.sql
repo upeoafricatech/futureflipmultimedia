@@ -1,4 +1,6 @@
 begin;
+-- Exercise the underlying domain rules in this transaction only. Finance tests cover the exposed permission boundary.
+grant execute on function public.review_vote(uuid,timestamptz,boolean) to authenticated;
 -- Transaction-local grant isolates the original business rules. verified_forms tests real API permissions.
 grant execute on function public.cast_vote(uuid,uuid,integer,text,text) to authenticated;
 create extension if not exists pgtap;

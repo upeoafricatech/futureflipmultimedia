@@ -51,7 +51,7 @@ const history = z.object({
       created: z.string(),
       title: z.string(),
       artist: z.string(),
-      status: z.enum(["counted", "pending", "rejected"]),
+      status: z.enum(["counted", "pending", "rejected", "refunded"]),
     }),
   ),
 });

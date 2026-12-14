@@ -1,7 +1,12 @@
+import { receiptCode } from "@/lib/customer-payments";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { PaymentPanel } from "@/components/billing/PaymentPanel";
-export default async function Payments() {
+export default async function Payments({
+  searchParams,
+}: {
+  searchParams: Promise<{ code?: string }>;
+}) {
   await requireUser("/dashboard/payments");
   return (
     <div className="space-y-6">
@@ -14,7 +19,10 @@ export default async function Payments() {
           Find guest payments
         </Link>
       </div>
-      <PaymentPanel guest={false} />
+      <PaymentPanel
+        code={receiptCode.safeParse((await searchParams).code).data}
+        guest={false}
+      />
     </div>
   );
 }

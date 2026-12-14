@@ -1,5 +1,5 @@
 import { PaymentMethod } from "@/components/billing/PaymentMethod";
-import { notifyGuest } from "@/lib/guest";
+import { canReview } from "../payments/data";
 import { AdminBtn } from "@/components/admin/ui";
 import { createClient } from "@/lib/console-supabase/server";
 import { getStaff } from "@/lib/cms";
@@ -11,28 +11,23 @@ import { formatEventWhen } from "@/components/events/utils";
 import type { Database } from "@/lib/database.types";
 import Link from "next/link";
 
-async function processPass(id: string, action: string) {
+async function processPass(id: string) {
   "use server";
   const staff = await getStaff();
-  if (
-    !staff ||
-    staff.role === "sales" ||
-    !z.uuid().safeParse(id).success ||
-    !z.enum(["approve", "reject", "checkin"]).safeParse(action).success
-  )
+  if (!staff || staff.role === "sales" || !z.uuid().safeParse(id).success)
     throw new Error("Not permitted");
   const db = await createClient();
   const { error } = await db.rpc("manage_event_pass", {
+    p_action: "checkin",
     p_pass: id,
-    p_action: action,
   });
   if (error) redirect("/console/ticket/" + id + "?error=1");
-  if (action !== "checkin") await notifyGuest("ticket", id);
+
   revalidatePath("/console/events", "layout");
   revalidatePath("/console/ticket/" + id);
   revalidatePath("/dashboard/tickets");
 }
-export function PassRow({
+export async function PassRow({
   pass: p,
   edit,
   scan = false,
@@ -57,7 +52,9 @@ export function PassRow({
                 ? "Awaiting Monime"
                 : p.state === "review"
                   ? "Payment review"
-                  : "Rejected"}
+                  : p.issued_at
+                    ? "Refunded"
+                    : "Rejected"}
         </span>
       </div>
       <p className="text-sm">
@@ -82,29 +79,16 @@ export function PassRow({
         </p>
       )}
       {p.checked_at && <p>{formatEventWhen(p.checked_at)}</p>}
-      {edit && p.state === "review" && (
-        <>
-          <p className="text-sm">
-            Check the amount and reference against your payment records before
-            confirming.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <form action={processPass.bind(null, p.id, "approve")}>
-              <AdminBtn type="submit">Confirm payment</AdminBtn>
-            </form>
-            <form action={processPass.bind(null, p.id, "reject")}>
-              <AdminBtn type="submit" variant="ghost">
-                Reject reference
-              </AdminBtn>
-            </form>
-          </div>
-        </>
+      {edit && p.state === "review" && (await canReview()) && (
+        <AdminBtn href={"/console/payments?source=" + p.id}>
+          Review payment
+        </AdminBtn>
       )}
       {edit &&
         !p.demo &&
         p.state === "issued" &&
         (scan ? (
-          <form action={processPass.bind(null, p.id, "checkin")}>
+          <form action={processPass.bind(null, p.id)}>
             <AdminBtn type="submit">
               {p.demo ? "Simulate check-in" : "Check in"}
             </AdminBtn>

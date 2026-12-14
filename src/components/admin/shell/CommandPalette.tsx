@@ -44,9 +44,11 @@ function matches(entry: Entry, q: string) {
 
 export function CommandPalette({
   owner,
+  reviewer,
   onClose,
 }: {
   owner: boolean;
+  reviewer: boolean;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -97,7 +99,10 @@ export function CommandPalette({
         label: "Pages",
         entries: PAGES.filter(
           (entry) =>
-            (owner || !entry.ownerOnly) && (!term || matches(entry, term)),
+            (owner ||
+              (!entry.ownerOnly &&
+                (entry.href !== "/console/payments" || reviewer))) &&
+            (!term || matches(entry, term)),
         ),
       },
       { label: "Records", entries: records },
@@ -108,7 +113,7 @@ export function CommandPalette({
         .slice(0, g)
         .reduce((sum, prev) => sum + prev.entries.length, 0),
     }));
-  }, [term, remote, hits, owner]);
+  }, [term, remote, hits, owner, reviewer]);
 
   const flat = sections.flatMap((s) => s.entries);
   const current = Math.min(active, Math.max(flat.length - 1, 0));

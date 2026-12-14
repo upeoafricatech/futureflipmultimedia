@@ -297,6 +297,7 @@ export function buildHome({
                 " · " +
                 {
                   counted: "Counted",
+                  refunded: "Refunded",
                   pending: "Under review",
                   rejected: "Rejected",
                 }[lastVote.status]

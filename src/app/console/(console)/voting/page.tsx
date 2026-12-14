@@ -1,9 +1,15 @@
+import { canReview } from "../payments/data";
+import { z } from "zod";
 import { createClient } from "@/lib/console-supabase/server";
 import { AdminPage, AdminBtn } from "@/components/admin/ui";
 import { boardSchema } from "@/lib/voting";
 import { schemas, slugSchema } from "@/lib/shows/schema";
 import { Voting } from "./voting";
-export default async function VotingPage() {
+export default async function VotingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ round?: string }>;
+}) {
   const db = await createClient();
   const [permission, board, pages, people, payments] = await Promise.all([
     db.rpc("can_edit"),
@@ -58,6 +64,8 @@ export default async function VotingPage() {
         <p role="alert">Unable to load voting data. Reload to try again.</p>
       ) : (
         <Voting
+          initial={z.uuid().safeParse((await searchParams).round).data}
+          reviewer={await canReview()}
           rounds={rounds.data}
           seasons={seasons}
           people={people.data}

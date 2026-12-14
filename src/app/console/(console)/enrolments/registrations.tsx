@@ -29,10 +29,14 @@ const tones: Record<string, PillTone> = {
 };
 const headers = ["Learner", "Masterclass", "Payment", "Status", "Registered"];
 export function Registrations({
+  reviewer,
+  owner,
   people,
   classes,
   filtered,
 }: {
+  reviewer: boolean;
+  owner: boolean;
   people: Enrollment[];
   classes: { id: string; title: string; status: string }[];
   filtered: boolean;
@@ -81,10 +85,18 @@ export function Registrations({
             )}
             {people.map((row) => {
               const course = courses.get(row.class_id);
-              const actions = availableActions(
+              const options = availableActions(
                 row.status,
                 row.amount,
                 course?.status,
+              );
+              const financial = options.some((a) =>
+                a === "refunded"
+                  ? owner
+                  : (a === "confirmed" || a === "rejected") && reviewer,
+              );
+              const actions = options.filter(
+                (a) => a === "admit" || a === "cancelled",
               );
               const expanded = open === row.id;
               const fee = feeLabel(row.amount, row.currency);
@@ -105,7 +117,7 @@ export function Registrations({
                       >
                         {expanded
                           ? "Close"
-                          : actions.length
+                          : actions.length || financial
                             ? "Quick edit"
                             : "View details"}
                       </button>
@@ -153,16 +165,25 @@ export function Registrations({
                           {row.reviewed_at && (
                             <p>Reviewed {formatDay(row.reviewed_at)}</p>
                           )}
-                          {!actions.length && (
+                          {!financial && !actions.length && (
                             <p>No changes available for this registration.</p>
                           )}
                         </div>
                         <div className="flex flex-wrap gap-2">
+                          {financial && (
+                            <AdminBtn
+                              href={"/console/payments?source=" + row.id}
+                            >
+                              {row.status === "confirmed"
+                                ? "View payment"
+                                : "Review payment"}
+                            </AdminBtn>
+                          )}
                           {actions.map((action) => (
                             <AdminBtn
                               key={action}
                               variant={
-                                action === "confirmed" || action === "admit"
+                                action === "admit"
                                   ? "primary"
                                   : action === "cancelled"
                                     ? "danger"

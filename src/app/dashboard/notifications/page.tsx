@@ -1,3 +1,5 @@
+import { states } from "@/lib/customer-payments";
+import { paymentInbox } from "@/lib/payment-inbox";
 import { RefreshSchedule } from "@/components/live/refresh";
 import { learningInbox, labels } from "@/lib/learning-inbox";
 import { NotificationRow } from "./notification-row";
@@ -13,6 +15,16 @@ import { Inbox } from "./inbox";
 export const metadata = { title: "Notifications" };
 const path = "/dashboard/notifications";
 
+async function readPayment(id: string) {
+  "use server";
+  await requireUser(path);
+  if (!z.uuid().safeParse(id).success) return false;
+  const { data } = await (
+    await createClient()
+  ).rpc("read_payment_notification", { p_id: id });
+  if (data) revalidatePath("/dashboard", "layout");
+  return !!data;
+}
 async function readClass(id: string) {
   "use server";
   await requireUser(path);
@@ -48,13 +60,47 @@ async function markRead(id: string, version: string) {
 
 export default async function Notifications() {
   const user = await requireUser(path);
-  const [events, updates] = await Promise.all([
+  const [events, updates, payments] = await Promise.all([
     eventInbox(user.sub).catch(() => null),
     learningInbox().catch(() => null),
+    paymentInbox().catch(() => null),
   ]);
   return (
     <Inbox events={events} markRead={markRead}>
       <RefreshSchedule />
+      {payments === null ? (
+        <p role="alert">Payment updates are unavailable.</p>
+      ) : (
+        payments.length > 0 && (
+          <section>
+            <h2 className="mb-3 text-lg font-semibold">Payments</h2>
+            <ul className="divide-y divide-line overflow-hidden rounded-media border border-line bg-paper">
+              {payments.map((p) => (
+                <NotificationRow
+                  key={p.id}
+                  id={p.id}
+                  version={p.stamp}
+                  title={p.title}
+                  kind={states[p.status]}
+                  unread={p.unread}
+                  markReadAction={readPayment}
+                >
+                  <p>
+                    {p.code} · {sessionTime(p.stamp)}
+                  </p>
+                  {p.reason && <p>{p.reason}</p>}
+                  <Link
+                    href={"/dashboard/payments?code=" + p.code}
+                    className="font-semibold text-brand-700"
+                  >
+                    View payment
+                  </Link>
+                </NotificationRow>
+              ))}
+            </ul>
+          </section>
+        )
+      )}
       {!updates ? (
         <p role="alert">Class updates are unavailable. Refresh to retry.</p>
       ) : (

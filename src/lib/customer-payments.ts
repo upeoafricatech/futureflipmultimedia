@@ -20,6 +20,7 @@ export const transactions = z.array(
     currency: z.string().regex(/^[A-Z]{3}$/),
     method: z.string().nullable(),
     reference: z.string().nullable(),
+    reason: z.string().nullable().optional(),
     status: z.enum([
       "due",
       "pending",

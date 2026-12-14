@@ -1,4 +1,6 @@
 begin;
+-- Exercise the underlying domain rules in this transaction only. Finance tests cover the exposed permission boundary.
+grant execute on function public.apply_enrollment(uuid,text,text) to authenticated;
 -- Transaction-local grant isolates the original business rules. verified_forms tests real API permissions.
 grant execute on function public.enroll_class(uuid,integer),public.submit_class_payment(uuid,text,text) to authenticated;
 create extension if not exists pgtap;
@@ -30,7 +32,7 @@ end $$;
 reset role;
 select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',true);
 set local role authenticated;
-select public.review_enrollment(id,'confirmed','submitted') from public.enrollments where class_id='20000000-0000-4000-8000-000000000001';
+select public.apply_enrollment(id,'confirmed','submitted') from public.enrollments where class_id='20000000-0000-4000-8000-000000000001';
 reset role;
 select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000004',true);
 set local role authenticated;
@@ -51,7 +53,7 @@ end $$;
 reset role;
 select set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',true);
 set local role authenticated;
-select public.review_enrollment(id,'refunded','confirmed') from public.enrollments where class_id='20000000-0000-4000-8000-000000000001' and status='confirmed';
+select public.apply_enrollment(id,'refunded','confirmed') from public.enrollments where class_id='20000000-0000-4000-8000-000000000001' and status='confirmed';
 select public.review_enrollment(id,'admit','waitlisted') from public.enrollments where class_id='20000000-0000-4000-8000-000000000001' and status='waitlisted';
 select is((select status from public.enrollments where member_id='20000000-0000-4000-8000-000000000009'),'pending','Admitting from waitlist requires payment');
 reset role;

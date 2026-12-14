@@ -59,7 +59,9 @@ export default async function VoteHistory({
                   ? "Vote counted"
                   : mine.status === "pending"
                     ? "Payment under review"
-                    : "Payment reference rejected"}
+                    : mine.status === "refunded"
+                      ? "Vote refunded"
+                      : "Payment reference rejected"}
               </h3>
               <p>
                 {c?.name} · {feeLabel(r.fee, r.currency)}{" "}

@@ -1,3 +1,4 @@
+import { canReview } from "./payments/data";
 import { CalendarDays, Plus, Receipt, Inbox } from "lucide-react";
 import { AdminBtn } from "@/components/admin/ui";
 import { ActivityChart } from "@/components/admin/overview/ActivityChart";
@@ -98,8 +99,14 @@ export default async function ConsoleOverviewPage() {
         <KpiCard
           label="Pending payments"
           value={data.pending}
-          trend="Class payments to review"
-          href="/console/enrolments?status=submitted"
+          trend={
+            (await canReview())
+              ? "Manual payments to review"
+              : "Restricted to reviewers"
+          }
+          href={
+            (await canReview()) ? "/console/payments?status=review" : "/console"
+          }
           icon={<Receipt className="size-4" />}
         />
         <KpiCard

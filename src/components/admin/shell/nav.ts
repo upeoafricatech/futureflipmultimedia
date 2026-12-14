@@ -1,4 +1,5 @@
 import {
+  ReceiptText,
   Tv,
   Radio,
   MicVocal,
@@ -33,8 +34,9 @@ export type NavItem = {
   href: string;
   label: string;
   icon: LucideIcon;
-  badge?: keyof DeskBadges;
+  badge?: Exclude<keyof DeskBadges, "reviewer">;
   ownerOnly?: boolean;
+  reviewerOnly?: boolean;
 };
 
 export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
@@ -59,7 +61,6 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         href: "/console/enrolments",
         label: "Enrolments",
         icon: BookOpen,
-        badge: "money",
       },
     ],
   },
@@ -78,6 +79,13 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: "Finance",
     items: [
+      {
+        href: "/console/payments",
+        label: "Payments",
+        icon: ReceiptText,
+        reviewerOnly: true,
+        badge: "money",
+      },
       {
         href: "/console/invoices",
         label: "Invoices",

@@ -1,3 +1,4 @@
+import { Reviewer } from "../payments/reviewer";
 import Link from "next/link";
 import { createClient } from "@/lib/console-supabase/server";
 import { AdminPage, AdminTable, Pill } from "@/components/admin/ui";
@@ -14,6 +15,9 @@ export default async function TeamPage() {
     .order("created_at");
   const members = data ?? [];
   const isOwner = me?.role === "owner";
+  const reviewers = isOwner
+    ? (await supabase.rpc("payment_reviewers")).data
+    : null;
   const owners = members.filter((m) => m.role === "owner").length;
 
   return (
@@ -26,10 +30,17 @@ export default async function TeamPage() {
           className="font-medium text-brand-600 hover:underline"
         >
           /console/login
-        </Link>. An owner must assign a role before they can enter the console.
+        </Link>
+        . An owner must assign a role before they can enter the console.
       </p>
       <AdminTable
-        headers={["Name", "Email", "Role", "Joined"]}
+        headers={[
+          "Name",
+          "Email",
+          "Role",
+          "Joined",
+          ...(isOwner ? ["Payments"] : []),
+        ]}
         empty="No staff yet."
         rows={members.map((row) => [
           <span key="name" className="font-medium text-ink-900">
@@ -57,6 +68,26 @@ export default async function TeamPage() {
           <span key="joined" className="whitespace-nowrap text-body">
             {formatDay(row.created_at)}
           </span>,
+          ...(isOwner
+            ? [
+                row.role === "editor" ? (
+                  reviewers ? (
+                    <Reviewer
+                      key="review"
+                      id={row.id}
+                      email={row.email}
+                      enabled={reviewers.includes(row.id)}
+                    />
+                  ) : (
+                    "Unavailable"
+                  )
+                ) : row.role === "owner" ? (
+                  "Owner"
+                ) : (
+                  "No access"
+                ),
+              ]
+            : []),
         ])}
       />
     </AdminPage>

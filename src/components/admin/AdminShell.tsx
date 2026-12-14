@@ -80,7 +80,10 @@ export function AdminShell({
   const owner = profile?.role === "owner";
   const groups = NAV_GROUPS.map((group) => ({
     ...group,
-    items: group.items.filter((item) => owner || !item.ownerOnly),
+    items: group.items.filter(
+      (item) =>
+        owner || (!item.ownerOnly && (!item.reviewerOnly || badges.reviewer)),
+    ),
   }));
 
   const home = "/console";
@@ -268,7 +271,11 @@ export function AdminShell({
         </div>
       ) : null}
       {cmdOpen ? (
-        <CommandPalette owner={owner} onClose={() => setCmdOpen(false)} />
+        <CommandPalette
+          reviewer={badges.reviewer}
+          owner={owner}
+          onClose={() => setCmdOpen(false)}
+        />
       ) : null}
     </div>
   );

@@ -29,13 +29,20 @@ type Payment = Pick<
 export function Voting({
   rounds,
   payments,
+  initial: initialRound,
+  reviewer,
   ...options
-}: Options & { rounds: Round[]; payments: Payment[] }) {
+}: Options & {
+  rounds: Round[];
+  payments: Payment[];
+  initial?: string;
+  reviewer: boolean;
+}) {
   const [initial, setInitial] = useState<Options["seasons"][number]>();
   const [editing, edit] = useState<Round | null | undefined>();
   const [show, filter] = useState("");
   const [query, search] = useState("");
-  const [selected, select] = useState("");
+  const [selected, select] = useState(initialRound ?? "");
   const list = rounds.filter(
     (r) =>
       (!show || r.show_slug === show) &&
@@ -146,7 +153,7 @@ export function Voting({
         const pending = payments.filter((v) => v.round_id === r.id);
         const active = selected === r.id;
         return (
-          <article key={r.id} className={panel}>
+          <article id={r.id} key={r.id} className={panel}>
             <div className="flex flex-wrap items-center gap-4 p-4 sm:p-5">
               <div className="min-w-40 flex-1">
                 <p className="text-xs font-medium text-brand-600">
@@ -184,6 +191,7 @@ export function Voting({
               <Details
                 round={r}
                 pending={pending}
+                reviewer={reviewer}
                 edit={() => {
                   edit(r);
                   window.scrollTo(0, 0);
@@ -199,10 +207,12 @@ export function Voting({
 function Details({
   round: r,
   pending,
+  reviewer,
   edit,
 }: {
   round: Round;
   pending: Payment[];
+  reviewer: boolean;
   edit: () => void;
 }) {
   const { busy, error, run } = useMutation();
@@ -305,34 +315,11 @@ function Details({
                 {sessionTime(p.created_at)} ·{" "}
                 {r.choices.find((c) => c.id === p.contestant_id)?.name}
               </div>
-              {[true, false].map((approve) => (
-                <AdminBtn
-                  key={String(approve)}
-                  variant={approve ? "primary" : "ghost"}
-                  disabled={busy}
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        approve
-                          ? "Payment received and verified?"
-                          : "Reject this payment reference?",
-                      )
-                    )
-                      run(() =>
-                        updateVoting({
-                          kind: "review",
-                          args: {
-                            p_id: p.id,
-                            p_time: p.created_at,
-                            p_approve: approve,
-                          },
-                        }),
-                      );
-                  }}
-                >
-                  {approve ? "Confirm payment" : "Reject"}
+              {reviewer && (
+                <AdminBtn href={"/console/payments?source=" + p.id}>
+                  Review payment
                 </AdminBtn>
-              ))}
+              )}
             </div>
           ))}
         </div>

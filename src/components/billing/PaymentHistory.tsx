@@ -33,7 +33,15 @@ const initial = {
   to: "",
 };
 const icons = { paid: ReceiptText, pending: Clock3, refunded: Undo2 };
-function Transaction({ row, guest }: { row: Payment; guest: boolean }) {
+function Transaction({
+  row,
+  guest,
+  selected,
+}: {
+  row: Payment;
+  guest: boolean;
+  selected: boolean;
+}) {
   const settled = row.status === "paid" || row.status === "refunded";
   const target = {
     class: "classes?session=",
@@ -41,7 +49,7 @@ function Transaction({ row, guest }: { row: Payment; guest: boolean }) {
     ticket: "tickets?ticket=",
   }[row.kind];
   return (
-    <details className="group">
+    <details open={selected || undefined} className="group">
       <summary className="grid min-h-20 cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 p-4 hover:bg-surface-2 sm:gap-5 sm:p-5">
         <span className="grid gap-1 wrap-anywhere">
           <span className="text-xs text-body">
@@ -92,6 +100,11 @@ function Transaction({ row, guest }: { row: Payment; guest: boolean }) {
               ),
           )}
         </dl>
+        {row.reason && (
+          <p className="wrap-anywhere">
+            <strong>Reason</strong> {row.reason}
+          </p>
+        )}
         {row.status === "review" && (
           <p>Your payment is being reviewed. Please don’t pay again.</p>
         )}
@@ -140,11 +153,13 @@ function Transaction({ row, guest }: { row: Payment; guest: boolean }) {
 export function PaymentHistory({
   rows,
   guest,
+  code,
 }: {
   rows: Payment[];
+  code?: string;
   guest: boolean;
 }) {
-  const [filters, set] = useState(initial),
+  const [filters, set] = useState({ ...initial, query: code ?? "" }),
     [limit, show] = useState(10);
   if (!rows.length)
     return (
@@ -305,7 +320,12 @@ export function PaymentHistory({
         </div>
         <div className="divide-y divide-line border-t border-line">
           {visible.slice(0, limit).map((row) => (
-            <Transaction key={row.code} row={row} guest={guest} />
+            <Transaction
+              selected={row.code === code}
+              key={row.code}
+              row={row}
+              guest={guest}
+            />
           ))}
           {!visible.length && (
             <p className="p-5 text-body">No matching payments.</p>

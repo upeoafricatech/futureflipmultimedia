@@ -94,7 +94,7 @@ async function persist(input: unknown) {
 
 const decision = z.object({
   p_id: z.uuid(),
-  p_action: z.enum(["confirmed", "rejected", "refunded", "admit", "cancelled"]),
+  p_action: z.enum(["admit", "cancelled"]),
   p_status: z.enum([
     "submitted",
     "pending",
@@ -111,7 +111,7 @@ export async function reviewEnrollment(input: unknown) {
     return error.code === "P0001"
       ? error.message
       : "Could not update enrolment.";
-  if (args.p_action === "refunded" || args.p_action === "cancelled")
+  if (args.p_action === "cancelled")
     await revokeLiveAccess({ enrollment: args.p_id });
   for (const path of [
     "/console",

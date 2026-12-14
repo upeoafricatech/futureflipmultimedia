@@ -1,3 +1,4 @@
+import { paymentInbox } from "@/lib/payment-inbox";
 import { learningInbox } from "@/lib/learning-inbox";
 import { memberName } from "./member-name";
 import { memberTickets } from "@/lib/member-tickets";
@@ -15,12 +16,14 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const user = await requireUser("/dashboard");
-  const [profile, notifications, tickets, updates] = await Promise.all([
-    getOwnProfile(),
-    eventInbox(user.sub).catch(() => null),
-    memberTickets(user.sub).catch(() => null),
-    learningInbox().catch(() => null),
-  ]);
+  const [profile, notifications, tickets, updates, payments] =
+    await Promise.all([
+      getOwnProfile(),
+      eventInbox(user.sub).catch(() => null),
+      memberTickets(user.sub).catch(() => null),
+      learningInbox().catch(() => null),
+      paymentInbox().catch(() => null),
+    ]);
   const active = tickets?.filter((t) => t.active);
   const ends = active?.flatMap((t) =>
     t.event.ends_at ? [Date.parse(t.event.ends_at)] : [],
@@ -34,8 +37,11 @@ export default async function DashboardLayout({
         "Member"
       }
       unread={
-        [...(notifications ?? []), ...(updates ?? [])].filter((e) => e.unread)
-          .length
+        [
+          ...(notifications ?? []),
+          ...(updates ?? []),
+          ...(payments ?? []),
+        ].filter((e) => e.unread).length
       }
       tickets={active?.length}
       expiry={ends?.length ? Math.min(...ends) : undefined}

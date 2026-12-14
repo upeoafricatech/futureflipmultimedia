@@ -1,3 +1,4 @@
+import { canReview, loadPayments } from "@/app/console/(console)/payments/data";
 import { createClient } from "@/lib/console-supabase/server";
 import { z } from "zod";
 import { services as serviceCatalog } from "@/lib/services";
@@ -31,6 +32,7 @@ export function slaBreached(
 export type DeskBadges = {
   inbox: number;
   money: number;
+  reviewer: boolean;
   invoices: number;
   notices: number;
 };
@@ -42,10 +44,7 @@ export async function getDeskBadges(): Promise<DeskBadges> {
       .from("leads")
       .select("id", { count: "exact", head: true })
       .eq("status", "new"),
-    supabase
-      .from("enrollments")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "submitted"),
+    supabase.rpc("payment_queue_count"),
     supabase
       .from("invoices")
       .select("id", { count: "exact", head: true })
@@ -57,7 +56,8 @@ export async function getDeskBadges(): Promise<DeskBadges> {
   ]);
   return {
     inbox: inbox.count ?? 0,
-    money: submissions.count ?? 0,
+    money: submissions.data ?? 0,
+    reviewer: submissions.data != null,
     invoices: unpaidInvoices.count ?? 0,
     notices: notices.count ?? 0,
   };
@@ -120,8 +120,8 @@ export async function getOverview() {
         count: "exact",
       })
       .is("deleted_at", null)
-      .lte("published_at",iso)
-      .eq("cancelled",false)
+      .lte("published_at", iso)
+      .eq("cancelled", false)
       .gte("starts_at", iso)
       .order("starts_at")
       .limit(3),
@@ -136,12 +136,15 @@ export async function getOverview() {
       .eq("status", "new")
       .order("created_at")
       .limit(3),
-    db
-      .from("enrollments")
-      .select("id,member_name,created_at", { count: "exact" })
-      .eq("status", "submitted")
-      .order("created_at")
-      .limit(3),
+    (async () => {
+      if (!(await canReview())) return { data: [], count: 0, error: null };
+      const payments = await loadPayments({ status: "review" }, 1);
+      return {
+        data: payments?.rows.slice(0, 3) ?? [],
+        count: payments?.count ?? 0,
+        error: payments ? null : true,
+      };
+    })(),
     db
       .from("articles")
       .select("id", { count: "exact", head: true })
@@ -239,11 +242,11 @@ export async function getOverview() {
     })),
     ...(pending.data ?? []).map((o) => ({
       kind: "payment" as const,
-      id: o.id,
-      who: o.member_name,
-      what: "Masterclass payment",
-      when: o.created_at,
-      href: "/console/enrolments?status=submitted",
+      id: o.code,
+      who: o.customer || o.email || o.code,
+      what: o.title,
+      when: o.created,
+      href: "/console/payments?code=" + o.code,
       action: "Review",
     })),
   ].sort((a, b) => Date.parse(a.when) - Date.parse(b.when));

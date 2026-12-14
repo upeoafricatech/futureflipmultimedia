@@ -194,11 +194,21 @@ export default async function Tickets({
                   Payment for {info.title} is under review. Your receipt will
                   appear here once confirmed.
                 </p>
+              ) : selected.state === "rejected" && selected.issued_at ? (
+                <p>This ticket was refunded and cannot be used for entry.</p>
               ) : selected.state === "rejected" && selected.checkout_mode ? (
                 <p>Checkout closed. Return to the event to start again.</p>
               ) : selected.state === "rejected" ? (
                 <p>
-                  Payment declined. Check your reference before booking again.
+                  Payment declined. Check your reference before booking again.{" "}
+                  {"slug" in info && typeof info.slug === "string" && (
+                    <Link
+                      className="font-semibold text-brand-700 underline"
+                      href={"/events/" + info.slug + "#tickets"}
+                    >
+                      Return to tickets
+                    </Link>
+                  )}
                 </p>
               ) : (
                 <Receipt

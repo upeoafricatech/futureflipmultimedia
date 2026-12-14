@@ -1,4 +1,6 @@
 begin;
+-- Exercise the underlying domain rules in this transaction only. Finance tests cover the exposed permission boundary.
+grant execute on function public.apply_enrollment(uuid,text,text) to authenticated;
 create extension if not exists pgtap;
 select plan(11);
 select ok((select count(*)=3 from public.partners where slug in ('slik-tv','epic-radio-99-3-fm','orange-money')),'Public partners seeded');
@@ -19,7 +21,7 @@ update public.console_profiles set role='sales' where id='bf140000-0000-4000-800
 update public.console_profiles set role='editor' where id='bf140000-0000-4000-8000-000000000002';
 set local role authenticated;
 set local request.jwt.claim.sub='bf140000-0000-4000-8000-000000000002';
-select public.review_enrollment('bf140000-0000-4000-8000-000000000005','confirmed','submitted');
+select public.apply_enrollment('bf140000-0000-4000-8000-000000000005','confirmed','submitted');
 insert into public.partners(name,slug) values('Test','audit-qa');
 update public.partners set name='Updated partner',blurb='private text' where slug='audit-qa';
 update public.partners set name=name where slug='audit-qa';

@@ -1,4 +1,6 @@
 begin;
+-- Exercise the underlying domain rules in this transaction only. Finance tests cover the exposed permission boundary.
+grant execute on function public.apply_enrollment(uuid,text,text) to authenticated;
 create extension if not exists pgtap;
 select plan(3);
 select ok(not has_function_privilege('anon','public.learning_dashboard()','execute') and
@@ -89,15 +91,15 @@ begin
  select value into strict j from jsonb_array_elements(public.learning_dashboard()) where value->>'id'=c::text;
  if j#>>'{lessons,0,videoId}' is not null then raise exception 'unreviewed';end if;
  perform set_config('request.jwt.claim.sub',editor::text,true);
- perform public.review_enrollment(e,'confirmed','submitted');
+ perform public.apply_enrollment(e,'confirmed','submitted');
  perform set_config('request.jwt.claim.sub',a::text,true);
  select value into strict j from jsonb_array_elements(public.learning_dashboard()) where value->>'id'=c::text;
  if j#>>'{lessons,0,notes}' is distinct from 'Restricted' then raise exception 'paid access';end if;
  v:=(j#>>'{lessons,0,version}')::uuid;
  perform public.save_lesson_progress(c,v,20,null,null);
  perform set_config('request.jwt.claim.sub',editor::text,true);
- perform public.review_enrollment(e,'refunded','confirmed');
- perform public.review_enrollment((select id from public.enrollments where member_id=b and class_id=c),'admit','waitlisted');
+ perform public.apply_enrollment(e,'refunded','confirmed');
+ perform public.apply_enrollment((select id from public.enrollments where member_id=b and class_id=c),'admit','waitlisted');
  perform set_config('request.jwt.claim.sub',a::text,true);
  select value into strict j from jsonb_array_elements(public.learning_dashboard()) where value->>'id'=c::text;
  if j#>>'{lessons,0,notes}' is not null then raise exception 'refund leak';end if;

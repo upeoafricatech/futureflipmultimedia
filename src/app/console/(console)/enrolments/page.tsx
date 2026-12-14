@@ -1,3 +1,4 @@
+import { canReview } from "../payments/data";
 import { z } from "zod";
 import {
   AdminPage,
@@ -11,6 +12,7 @@ import { Registrations } from "./registrations";
 import { statuses } from "./decisions";
 
 const filters = z.object({
+  record: z.uuid().catch(""),
   class: z.uuid().catch(""),
   status: z.enum(Object.keys(statuses)).catch(""),
   q: z.string().catch(""),
@@ -35,10 +37,17 @@ export default async function Enrolments({
         </p>
       </AdminPage>
     );
-  const { class: id, status, q: raw, page } = filters.parse(await searchParams);
+  const {
+    record,
+    class: id,
+    status,
+    q: raw,
+    page,
+  } = filters.parse(await searchParams);
   const q = cleanQuery(raw);
   const offset = (page - 1) * size;
   let request = db.from("enrollments").select("*", { count: "exact" });
+  if (record) request = request.eq("id", record);
   if (id) request = request.eq("class_id", id);
   if (status) request = request.eq("status", status);
   if (q)
@@ -119,6 +128,8 @@ export default async function Enrolments({
           )}
         </form>
         <Registrations
+          reviewer={await canReview()}
+          owner={(await db.rpc("is_owner")).data === true}
           key={href(status, page)}
           people={people.data}
           classes={classes.data}

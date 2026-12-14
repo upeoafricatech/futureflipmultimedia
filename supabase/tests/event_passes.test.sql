@@ -1,4 +1,6 @@
 begin;
+-- Exercise the underlying domain rules in this transaction only. Finance tests cover the exposed permission boundary.
+grant execute on function public.apply_event_pass(uuid,text) to authenticated;
 -- Transaction-local grant isolates the original business rules. verified_forms tests real API permissions.
 grant execute on function public.book_event_pass(uuid,uuid,numeric,text,text) to authenticated;
 create extension if not exists pgtap;
@@ -31,7 +33,7 @@ begin
  begin perform public.book_event_pass(ev,vip,50,'test-1455','Cash');raise exception 'Unknown method';exception when others then if sqlerrm<>'method' then raise;end if;end;
  code:=public.book_event_pass(ev,vip,50,'test-1455','Afrimoney');
  if not exists(select from public.event_passes where id=code and payment_method='Afrimoney' and state='review' and issued_at is null) then raise exception 'Wrong paid state';end if;
- begin perform public.manage_event_pass(code,'approve');raise exception 'Member approval';exception when others then if sqlerrm<>'forbidden' then raise;end if;end;
+ begin perform public.apply_event_pass(code,'approve');raise exception 'Member approval';exception when others then if sqlerrm<>'forbidden' then raise;end if;end;
  perform set_config('test.code',code::text,true);
  code:=public.book_event_pass(ev,free,0);
  if not exists(select from public.event_passes where id=code and state='issued') or public.book_event_pass(ev,free,0)<>code then raise exception 'Free or duplicate';end if;
@@ -43,7 +45,7 @@ do $$ begin
 end $$;
 set local request.jwt.claim.sub='40000000-0000-4000-8000-000000001453';
 do $$ declare code uuid:=current_setting('test.code')::uuid;begin
- perform public.manage_event_pass(code,'approve');
+ perform public.apply_event_pass(code,'approve');
  perform public.manage_event_pass(code,'checkin');
  begin perform public.manage_event_pass(code,'checkin');raise exception 'Re-entry';exception when others then if sqlerrm<>'unavailable' then raise;end if;end;
 end $$;

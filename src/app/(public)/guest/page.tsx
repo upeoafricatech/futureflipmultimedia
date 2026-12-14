@@ -158,7 +158,9 @@ export default async function Guest({
                   {vote.artist} ·{" "}
                   {vote.status === "pending"
                     ? "Payment under review"
-                    : "Vote counted"}
+                    : vote.status === "refunded"
+                      ? "Vote refunded"
+                      : "Vote counted"}
                 </p>
               ) : round && phase(round) === "Open" && choice?.photo ? (
                 <Confirmation
@@ -265,7 +267,10 @@ function History({
               <summary className="cursor-pointer font-semibold">
                 {t.title} · {t.tier}
                 <span className="block text-sm text-brand-700">
-                  {status.label} · {ticketReference(t.id)}
+                  {!t.demo && t.state === "rejected" && t.issued
+                    ? "Refunded"
+                    : status.label}{" "}
+                  · {ticketReference(t.id)}
                 </span>
               </summary>
               <p className="my-3">
@@ -321,7 +326,9 @@ function History({
                 ? "Vote counted"
                 : v.status === "pending"
                   ? "Payment under review"
-                  : "Payment declined"}
+                  : v.status === "refunded"
+                    ? "Vote refunded"
+                    : "Payment declined"}
             </p>
             {v.status === "rejected" && (
               <Link

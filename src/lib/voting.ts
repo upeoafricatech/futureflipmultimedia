@@ -80,7 +80,7 @@ export type Ballot = {
   contestant_id: string;
   voter_id: string;
   created_at: string;
-  status: "pending" | "counted" | "rejected";
+  status: "pending" | "counted" | "rejected" | "refunded";
   method: string | null;
   reference: string | null;
   reviewed_at: string | null;
