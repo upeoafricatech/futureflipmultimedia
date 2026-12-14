@@ -1,3 +1,4 @@
+import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import {
   AudiomackIcon,
@@ -184,7 +185,20 @@ export function SiteFooter() {
         <p className="mt-8 text-center text-xs font-semibold tracking-[0.18em] text-paper/70 uppercase">
           © FutureFlip Multimedia {year}
         </p>
-        <p className="mt-6 text-center text-4xl font-bold tracking-tight text-paper md:text-5xl">
+        <p className="mt-1 text-center text-sm text-muted">
+          {"Built By: "}
+          <a
+            href="https://www.upeoafricatechnologies.co.ke/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-1 font-semibold text-paper underline-offset-4 hover:text-upeo-orange focus-visible:text-upeo-orange"
+          >
+            <span className="underline">Upeo Africa Tech</span>
+            <ExternalLink aria-hidden="true" className="size-3.5" />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </p>
+        <p className="mt-2 text-center text-4xl font-bold tracking-tight text-paper md:text-5xl">
           FutureFlip
         </p>
       </div>
