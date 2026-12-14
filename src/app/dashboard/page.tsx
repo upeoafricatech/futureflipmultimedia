@@ -1,14 +1,12 @@
-import { learningInbox } from "@/lib/learning-inbox";
-import { schedule } from "@/lib/live";
+import { paymentInbox } from "@/lib/payment-inbox";
+import { memberUpdates, memberAgenda, reminderInbox } from "./schedule-data";
+
 import { courseList, progress, learningLink } from "@/lib/learning";
 import { interestList } from "./profile/schema";
 import { memberName } from "./member-name";
 import { masterclassTopic } from "@/content/masterclass";
 import { getOwnProfile, requireUser } from "@/lib/auth";
-import { eventInbox, scheduleTime } from "@/lib/events";
-import { memberTickets } from "@/lib/member-tickets";
 import { createClient } from "@/lib/supabase/server";
-import { publicRounds } from "@/lib/voting-server";
 import { buildHome } from "./overview";
 import { MemberHome } from "./member-home";
 
@@ -29,38 +27,20 @@ export default async function DashboardPage({
     topic ? "/dashboard?class=" + topic.slug : "/dashboard",
   );
   const db = await createClient();
-  const [
-    profile,
-    classes,
-    registrations,
-    rounds,
-    votes,
-    tickets,
-    events,
-    learning,
-    live,
-    updates,
-  ] = await Promise.all([
-    getOwnProfile(),
-    db.rpc("available_classes"),
-    db.from("enrollments").select("class_id,status").eq("member_id", user.sub),
-    publicRounds().catch(() => null),
-    db
-      .from("votes")
-      .select("round_id,status,contestant_id")
-      .eq("voter_id", user.sub)
-      .order("created_at", { ascending: false }),
-    memberTickets(user.sub).catch(() => null),
-    eventInbox(user.sub).catch(() => null),
-    db.rpc("learning_dashboard"),
-    db.rpc("live_schedule", { p_class: null, p_editor: false }),
-    learningInbox().catch(() => null),
-  ]);
+  const [profile, input, learning, updates, reminders, payments] =
+    await Promise.all([
+      getOwnProfile(),
+      memberAgenda(user.sub),
+      db.rpc("learning_dashboard"),
+      memberUpdates(user.sub),
+      reminderInbox(user.sub),
+      paymentInbox().catch(() => null),
+    ]);
   const resume = courseList
     .safeParse(learning.data)
     .data?.flatMap((course) => {
       const { next, remaining, done, total } = progress(course);
-      const title = classes.data?.find((c) => c.id === course.id)?.title;
+      const title = input.classes?.find((c) => c.id === course.id)?.title;
       const recent = Math.max(
         0,
         ...course.lessons.map((l) => (l.updated ? Date.parse(l.updated) : 0)),
@@ -80,17 +60,13 @@ export default async function DashboardPage({
     })
     .sort((a, b) => b.recent - a.recent)[0];
   const home = buildHome({
-    classUnread: updates?.filter((u) => u.unread).length,
-    schedule: schedule.safeParse(live.data).data,
+    ...input,
     resume,
-    now: scheduleTime(),
     topic,
-    classes: classes.data,
-    registrations: registrations.data,
-    rounds,
-    votes: votes.data,
-    tickets,
-    events,
+    classUnread:
+      (payments?.filter((p) => p.unread).length ?? 0) +
+      (updates?.filter((u) => u.unread).length ?? 0) +
+      (reminders?.due.filter((u) => u.unread).length ?? 0),
   });
   return (
     <MemberHome

@@ -1,5 +1,6 @@
+import { memberUpdates, reminderInbox } from "./schedule-data";
 import { paymentInbox } from "@/lib/payment-inbox";
-import { learningInbox } from "@/lib/learning-inbox";
+
 import { memberName } from "./member-name";
 import { memberTickets } from "@/lib/member-tickets";
 import { eventInbox } from "@/lib/events";
@@ -16,18 +17,20 @@ export default async function DashboardLayout({
   children: React.ReactNode;
 }) {
   const user = await requireUser("/dashboard");
-  const [profile, notifications, tickets, updates, payments] =
+  const [profile, notifications, tickets, updates, payments, reminders] =
     await Promise.all([
       getOwnProfile(),
       eventInbox(user.sub).catch(() => null),
       memberTickets(user.sub).catch(() => null),
-      learningInbox().catch(() => null),
+      memberUpdates(user.sub),
       paymentInbox().catch(() => null),
+      reminderInbox(user.sub),
     ]);
   const active = tickets?.filter((t) => t.active);
-  const ends = active?.flatMap((t) =>
+  const ends = (active ?? []).flatMap((t) =>
     t.event.ends_at ? [Date.parse(t.event.ends_at)] : [],
   );
+  if (reminders?.next) ends.push(reminders.next);
   return (
     <MemberShell
       photo={profile?.photo}
@@ -41,6 +44,7 @@ export default async function DashboardLayout({
           ...(notifications ?? []),
           ...(updates ?? []),
           ...(payments ?? []),
+          ...(reminders?.due ?? []),
         ].filter((e) => e.unread).length
       }
       tickets={active?.length}

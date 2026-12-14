@@ -2,6 +2,7 @@
 import { useId, useState, useTransition, type ReactNode } from "react";
 import { ChevronDown, CheckCheck, LoaderCircle } from "lucide-react";
 import { rowLayout } from "./layout-styles";
+import { useLocalZone } from "../local-time";
 import { EVENT_TZ } from "@/components/events/utils";
 
 const format = new Intl.DateTimeFormat("en-GB", {
@@ -13,6 +14,7 @@ const format = new Intl.DateTimeFormat("en-GB", {
 export function NotificationRow({
   id,
   version,
+  localDate,
   title,
   unread,
   kind,
@@ -21,6 +23,7 @@ export function NotificationRow({
 }: {
   id: string;
   version: string;
+  localDate?: string;
   title: string;
   unread: boolean;
   kind: string;
@@ -42,8 +45,18 @@ export function NotificationRow({
       }
     });
   }
+  const zone = useLocalZone();
   const date = (
-    <time dateTime={version}>{format.format(new Date(version))}</time>
+    <time dateTime={localDate ?? version}>
+      {localDate
+        ? new Date(localDate).toLocaleDateString("en-GB", {
+            timeZone: zone,
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          })
+        : format.format(new Date(version))}
+    </time>
   );
   return (
     <li>

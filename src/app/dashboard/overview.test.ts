@@ -144,3 +144,34 @@ it("includes class reminders in the member notification count", () => {
     "2 unread updates",
   );
 });
+
+it("sorts all dates before the home preview and keeps repeated lessons distinct", () => {
+  const slots = ["a", "b"].map((id, i) => ({
+    id,
+    classId: live.id,
+    start: new Date(now + (i + 5) * 3600000).toISOString(),
+    status: "scheduled" as const,
+    title: "Studio",
+  }));
+  const events = [4, 3, 2, 1].map((i) => ({
+    id: String(i),
+    slug: "event-" + i,
+    title: "Show",
+    starts_at: new Date(now + i * 3600000).toISOString(),
+    ticket_demo: false,
+    unread: false,
+    cancelled: false,
+  }));
+  expect(
+    buildHome({ ...enrolled, events, schedule: slots }).agenda.map(
+      (e) => e.target,
+    ),
+  ).toEqual(["1", "2", "3", "4", "a", "b"]);
+  expect(
+    buildHome({
+      ...enrolled,
+      events: events.map((e) => ({ ...e, cancelled: true })),
+      schedule: slots.map((s) => ({ ...s, status: "cancelled" })),
+    }).agenda,
+  ).toHaveLength(0);
+});

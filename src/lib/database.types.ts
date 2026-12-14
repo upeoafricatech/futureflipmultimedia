@@ -428,6 +428,12 @@ export type Database = {
         Update: never
         Relationships: []
       }
+      schedule_reminders: {
+        Row:{member_id:string;kind:string;target:string;minutes:number;read_for:number|null}
+        Insert:{member_id:string;kind:string;target:string;minutes:number;read_for?:number|null}
+        Update:{minutes?:number;read_for?:number|null}
+        Relationships:[]
+      }
       event_reads: {
         Row: {member_id:string;event_id:string;version:string}
         Insert: {member_id?:string;event_id:string;version:string}

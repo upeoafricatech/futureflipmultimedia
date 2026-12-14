@@ -6,8 +6,10 @@ import { phase, shows, type Round, type Ballot } from "@/lib/voting";
 import type { MemberTicket } from "@/lib/member-tickets";
 
 type Input = {
+  liveUnavailable?: boolean;
   classUnread?: number;
-  schedule?: Pick<Slot, "classId" | "start" | "title" | "status">[];
+  schedule?: (Pick<Slot, "classId" | "start" | "title" | "status"> &
+    Partial<Pick<Slot, "id" | "end">>)[];
   resume?: Pick<Feature, "title" | "href" | "detail">;
   now: number;
   topic?: MasterclassTopic | null;
@@ -43,6 +45,8 @@ type Input = {
         cancelled: boolean;
         ticket_demo: boolean;
         cover_path?: string | null;
+        ends_at?: string | null;
+        venue?: string | null;
         unread: boolean;
       }[]
     | null;
@@ -56,7 +60,12 @@ type Feature = {
   starts?: string;
   play?: boolean;
 };
-type Entry = {
+export type Entry = {
+  course?: string;
+  kind: "event" | "class" | "vote";
+  target: string;
+  end?: string | null;
+  venue?: string | null;
   demo?: boolean;
   cover?: string | null;
   title: string;
@@ -78,6 +87,7 @@ const states: Record<string, string> = {
 };
 
 export function buildHome({
+  liveUnavailable = false,
   classUnread = 0,
   now,
   schedule,
@@ -105,6 +115,8 @@ export function buildHome({
       .filter((c) => c.format === "live" && c.starts_at)
       .map((c) => ({
         classId: c.id,
+        id: undefined,
+        end: undefined,
         start: c.starts_at!,
         title: c.title,
         status: "scheduled",
@@ -118,21 +130,37 @@ export function buildHome({
     )
     .map((t) => ({
       id: t.classId,
+      slot: t.id,
+      end: t.end,
       title: t.title,
       starts_at: t.start,
       status: t.status,
     }))
     .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
   const sessions = times.filter((t) => Date.parse(t.starts_at) >= now);
-  for (const c of sessions)
+  for (const c of times.filter(
+    (t) =>
+      Date.parse(t.starts_at) >= now ||
+      (t.status === "live" && (!t.end || Date.parse(t.end) > now)),
+  ))
     agenda.push({
+      kind: "class",
+      course: c.id,
+      target: c.slot ?? c.id,
+      end: c.end,
       time: c.starts_at,
       title: c.title,
-      detail: "Confirmed class",
+      detail:
+        c.status === "live" && Date.parse(c.starts_at) <= now
+          ? "Live now"
+          : "Confirmed class",
       href: liveLink(c.id),
     });
   const ready = times.find(
-    (t) => t.status === "live" && Date.parse(t.starts_at) <= now,
+    (t) =>
+      t.status === "live" &&
+      (!t.end || Date.parse(t.end) > now) &&
+      Date.parse(t.starts_at) <= now,
   );
   const lesson = ready ?? sessions[0];
   const action = current.find((c) =>
@@ -146,6 +174,10 @@ export function buildHome({
   const ticketLink = (id: string) => "/dashboard/tickets?ticket=" + id;
   for (const t of ticketByEvent.values())
     agenda.push({
+      kind: "event",
+      target: t.event_id,
+      end: t.event.ends_at,
+      venue: t.event.venue,
       time: t.event.starts_at,
       cover: t.event.cover_path,
       title: t.event.title,
@@ -157,23 +189,23 @@ export function buildHome({
     .sort((a, b) => Date.parse(a.closes_at) - Date.parse(b.closes_at));
   const voted = new Map(votes?.map((v) => [v.round_id, v.status]));
   const available = open.filter((r) => votes && !voted.has(r.id));
-  for (const r of open)
+  for (const r of available)
     agenda.push({
+      kind: "vote",
+      target: r.id,
       time: r.closes_at,
       title: r.title,
       detail: "Voting closes",
       href: "/vote/" + r.id,
     });
-  const featured = agenda
-    .sort(byTime)
-    .find(
-      (item) =>
-        !item.href.startsWith("/vote/") ||
-        available.some((r) => item.href === "/vote/" + r.id),
-    );
+  const featured = agenda.sort(byTime)[0];
   for (const e of events ?? []) {
     if (e.starts_at && !e.cancelled && !ticketByEvent.has(e.id))
       agenda.push({
+        kind: "event",
+        target: e.id,
+        end: e.ends_at,
+        venue: e.venue,
         time: e.starts_at,
         demo: e.ticket_demo,
         cover: e.cover_path,
@@ -270,7 +302,7 @@ export function buildHome({
       : undefined;
   return {
     feature,
-    agenda: agenda.slice(0, 4).sort(byTime),
+    agenda: agenda.sort(byTime),
     activity: [
       {
         title: "Masterclasses",
@@ -327,7 +359,13 @@ export function buildHome({
       },
     ],
     agendaIncomplete:
-      !events || !rounds || !classes || !registrations || !tickets,
+      liveUnavailable ||
+      !events ||
+      !rounds ||
+      !votes ||
+      !classes ||
+      !registrations ||
+      !tickets,
   };
 }
 export type Home = ReturnType<typeof buildHome>;

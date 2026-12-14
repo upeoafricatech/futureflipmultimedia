@@ -1,3 +1,4 @@
+import { MemberSchedule } from "../member-schedule";
 import { MemberHelp } from "../member-help";
 import { MediaPage } from "../_media/page-content";
 import { notFound, redirect } from "next/navigation";
@@ -5,7 +6,6 @@ import { requireUser } from "@/lib/auth";
 
 const sections = new Map(
   Object.entries({
-    schedule: "Schedule",
     certificates: "Certificates",
     support: "My support",
     help: "Help",
@@ -17,6 +17,7 @@ export default async function Section({
   params: Promise<{ section: string }>;
 }) {
   const { section } = await params;
+  if (section === "schedule") return <MemberSchedule />;
   if (section === "music") redirect("/dashboard/watch");
   if (section === "watch" || section === "library")
     return <MediaPage section={section} />;

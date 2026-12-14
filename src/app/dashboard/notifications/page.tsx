@@ -1,7 +1,11 @@
+import { LocalTime } from "../local-time";
+import { memberUpdates, reminderInbox } from "../schedule-data";
+import { readReminder } from "../reminder-actions";
+import { key } from "../reminders";
 import { states } from "@/lib/customer-payments";
 import { paymentInbox } from "@/lib/payment-inbox";
 import { RefreshSchedule } from "@/components/live/refresh";
-import { learningInbox, labels } from "@/lib/learning-inbox";
+import { labels } from "@/lib/learning-inbox";
 import { NotificationRow } from "./notification-row";
 import { sessionTime } from "@/lib/programmes";
 import Link from "next/link";
@@ -60,14 +64,55 @@ async function markRead(id: string, version: string) {
 
 export default async function Notifications() {
   const user = await requireUser(path);
-  const [events, updates, payments] = await Promise.all([
+  const [events, updates, payments, reminders] = await Promise.all([
     eventInbox(user.sub).catch(() => null),
-    learningInbox().catch(() => null),
+    memberUpdates(user.sub),
     paymentInbox().catch(() => null),
+    reminderInbox(user.sub),
   ]);
   return (
     <Inbox events={events} markRead={markRead}>
       <RefreshSchedule />
+      <section>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">Reminders</h2>
+          <Link
+            href="/dashboard/schedule"
+            className="py-3 text-sm font-semibold text-brand-700 hover:underline"
+          >
+            My schedule
+          </Link>
+        </div>
+        {!reminders ? (
+          <p role="alert">Reminders are unavailable.</p>
+        ) : reminders.due.length ? (
+          <ul className="divide-y divide-line overflow-hidden rounded-media border border-line bg-paper">
+            {reminders.due.map((item) => (
+              <NotificationRow
+                key={key(item) + item.stamp}
+                id={key(item)}
+                localDate={item.time}
+                version={new Date(item.stamp).toISOString()}
+                title={item.title}
+                unread={item.unread}
+                kind={
+                  item.kind === "vote" ? "Voting closes soon" : "Starting soon"
+                }
+                markReadAction={readReminder}
+              >
+                <p>
+                  {item.detail} · <LocalTime value={item.time} />
+                </p>
+                <Link href={item.href} className="font-semibold text-brand-700">
+                  View details
+                </Link>
+              </NotificationRow>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-body">No reminders due right now.</p>
+        )}
+      </section>
       {payments === null ? (
         <p role="alert">Payment updates are unavailable.</p>
       ) : (

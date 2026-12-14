@@ -56,7 +56,8 @@ export function MemberHome({
     (a, b) =>
       Number(interests.includes(b.title)) - Number(interests.includes(a.title)),
   );
-  const { feature, agenda, activity, agendaIncomplete } = home;
+  const { feature, activity, agendaIncomplete } = home;
+  const agenda = home.agenda.slice(0, 4);
   return (
     <div className="space-y-7 sm:space-y-9">
       <h1 className="text-[clamp(1.75rem,3vw,2.5rem)] leading-tight font-semibold wrap-anywhere">
@@ -95,20 +96,22 @@ export function MemberHome({
           <div className="mb-3 flex min-h-11 items-center justify-between gap-2">
             <h2 className="text-2xl font-semibold">Up next</h2>
             <Link
-              href="/events"
+              href="/dashboard/schedule"
               className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand-600 hover:underline"
             >
-              All events <ArrowUpRight size={16} />
+              My schedule <ArrowUpRight size={16} />
             </Link>
           </div>
           <div className="divide-y divide-line rounded-media border border-line bg-paper px-4 sm:px-5">
-            <UpNext key={agenda.map((item) => item.href).join("|")}>
+            <UpNext
+              key={agenda.map((item) => item.kind + item.target).join("|")}
+            >
               {agenda.map((item) => {
                 const { day, month } = dateBlock(item.time);
                 const cover = publicMediaUrl(item.cover);
                 return (
                   <a
-                    key={item.href}
+                    key={item.kind + item.target}
                     href={item.href}
                     className="group block py-5"
                   >

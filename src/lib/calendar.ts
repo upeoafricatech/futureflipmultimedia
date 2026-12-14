@@ -3,6 +3,7 @@ export function calendar(s: {
   id: string;
   start: string;
   end: string | null;
+  minutes?: number;
   venue?: string | null;
 }) {
   const stamp = (d: string) =>
@@ -27,6 +28,15 @@ export function calendar(s: {
           : s.venue
             ? ["LOCATION:" + escape(s.venue)]
             : []),
+        ...(s.minutes
+          ? [
+              "BEGIN:VALARM",
+              "TRIGGER:-PT" + s.minutes + "M",
+              "ACTION:DISPLAY",
+              "DESCRIPTION:" + escape(s.title),
+              "END:VALARM",
+            ]
+          : []),
         "END:VEVENT",
         "END:VCALENDAR",
         "",
