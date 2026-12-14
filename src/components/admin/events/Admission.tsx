@@ -1,4 +1,5 @@
 "use client";
+import { PaymentMethod } from "@/components/billing/PaymentMethod";
 import { Plus, Trash2 } from "lucide-react";
 import { AdminBtn, Field, Panel, inputClass } from "@/components/admin/ui";
 import { toFreetownInput, fromFreetownInput } from "./time";
@@ -169,7 +170,7 @@ export function Admission({
                         )
                       }
                     />
-                    {m}
+                    <PaymentMethod method={m} />
                   </label>
                 ))}
               </div>

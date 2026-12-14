@@ -1,4 +1,5 @@
 "use client";
+import { PaymentMethod } from "@/components/billing/PaymentMethod";
 import { useState } from "react";
 import { Plus, Vote, Download, ArrowUpRight } from "lucide-react";
 import { AdminBtn, inputClass } from "@/components/admin/ui";
@@ -298,7 +299,8 @@ function Details({
             >
               <div className="min-w-40 flex-1 break-words text-sm">
                 <p className="font-semibold">
-                  {p.method} · {feeLabel(r.fee, r.currency)} · {p.reference}
+                  {p.method && <PaymentMethod method={p.method} />} ·{" "}
+                  {feeLabel(r.fee, r.currency)} · {p.reference}
                 </p>
                 {sessionTime(p.created_at)} ·{" "}
                 {r.choices.find((c) => c.id === p.contestant_id)?.name}

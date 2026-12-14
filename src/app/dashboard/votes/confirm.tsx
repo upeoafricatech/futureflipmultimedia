@@ -5,6 +5,7 @@ import { Share2 } from "lucide-react";
 import { AdminBtn, inputClass } from "@/components/admin/ui";
 import { Thumb } from "@/components/admin/studio/Thumb";
 import { feeLabel, sessionTime } from "@/lib/programmes";
+import { PaymentChoices } from "@/components/billing/PaymentMethod";
 import { methods, type Round } from "@/lib/voting";
 import { guestVote } from "@/app/(public)/guest/actions";
 import { submitVote } from "./actions";
@@ -60,15 +61,7 @@ export function Confirmation({
           <p className="whitespace-pre-wrap break-words rounded-lg bg-surface-2 p-4">
             {r.instructions}
           </p>
-          <label className="grid gap-1">
-            Payment method
-            <select className={inputClass} name="method" required>
-              <option value="">Choose method</option>
-              {methods.map((m) => (
-                <option key={m}>{m}</option>
-              ))}
-            </select>
-          </label>
+          <PaymentChoices methods={methods} />
           <label className="grid gap-1">
             Transaction or receipt reference
             <input

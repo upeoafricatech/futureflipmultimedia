@@ -1,3 +1,4 @@
+import { PaymentMethod } from "@/components/billing/PaymentMethod";
 import { notifyGuest } from "@/lib/guest";
 import { AdminBtn } from "@/components/admin/ui";
 import { createClient } from "@/lib/console-supabase/server";
@@ -66,12 +67,18 @@ export function PassRow({
       <p className="font-mono text-xs">{ticketReference(p.id)}</p>
       {p.checkout_mode && (
         <p className="text-sm">
-          Monime · {p.checkout_mode} · {p.checkout_session || "Session pending"}
+          <PaymentMethod method="Monime" /> · {p.checkout_mode} ·{" "}
+          {p.checkout_session || "Session pending"}
         </p>
       )}
       {p.reference && (
         <p>
-          {p.payment_method || "Reference"} · {p.reference}
+          {p.payment_method ? (
+            <PaymentMethod method={p.payment_method} />
+          ) : (
+            "Reference"
+          )}{" "}
+          · {p.reference}
         </p>
       )}
       {p.checked_at && <p>{formatEventWhen(p.checked_at)}</p>}

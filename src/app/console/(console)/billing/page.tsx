@@ -1,3 +1,4 @@
+import { PaymentMethod } from "@/components/billing/PaymentMethod";
 import {
   AdminPage,
   Panel,
@@ -67,7 +68,11 @@ export default async function BillingPage({
   return (
     <AdminPage title="Billing">
       <div className="space-y-7">
-        <Panel title="Monime ticket payments">
+        <Panel
+          title={
+            <PaymentMethod method="Monime" label="Monime ticket payments" />
+          }
+        >
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:gap-10">
             <form
               key={mode}
