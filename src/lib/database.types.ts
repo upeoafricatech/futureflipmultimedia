@@ -1802,6 +1802,18 @@ export type Database = {
       submit_public_form:{Args:{p_contact:string;p_topic:string;p_name:string;p_message:string;p_detail:string;p_opt_in:boolean};Returns:undefined}
       leave_mailing_list:{Args:{p_token:string};Returns:boolean}
       my_email_updates:{Args:{p_enabled?:boolean};Returns:boolean}
+      class_materials:{Args:{p_class:string;p_editor:boolean};Returns:Json}
+      change_class_material:{Args:{p_class:string;p_version:string|null;p_remove:string|null;p_file:string|null;p_label:string|null;p_extension:string|null;p_bytes:number|null};Returns:undefined}
+      learning_report:{Args:never;Returns:Json}
+      learning_updates:{Args:never;Returns:Json}
+      read_learning_update:{Args:{p_notice:string};Returns:boolean}
+      learning_dashboard:{Args:never;Returns:Json}
+      live_schedule:{Args:{p_class:string|null;p_editor:boolean};Returns:Json}
+      plan_live_class:{Args:{p_class:string;p_title:string;p_start:string;p_minutes:number;p_count:number};Returns:undefined}
+      live_access:{Args:{p_id:string;p_action:string};Returns:Json}
+      record_live_report:{Args:{p_id:string;p_rows:Json};Returns:undefined}
+      revoked_live_seats:{Args:{p_member:string|null;p_enrollment:string|null;p_class:string|null};Returns:{session_id:string;participant:string}[]}
+      save_lesson_progress:{Args:{p_class:string;p_version:string;p_seconds:number;p_completion:string|null;p_previous:string|null};Returns:Json}
       my_class_modules:{Args:never;Returns:{class_id:string;modules:Json}[]}
       available_classes:{Args:never;Returns:Session[]}
       enroll_class:{Args:{p_class:string;p_revision:number};Returns:string}

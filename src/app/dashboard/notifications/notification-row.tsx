@@ -61,7 +61,7 @@ export function NotificationRow({
           (unread ? "bg-brand-50/60" : "bg-paper")
         }
       >
-        <span className="flex min-w-0 items-center gap-3">
+        <span className="flex min-w-0 items-center gap-3 wrap-anywhere">
           <span
             aria-hidden
             className={

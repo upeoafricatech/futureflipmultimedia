@@ -50,7 +50,7 @@ it("requires a YouTube recording, or a live room and time", () => {
   const live = {
     ...session,
     format: "live",
-    session_url: "https://example.daily.co/test",
+    session_url: "https://www.futureflipmultimedia.com/dashboard/classes",
   };
   expect(classSchema.safeParse(live).success).toBe(false);
   expect(

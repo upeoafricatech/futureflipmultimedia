@@ -183,7 +183,7 @@ Short and plain. Buttons say what happens: “Vote for Korvayah”, “Reserve m
 | Auth library | `@supabase/ssr` with publishable and secret keys. Do not use the legacy `anon` or `service_role` keys |
 | Validation | Zod on every server input; react-hook-form |
 | PWA | `app/manifest.ts` and a hand-written `public/sw.js` |
-| Live classes | Cloudflare Stream Live, with OBS or vMix as the encoder |
+| Live classes | Private Daily group calls |
 | Public show streams | YouTube Live embed (free to viewers) |
 | Payments | Manual confirmation first, Monime later |
 | Tests | Vitest, Playwright, SQL tests with `supabase test db` |
@@ -284,7 +284,7 @@ First admin: the owner signs in once, then a developer inserts the `admin` row w
 | --- | --- |
 | `/dashboard` | Next class with countdown, join button when live, open voting rounds, registration and payment status |
 | `/dashboard/classes` | My registrations: pending, confirmed, waitlisted, cancelled |
-| `/dashboard/classes/[id]` | Sessions, resources, replays, attendance |
+| `/dashboard/classes/[id]` | Sessions, resources, lessons, attendance |
 | `/dashboard/classes/[id]/live/[sessionId]` | Live player, chat, session notes |
 | `/dashboard/votes` | My voting history |
 | `/dashboard/certificates` | Download certificates (Phase 3) |
@@ -302,7 +302,7 @@ Desktop first, but live moderation and payment confirmation must work on a phone
 | `/admin/seasons` | Manage Rap Rampage and Dance Plus seasons, timelines, prizes | editor, admin |
 | `/admin/contestants` | Profiles, photos, consent record, champion flag | editor, admin |
 | `/admin/voting` | Create rounds, choose contestants, open, close, show or hide results, view tallies, export | admin |
-| `/admin/classes` | Create classes and sessions, seats, fee, go live, end, enable replay | admin; instructor for assigned classes |
+| `/admin/classes` | Create classes and sessions, seats, fee, go live, end, manage curriculum | admin; instructor for assigned classes |
 | `/admin/classes/[id]/live` | Preview, viewer count, moderate chat, pin a message | instructor, admin |
 | `/admin/enrollments` | Approve, waitlist, cancel | admin |
 | `/admin/payments` | Confirm or reject with a transaction reference | admin |
@@ -326,7 +326,7 @@ All tables are in `public`, use `uuid` primary keys (`gen_random_uuid()`), have 
 | `votes` | round_id, contestant_id, voter_id; unique (round_id, voter_id) |
 | `masterclasses` | slug, title, summary, mode, venue, starts_at, ends_at, fee_amount (null = TBA), currency, seat_limit, registration_closes_at, status |
 | `class_instructors` | masterclass_id, user_id |
-| `class_sessions` | masterclass_id, title, starts_at, status (`scheduled`, `live`, `ended`), replay_enabled |
+| `class_sessions` | masterclass_id, title, starts_at, status (`scheduled`, `live`, `ended`) |
 | `session_streams` | session_id, live_input_id, video_id. Server access only |
 | `enrollments` | masterclass_id, user_id, status (`pending`, `confirmed`, `waitlisted`, `cancelled`); unique pair |
 | `payments` | enrollment_id, method, amount, currency, reference, status (`pending`, `paid`, `rejected`, `refunded`), verified_by, provider_event_id (unique) |
@@ -425,27 +425,11 @@ Rate limit vote attempts and add Turnstile if abuse appears. One account per per
 
 Admin export includes time and contestant so unusual spikes can be reviewed.
 
-### 13.2 Live masterclass
+### 13.2 Masterclass learning and live calls
 
-The trainer broadcasts one-to-many from OBS or vMix. Students watch on the platform and ask questions in chat.
+Owners and editors publish ordered lessons using unlisted YouTube videos. Confirmed members can watch inside FutureFlip, resume, complete lessons and review their history. Progress is private to each learner. Editing the order preserves progress and replacing a recording creates a fresh lesson version.
 
-Admin creates a session; the server creates a Cloudflare live input with signed playback required and recording on.
-
-The trainer copies the RTMPS address and stream key from the server-rendered admin screen. The key is never stored in the database or sent to students.
-
-“Go live” sets the session to `live` and notifies enrolled students.
-
-`POST /api/live/[sessionId]/token` checks sign-in, confirmed enrollment and session state, then returns a short-lived playback token (2 hours, renewable).
-
-Chat uses Supabase Realtime on a private channel, limited to one message every 3 seconds. Staff can hide and pin.
-
-A heartbeat each 60 seconds records attendance.
-
-After ending, the replay appears only if enabled.
-
-Signed playback limits link sharing but cannot stop screen recording. Cloudflare lists $1 per 1,000 minutes watched and $5 per 1,000 minutes stored. Example: 50 students watching 3 hours is 9,000 minutes, about $9 for viewing, plus storage. Public Rap Rampage and Dance Plus streams stay on YouTube.
-
-Put the provider behind `features/live/provider.ts` (`createLiveInput`, `getPlaybackToken`, `endSession`) so it can be replaced.
+For the live phase, use private Daily rooms with short-lived access for confirmed learners and authorised hosts. Keep attendance metadata only. Disable recording, transcription, streaming and replay generation. Public entertainment streams remain on YouTube. See [the phase plan](MASTERCLASS_PHASE_5.md).
 
 ### 13.3 Registration and payment
 
@@ -521,7 +505,7 @@ Work on one ticket per branch. Do not let two agents edit at the same time. Sugg
 | 7 | Voting rounds, public voting, results, export | Duplicate and closed-round votes fail in tests | Codex |
 | 8 | PWA, SEO, performance, accessibility; launch Phase 1 | Installs on Android and iPhone; budgets met | Grok Build |
 | 9 | Classes, sessions, enrollment, manual payments, dashboard | Seat limit holds under parallel requests | Codex |
-| 10 | Live provider, player, chat, attendance, replay | Unenrolled user gets no token; one full rehearsal | Codex |
+| 10 | Live provider, player, chat, attendance | Unenrolled user gets no token; one full rehearsal | Codex |
 | 11 | Monime, certificates, push, applications | Repeated webhook changes nothing | Either |
 
 ### Prompt to start each ticket
@@ -580,4 +564,4 @@ MONIME_WEBHOOK_SECRET=
 - Supabase API key change
 - Supabase server-side auth
 - Next.js releases and security notices
-- Cloudflare Stream Live
+- Daily

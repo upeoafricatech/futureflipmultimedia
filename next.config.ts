@@ -57,6 +57,7 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1"],
   // Avoid restoring stale module resolutions across Windows bind-mount restarts.
   experimental: {
+    serverActions: { bodySizeLimit: "4300kb" },
     turbopackFileSystemCacheForDev: process.env.FUTUREFLIP_DOCKER !== "1",
   },
   turbopack: {

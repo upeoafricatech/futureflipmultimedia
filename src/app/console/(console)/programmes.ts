@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/console-supabase/server";
 import { getStaff } from "@/lib/cms";
 import { contestantSchema, classSchema } from "@/lib/programmes";
+import { revokeLiveAccess } from "@/lib/live-revoke";
 
 async function editor() {
   const staff = await getStaff();
@@ -26,6 +27,16 @@ const change = z.discriminatedUnion("kind", [
   }),
 ]);
 export async function saveProgramme(input: unknown) {
+  const result = await persist(input);
+  return typeof result === "string" ? result : "";
+}
+export async function saveClass(input: unknown) {
+  return persist({
+    kind: "class",
+    ...z.object({ values: z.unknown(), record: z.unknown() }).parse(input),
+  });
+}
+async function persist(input: unknown) {
   const db = await editor();
   const parsed = change.safeParse(input);
   if (!parsed.success) {
@@ -65,6 +76,8 @@ export async function saveProgramme(input: unknown) {
       : "Save failed. Check your values and permissions.";
   if (!row) return "This record changed. Reload before editing again.";
   if (data.kind === "class") {
+    if (data.values.status === "archived")
+      await revokeLiveAccess({ course: row.id });
     for (const path of [
       "/console/classes",
       "/masterclass",
@@ -76,7 +89,7 @@ export async function saveProgramme(input: unknown) {
     for (const path of ["/console/contestants", "/rap-rampage", "/dance-plus"])
       revalidatePath(path);
   }
-  return "";
+  return { id: row.id };
 }
 
 const decision = z.object({
@@ -98,6 +111,8 @@ export async function reviewEnrollment(input: unknown) {
     return error.code === "P0001"
       ? error.message
       : "Could not update enrolment.";
+  if (args.p_action === "refunded" || args.p_action === "cancelled")
+    await revokeLiveAccess({ enrollment: args.p_id });
   for (const path of [
     "/console",
     "/console/enrolments",

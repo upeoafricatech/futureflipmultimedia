@@ -1,3 +1,8 @@
+import { RefreshSchedule } from "@/components/live/refresh";
+import { learningInbox, labels } from "@/lib/learning-inbox";
+import { NotificationRow } from "./notification-row";
+import { sessionTime } from "@/lib/programmes";
+import Link from "next/link";
 import { eventInbox } from "@/lib/events";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
@@ -8,6 +13,21 @@ import { Inbox } from "./inbox";
 export const metadata = { title: "Notifications" };
 const path = "/dashboard/notifications";
 
+async function readClass(id: string) {
+  "use server";
+  await requireUser(path);
+  if (
+    !z
+      .string()
+      .regex(/^[0-9a-f]{32}$/)
+      .safeParse(id).success
+  )
+    return false;
+  const db = await createClient();
+  const { data } = await db.rpc("read_learning_update", { p_notice: id });
+  if (data) revalidatePath("/dashboard", "layout");
+  return !!data;
+}
 async function markRead(id: string, version: string) {
   "use server";
   const user = await requireUser(path);
@@ -28,6 +48,62 @@ async function markRead(id: string, version: string) {
 
 export default async function Notifications() {
   const user = await requireUser(path);
-  const events = await eventInbox(user.sub).catch(() => null);
-  return <Inbox events={events} markRead={markRead} />;
+  const [events, updates] = await Promise.all([
+    eventInbox(user.sub).catch(() => null),
+    learningInbox().catch(() => null),
+  ]);
+  return (
+    <Inbox events={events} markRead={markRead}>
+      <RefreshSchedule />
+      {!updates ? (
+        <p role="alert">Class updates are unavailable. Refresh to retry.</p>
+      ) : (
+        updates.length > 0 && (
+          <section>
+            <h2 className="mb-3 flex min-h-11 items-center gap-2 text-lg font-semibold">
+              Masterclasses
+              {updates.some((u) => u.unread) && (
+                <span className="rounded-pill bg-mic-gold px-3 py-1 text-xs text-stage">
+                  {updates.filter((u) => u.unread).length} unread
+                </span>
+              )}
+            </h2>
+            <ul className="divide-y divide-line overflow-hidden rounded-media border border-line bg-paper">
+              {updates.map((u) => (
+                <NotificationRow
+                  key={u.id}
+                  id={u.id}
+                  version={u.stamp}
+                  title={u.title}
+                  kind={labels[u.kind]}
+                  unread={u.unread}
+                  markReadAction={readClass}
+                >
+                  {u.starts && <p>{sessionTime(u.starts)}</p>}
+                  <Link
+                    className="inline-flex min-h-11 items-center font-semibold text-brand-700 hover:underline"
+                    href={
+                      "/dashboard/classes?session=" +
+                      u.course +
+                      (u.starts
+                        ? "&tab=live"
+                        : u.kind === "resource"
+                          ? "&tab=resources"
+                          : "")
+                    }
+                  >
+                    {u.starts
+                      ? "View live sessions"
+                      : u.kind === "resource"
+                        ? "View resources"
+                        : "View class"}
+                  </Link>
+                </NotificationRow>
+              ))}
+            </ul>
+          </section>
+        )
+      )}
+    </Inbox>
+  );
 }

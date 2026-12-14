@@ -1,14 +1,119 @@
 "use client";
 import { ArrowDown, ArrowUp, Trash2, Plus } from "lucide-react";
 import { AdminBtn, inputClass } from "@/components/admin/ui";
-import { parseVideoUrl } from "@/components/admin/studio/video";
-
-export type ModuleDraft = { key: string; title: string; url: string };
-export function videoId(url: string) {
-  const video = parseVideoUrl(url);
-  return video?.provider === "youtube" && video.id.length === 11
-    ? video.id
-    : "";
+import { lessonVideo as videoId } from "@/lib/learning";
+import type { Lesson } from "@/lib/programmes";
+export type ModuleDraft = Omit<Lesson, "videoId"> & {
+  key: string;
+  url: string;
+};
+export function details(m: ModuleDraft) {
+  return {
+    id: m.id,
+    title: m.title,
+    section: m.section,
+    objective: m.objective,
+    notes: m.notes,
+    captions: m.captions,
+    required: m.required ?? true,
+  };
+}
+export function LessonFields({
+  item,
+  update,
+  first = false,
+}: {
+  item: ModuleDraft;
+  update: (patch: Partial<ModuleDraft>) => void;
+  first?: boolean;
+}) {
+  const id = videoId(item.url);
+  return (
+    <>
+      <label>
+        {first ? "First lesson title" : "Lesson title"}
+        <input
+          className={inputClass}
+          required
+          maxLength={150}
+          value={item.title}
+          onChange={(e) => update({ title: e.target.value })}
+        />
+      </label>
+      <label>
+        Section
+        <input
+          className={inputClass}
+          maxLength={100}
+          value={item.section ?? ""}
+          onChange={(e) => update({ section: e.target.value })}
+        />
+      </label>
+      <label className="col-span-full">
+        Unlisted YouTube link or embed code
+        <input
+          className={inputClass}
+          required
+          maxLength={3000}
+          placeholder="https://youtu.be/…"
+          value={item.url}
+          onChange={(e) => update({ url: e.target.value })}
+        />
+      </label>
+      {id ? (
+        <details className="col-span-full text-sm text-brand-600">
+          <summary className="cursor-pointer">Preview video</summary>
+          <iframe
+            loading="lazy"
+            title={"Preview " + item.title}
+            className="mt-3 aspect-video w-full max-w-lg rounded-media"
+            src={"https://www.youtube-nocookie.com/embed/" + id + "?rel=0"}
+            allowFullScreen
+          />
+        </details>
+      ) : (
+        item.url && <p role="alert">Check the YouTube link or embed code.</p>
+      )}
+      <label>
+        Learning objective
+        <input
+          className={inputClass}
+          maxLength={400}
+          value={item.objective ?? ""}
+          onChange={(e) => update({ objective: e.target.value })}
+        />
+      </label>
+      <label>
+        Caption languages
+        <input
+          className={inputClass}
+          maxLength={160}
+          value={item.captions ?? ""}
+          onChange={(e) => update({ captions: e.target.value })}
+        />
+      </label>
+      <label className="col-span-full">
+        Lesson notes
+        <textarea
+          className={inputClass}
+          rows={3}
+          maxLength={4000}
+          value={item.notes ?? ""}
+          onChange={(e) => update({ notes: e.target.value })}
+        />
+      </label>
+      {!first && (
+        <label className="col-span-full flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={item.required ?? true}
+            onChange={(e) => update({ required: e.target.checked })}
+          />
+          Required for completion
+        </label>
+      )}
+    </>
+  );
 }
 export function Modules({
   items,
@@ -37,7 +142,12 @@ export function Modules({
           onClick={() =>
             onChange([
               ...items,
-              { key: crypto.randomUUID(), title: "", url: "" },
+              {
+                key: crypto.randomUUID(),
+                id: crypto.randomUUID(),
+                title: "",
+                url: "",
+              },
             ])
           }
         >
@@ -86,28 +196,7 @@ export function Modules({
                 </button>
               </div>
             </div>
-            <label>
-              Module title
-              <input
-                className={inputClass}
-                required
-                maxLength={150}
-                pattern=".*\S.*"
-                value={item.title}
-                onChange={(e) => update({ title: e.target.value })}
-              />
-            </label>
-            <label>
-              YouTube link
-              <input
-                className={inputClass}
-                required
-                value={item.url}
-                maxLength={1500}
-                onChange={(e) => update({ url: e.target.value })}
-                placeholder="https://youtu.be/…"
-              />
-            </label>
+            <LessonFields item={item} update={update} />
           </div>
         );
       })}

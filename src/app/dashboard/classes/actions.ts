@@ -1,4 +1,6 @@
 "use server";
+import { createClient } from "@/lib/supabase/server";
+import { saveResult } from "@/lib/learning";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
@@ -44,7 +46,47 @@ export async function register(raw: unknown, token?: string) {
       : error.code === "P0001"
         ? error.message
         : "Unable to register. Refresh and try again.";
+  revalidatePath("/dashboard", "layout");
   revalidatePath("/dashboard/classes");
   revalidatePath("/console/enrolments");
   return "";
+}
+
+const saveInput = z.object({
+  classId: z.uuid(),
+  version: z.uuid(),
+  seconds: z.int().min(0).max(86400),
+  completion: z.enum(["ended", "manual"]).nullable(),
+  previous: z.iso.datetime({ offset: true }).nullable(),
+});
+export async function saveProgress(raw: unknown) {
+  await requireUser("/dashboard/classes");
+  const parsed = saveInput.safeParse(raw);
+  if (!parsed.success)
+    return { error: "Invalid lesson. Refresh this class." } as const;
+  const t = parsed.data;
+  const { data, error } = await (
+    await createClient()
+  ).rpc("save_lesson_progress", {
+    p_class: t.classId,
+    p_version: t.version,
+    p_seconds: t.seconds,
+    p_completion: t.completion,
+    p_previous: t.previous,
+  });
+  if (error)
+    return {
+      error:
+        error.code === "P0001"
+          ? error.message + ". Refresh this class."
+          : "Could not sync progress. Try again.",
+    } as const;
+  const result = saveResult.safeParse(data);
+  if (!result.success)
+    return { error: "Unable to verify progress. Refresh this class." } as const;
+  if (t.completion) {
+    revalidatePath("/dashboard/classes");
+    revalidatePath("/dashboard");
+  }
+  return { value: result.data } as const;
 }

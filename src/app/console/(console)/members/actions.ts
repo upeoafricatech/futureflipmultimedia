@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getStaff } from "@/lib/cms";
+import { revokeLiveAccess } from "@/lib/live-revoke";
 import { createClient } from "@/lib/console-supabase/server";
 
 const changeSchema = z.object({
@@ -27,6 +28,8 @@ export async function changeMemberAccess(input: z.infer<typeof changeSchema>) {
   if (error)
     return "Could not save this change. Refresh the list and try again.";
 
+  if (change === "member_suspension" && enabled)
+    await revokeLiveAccess({ member });
   revalidatePath("/console/members");
   revalidatePath("/console/audit");
   return null;

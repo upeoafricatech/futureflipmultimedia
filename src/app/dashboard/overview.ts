@@ -1,3 +1,4 @@
+import { liveLink, type Slot } from "@/lib/live";
 import type { MasterclassTopic } from "@/content/masterclass";
 import type { Session, Enrollment } from "@/lib/programmes";
 import { sessionTime } from "@/lib/programmes";
@@ -5,6 +6,9 @@ import { phase, shows, type Round, type Ballot } from "@/lib/voting";
 import type { MemberTicket } from "@/lib/member-tickets";
 
 type Input = {
+  classUnread?: number;
+  schedule?: Pick<Slot, "classId" | "start" | "title" | "status">[];
+  resume?: Pick<Feature, "title" | "href" | "detail">;
   now: number;
   topic?: MasterclassTopic | null;
   classes:
@@ -74,7 +78,10 @@ const states: Record<string, string> = {
 };
 
 export function buildHome({
+  classUnread = 0,
   now,
+  schedule,
+  resume,
   topic,
   classes,
   registrations,
@@ -92,31 +99,40 @@ export function buildHome({
       !["cancelled", "refunded"].includes(enrolled.get(c.id)!),
   );
   const classLink = (id: string) => "/dashboard/classes?session=" + id;
-  const sessions = current
+  const times = (
+    schedule ??
+    current
+      .filter((c) => c.format === "live" && c.starts_at)
+      .map((c) => ({
+        classId: c.id,
+        start: c.starts_at!,
+        title: c.title,
+        status: "scheduled",
+      }))
+  )
     .filter(
-      (c) =>
-        c.format === "live" &&
-        c.starts_at &&
-        enrolled.get(c.id) === "confirmed" &&
-        Date.parse(c.starts_at) >= now,
+      (t) =>
+        enrolled.get(t.classId) === "confirmed" &&
+        current.some((c) => c.id === t.classId) &&
+        ["scheduled", "live"].includes(t.status),
     )
-    .sort((a, b) => Date.parse(a.starts_at!) - Date.parse(b.starts_at!));
+    .map((t) => ({
+      id: t.classId,
+      title: t.title,
+      starts_at: t.start,
+      status: t.status,
+    }))
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  const sessions = times.filter((t) => Date.parse(t.starts_at) >= now);
   for (const c of sessions)
     agenda.push({
-      time: c.starts_at!,
+      time: c.starts_at,
       title: c.title,
       detail: "Confirmed class",
-      href: classLink(c.id),
+      href: liveLink(c.id),
     });
-  // The provider exposes a join URL at the scheduled start, but no live/end signal.
-  const ready = current.find(
-    (c) =>
-      c.format === "live" &&
-      c.session_url &&
-      c.starts_at &&
-      Date.parse(c.starts_at) <= now &&
-      c.starts_at.slice(0, 10) === new Date(now).toISOString().slice(0, 10) &&
-      enrolled.get(c.id) === "confirmed",
+  const ready = times.find(
+    (t) => t.status === "live" && Date.parse(t.starts_at) <= now,
   );
   const lesson = ready ?? sessions[0];
   const action = current.find((c) =>
@@ -183,11 +199,11 @@ export function buildHome({
       action: "Explore masterclasses",
       image: learning,
     };
-  else if (lesson && lesson.id === ready?.id && lesson.session_url)
+  else if (lesson && lesson === ready)
     feature = {
       title: lesson.title,
       detail: "Confirmed class · " + sessionTime(lesson.starts_at),
-      href: lesson.session_url,
+      href: liveLink(lesson.id),
       action: "Enter live room",
       image: learning,
       play: true,
@@ -203,14 +219,14 @@ export function buildHome({
   else if (
     lesson &&
     (!featured ||
-      featured.href === classLink(lesson.id) ||
+      featured.href === liveLink(lesson.id) ||
       Date.parse(lesson.starts_at!) <= now + 3600000)
   )
     feature = {
       title: lesson.title,
       detail: "Confirmed class · " + sessionTime(lesson.starts_at),
       starts: lesson.starts_at!,
-      href: classLink(lesson.id),
+      href: liveLink(lesson.id),
       action: "View class",
       image: learning,
     };
@@ -221,6 +237,13 @@ export function buildHome({
       href: featured.href,
       action: "View ticket",
       image: "/images/heroes/home.jpg",
+    };
+  else if (resume)
+    feature = {
+      ...resume,
+      action: "Continue learning",
+      image: learning,
+      play: true,
     };
   else if (nextVote)
     feature = {
@@ -241,7 +264,10 @@ export function buildHome({
   const choice = round?.choices.find((c) => c.id === lastVote?.contestant_id);
   const pass = tickets?.find((t) => !t.demo && !t.history && !t.ended);
   const registration = action ?? lesson ?? current[0] ?? mine[0];
-  const unread = events?.filter((e) => e.unread).length;
+  const unread =
+    events || classUnread
+      ? (events?.filter((e) => e.unread).length ?? 0) + classUnread
+      : undefined;
   return {
     feature,
     agenda: agenda.slice(0, 4).sort(byTime),
@@ -294,9 +320,7 @@ export function buildHome({
           unread === undefined
             ? null
             : unread
-              ? unread +
-                " unread event " +
-                (unread === 1 ? "update" : "updates")
+              ? unread + " unread " + (unread === 1 ? "update" : "updates")
               : "You're all caught up",
       },
     ],

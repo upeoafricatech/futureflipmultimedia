@@ -6,17 +6,19 @@ import {
   feeLabel,
   sessionTime,
   type Enrollment,
-  type Lesson,
   type Session,
 } from "@/lib/programmes";
+import {
+  PaymentChoices,
+  PaymentMethod,
+} from "@/components/billing/PaymentMethod";
+import { methods } from "@/lib/voting";
 import { register } from "./actions";
 export function SessionCard({
   session: c,
-  modules = [],
   entry: e,
 }: {
   session: Session;
-  modules?: Lesson[];
   entry?: Enrollment;
 }) {
   const [token, setToken] = useState("");
@@ -37,7 +39,7 @@ export function SessionCard({
         {c.format === "live" ? "Live" : "Recording"} ·{" "}
         {sessionTime(c.starts_at)} · {feeLabel(c.fee, c.currency)}
       </p>
-      <h2 className="text-xl font-semibold">{c.title}</h2>
+
       <p className="text-body">{c.summary}</p>
       {!e ? (
         <>
@@ -79,42 +81,11 @@ export function SessionCard({
           </p>
           {e.reference && (
             <p className="text-sm text-body">
-              {e.method} · {e.reference}
+              {e.method && <PaymentMethod method={e.method} />} · {e.reference}
             </p>
           )}
-          {c.status === "archived" ? (
-            <p>Session archived</p>
-          ) : c.session_url ? (
-            <a
-              href={c.session_url}
-              className="inline-flex min-h-11 items-center rounded-lg bg-brand-600 px-4 text-sm font-medium text-white"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {c.format === "live" ? "Enter live room" : "Watch on YouTube"}
-            </a>
-          ) : (
-            e.status === "confirmed" && (
-              <p>Refresh at the scheduled start to join the live room.</p>
-            )
-          )}
-          {c.session_url && modules.length > 0 && (
-            <ol className="divide-y divide-line" aria-label="Class modules">
-              {modules.map((m, i) => (
-                <li key={i}>
-                  <a
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    href={"https://www.youtube.com/watch?v=" + m.videoId}
-                    className="flex min-h-11 items-center gap-3 py-2 text-sm font-medium text-brand-600 hover:underline"
-                  >
-                    <span className="text-xs text-muted">Module {i + 1}</span>
-                    {m.title}
-                  </a>
-                </li>
-              ))}
-            </ol>
-          )}
+          {c.status === "archived" ? <p>Session archived</p> : null}
+
           {c.status !== "archived" && c.instructions && (
             <form
               className="grid gap-3 text-sm"
@@ -128,14 +99,7 @@ export function SessionCard({
               }}
             >
               <p className="whitespace-pre-wrap">{c.instructions}</p>
-              <label>
-                Payment method
-                <select className={inputClass} name="method">
-                  <option>Orange Money</option>
-                  <option>Afrimoney</option>
-                  <option>Cash</option>
-                </select>
-              </label>
+              <PaymentChoices methods={methods} />
               <label>
                 Transaction or receipt reference
                 <input

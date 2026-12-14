@@ -1,3 +1,4 @@
+import { courseDetails, lessonDetails, lessonVideo } from "./learning";
 import { z } from "zod";
 import { masterclassTopic } from "@/content/masterclass";
 import { slugSchema, showImage } from "@/lib/shows/schema";
@@ -38,8 +39,7 @@ export type Contestant = ContestantInput & {
 };
 export const moduleList = z
   .array(
-    z.object({
-      title: z.string().trim().min(1).max(150),
+    lessonDetails.extend({
       videoId: z
         .string()
         .regex(/^[a-zA-Z0-9_-]{11}$/, "Enter a YouTube video link"),
@@ -47,9 +47,12 @@ export const moduleList = z
   )
   .max(50);
 export type Lesson = z.infer<typeof moduleList>[number];
+export const liveDestination =
+  "https://www.futureflipmultimedia.com/dashboard/classes";
 export const classSchema = z
   .object({
     modules: moduleList.default([]),
+    course_details: courseDetails.optional(),
     topic: z
       .string()
       .refine((v) => !!masterclassTopic(v), "Choose a curriculum topic"),
@@ -74,12 +77,23 @@ export const classSchema = z
   .refine(
     (c) =>
       c.format === "live"
-        ? !!c.starts_at
+        ? !!c.starts_at && c.session_url === liveDestination
         : /^https:\/\/(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)[\w-]{11}(?:[?&#].*)?$/.test(
             c.session_url,
           ),
     "Add a YouTube video URL for recordings or a start time for live sessions",
   )
+  .refine((c) => {
+    const ids = c.modules.map((m) => m.videoId);
+    const keys = c.modules.map((m) => m.id).filter(Boolean);
+    if (c.format === "recorded") {
+      if (c.course_details?.intro) ids.push(lessonVideo(c.session_url));
+      if (c.course_details?.intro?.id) keys.push(c.course_details.intro.id);
+    }
+    return (
+      ids.length === new Set(ids).size && keys.length === new Set(keys).size
+    );
+  }, "Each lesson needs a different video and identity.")
   .refine(
     (c) => !c.fee || !!c.instructions,
     "Enter payment instructions for paid classes",
@@ -92,7 +106,7 @@ export type Masterclass = ClassInput & {
 };
 export type Session = Omit<
   Masterclass,
-  "session_url" | "instructions" | "created_at" | "modules"
+  "session_url" | "instructions" | "created_at" | "modules" | "course_details"
 > & {
   session_url: string | null;
   instructions: string | null;

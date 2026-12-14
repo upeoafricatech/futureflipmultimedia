@@ -28,7 +28,9 @@ type Notice = Pick<
 export function Inbox({
   events,
   markRead,
+  children,
 }: {
+  children?: React.ReactNode;
   events: Notice[] | null;
   markRead: (id: string, version: string) => Promise<boolean>;
 }) {
@@ -49,6 +51,7 @@ export function Inbox({
           Email preferences
         </Link>
       </header>
+      {children}
       <section aria-labelledby="updates">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3">
           <h2
@@ -93,7 +96,7 @@ export function Inbox({
         ) : !events.length ? (
           <div className="rounded-media border border-line bg-paper px-5 py-10 text-center">
             <BellCheck className="mx-auto mb-3 text-brand-700" size={32} />
-            <p className="font-semibold">No updates yet</p>
+            <p className="font-semibold">No event updates yet</p>
             <p className="mt-1 text-sm text-body">
               New events and schedule changes will appear here.
             </p>

@@ -1,4 +1,5 @@
 "use client";
+import { PaymentMethod } from "@/components/billing/PaymentMethod";
 import { useState } from "react";
 import { AdminBtn, inputClass } from "@/components/admin/ui";
 import { type Enrollment, feeLabel } from "@/lib/programmes";
@@ -124,7 +125,8 @@ export function Registrations({
             <div className="min-w-0 break-words">
               <span className={pill}>{statuses[e.status]}</span>
               <p className="mt-2 font-medium">
-                {feeLabel(e.amount, e.currency)} {e.method && " · " + e.method}
+                {feeLabel(e.amount, e.currency)}{" "}
+                {e.method && <PaymentMethod method={e.method} />}
               </p>
               {e.reference && <p>Reference {e.reference}</p>}
               {e.reviewed_at && (

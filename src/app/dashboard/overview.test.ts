@@ -38,14 +38,19 @@ it("counts down to a confirmed session and only offers a room once available", (
   const started = {
     ...enrolled,
     now: now + 3600000,
+    schedule: [
+      { classId: live.id, title: live.title, start, status: "live" as const },
+    ],
     classes: [{ ...live, session_url: "https://example.org/room" }],
   };
-  expect(buildHome(started).feature.href).toBe("https://example.org/room");
+  expect(buildHome(started).feature.href).toBe(
+    "/dashboard/classes?session=lesson&tab=live",
+  );
   for (const status of ["pending", "cancelled", "waitlisted", "refunded"]) {
     expect(
       buildHome({ ...started, registrations: [{ class_id: live.id, status }] })
         .feature.href,
-    ).not.toContain("example.org");
+    ).not.toContain("tab=live");
   }
 });
 it("shows payment actions without exposing references", () => {
@@ -114,4 +119,11 @@ it("links a booked event once, prioritising the member ticket", () => {
   });
   expect(home.agenda).toHaveLength(1);
   expect(home.feature.href).toBe("/dashboard/tickets?ticket=t");
+});
+
+it("includes class reminders in the member notification count", () => {
+  const home = buildHome({ ...input, classUnread: 2 });
+  expect(home.activity.find((a) => a.title === "Notifications")?.detail).toBe(
+    "2 unread updates",
+  );
 });
