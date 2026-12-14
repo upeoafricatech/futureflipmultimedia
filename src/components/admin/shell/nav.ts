@@ -84,6 +84,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         icon: FileText,
         badge: "invoices",
       },
+      { href: "/console/clients", label: "Clients", icon: Building2 },
       { href: "/console/billing", label: "Billing", icon: Landmark },
     ],
   },
@@ -104,7 +105,6 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: "Organisation",
     items: [
-      { href: "/console/clients", label: "Clients", icon: Building2 },
       { href: "/console/partners", label: "Partners", icon: Handshake },
       { href: "/console/team", label: "Team", icon: Users },
       {
@@ -245,7 +245,7 @@ export const SHORTCUTS: Shortcut[] = [
   {
     id: "clients",
     title: "Clients",
-    subtitle: "Accounts",
+    subtitle: "Billing contacts and invoices",
     href: "/console/clients",
     icon: Building2,
   },

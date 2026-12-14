@@ -116,6 +116,8 @@ export async function reviewEnrollment(input: unknown) {
   for (const path of [
     "/console",
     "/console/enrolments",
+    "/console/audit",
+    "/dashboard/payments",
     "/dashboard/classes",
     "/masterclass",
   ])

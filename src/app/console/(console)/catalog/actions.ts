@@ -24,7 +24,7 @@ const RESOURCES: Record<
     paths: ["/about", "/experts"],
   },
   clients: { title: "name", slug: true, live: null, paths: ["/"] },
-  partners: { title: "name", slug: true, live: null, paths: ["/about"] },
+  partners: { title: "name", slug: true, live: null, paths: ["/about","/partners"] },
   videos: {
     title: "title",
     slug: false,

@@ -1,170 +1,238 @@
 "use client";
+import { Fragment, useState } from "react";
 import { PaymentMethod } from "@/components/billing/PaymentMethod";
-import { useState } from "react";
-import { AdminBtn, inputClass } from "@/components/admin/ui";
+import {
+  AdminBtn,
+  EmptyRow,
+  Pill,
+  TableHead,
+  type PillTone,
+} from "@/components/admin/ui";
+import { Modal, Notice } from "@/components/admin/studio/controls";
+import { formatDay } from "@/components/admin/studio/format";
 import { type Enrollment, feeLabel } from "@/lib/programmes";
 import { reviewEnrollment } from "../programmes";
-import { Filter, panel, pill, useMutation } from "../editor-controls";
+import { useMutation } from "../editor-controls";
+import {
+  availableActions,
+  decisions,
+  statuses,
+  type Decision,
+} from "./decisions";
 
-const statuses: Record<string, string> = {
-  pending: "Awaiting payment",
-  submitted: "Review payment",
-  confirmed: "Confirmed",
-  rejected: "Reference rejected",
-  waitlisted: "Waitlisted",
-  cancelled: "Cancelled",
-  refunded: "Refunded",
+const tones: Record<string, PillTone> = {
+  submitted: "warning",
+  pending: "brand",
+  confirmed: "success",
+  rejected: "danger",
+  refunded: "ink",
 };
+const headers = ["Learner", "Masterclass", "Payment", "Status", "Registered"];
 export function Registrations({
   people,
   classes,
-  initial,
-  filter,
+  filtered,
 }: {
   people: Enrollment[];
   classes: { id: string; title: string; status: string }[];
-  initial: string;
-  filter: string;
+  filtered: boolean;
 }) {
-  const [id, select] = useState(initial);
-  const [status, setStatus] = useState(filter);
-  const [query, search] = useState("");
+  const [open, setOpen] = useState("");
+  const [choice, choose] = useState<{
+    row: Enrollment;
+    action: Decision;
+  } | null>(null);
+  const [feedback, notify] = useState("");
+  const [attempted, setAttempted] = useState(false);
   const { error, busy, run } = useMutation();
-  const visible = people.filter(
-    (e) =>
-      (!id || e.class_id === id) &&
-      (!status || status === e.status) &&
-      [e.email, e.member_name, e.reference]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-  );
+  const courses = new Map(classes.map((c) => [c.id, c]));
+  function submit() {
+    if (!choice || busy) return;
+    const { row, action } = choice;
+    notify("");
+    setAttempted(true);
+    run(
+      () =>
+        reviewEnrollment({
+          p_id: row.id,
+          p_action: action,
+          p_status: row.status,
+        }),
+      () => {
+        notify("Enrolment updated for " + row.member_name + ".");
+        choose(null);
+        setOpen("");
+      },
+    );
+  }
   return (
-    <div className={panel}>
-      <div className="grid gap-3 p-4 lg:grid-cols-3">
-        <Filter
-          value={query}
-          onChange={search}
-          label="Name, email or reference"
-        />
-        <select
-          aria-label="Class"
-          className={inputClass}
-          value={id}
-          onChange={(e) => select(e.target.value)}
-        >
-          <option value="">All classes</option>
-          {classes.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.title}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Status"
-          className={inputClass}
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-        >
-          <option value="">All statuses</option>
-          {Object.entries(statuses).map(([key, label]) => (
-            <option key={key} value={key}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </div>
-      {error && (
-        <p role="alert" className="p-4 text-red-700">
-          {error}
-        </p>
-      )}
-      {!visible.length && (
-        <p className="p-10 text-center text-body">
-          No enrolments {people.length ? "match these filters" : "yet"}
-        </p>
-      )}
-      {visible.map((e) => {
-        const course = classes.find((c) => c.id === e.class_id);
-        const button = (
-          action: string,
-          label: string,
-          question = label + "?",
-        ) => (
-          <AdminBtn
-            disabled={busy}
-            variant={
-              ["confirmed", "admit"].includes(action) ? "primary" : "ghost"
-            }
-            onClick={() => {
-              if (window.confirm(question))
-                run(() =>
-                  reviewEnrollment({
-                    p_id: e.id,
-                    p_action: action,
-                    p_status: e.status,
-                  }),
-                );
-            }}
-          >
-            {label}
-          </AdminBtn>
-        );
-        return (
-          <article
-            key={e.id}
-            className="grid gap-4 p-5 text-sm lg:grid-cols-[1fr_1fr_1fr]"
-          >
-            <div className="min-w-0 break-words">
-              <h2 className="text-base font-semibold">{e.member_name}</h2>
-              <p>{e.email}</p>
-              <p className="mt-2 text-body">
-                {course?.title} · {e.created_at.slice(0, 10)}
-              </p>
-            </div>
-            <div className="min-w-0 break-words">
-              <span className={pill}>{statuses[e.status]}</span>
-              <p className="mt-2 font-medium">
-                {feeLabel(e.amount, e.currency)}{" "}
-                {e.method && <PaymentMethod method={e.method} />}
-              </p>
-              {e.reference && <p>Reference {e.reference}</p>}
-              {e.reviewed_at && (
-                <p className="text-xs text-muted">
-                  Reviewed {e.reviewed_at.slice(0, 10)}
-                </p>
-              )}
-            </div>
-            <div className="flex flex-wrap items-center gap-2 lg:justify-end">
-              {e.status === "submitted" && (
-                <>
-                  {button(
-                    "confirmed",
-                    "Confirm payment",
-                    "Have you verified receipt of " +
-                      feeLabel(e.amount, e.currency) +
-                      " for " +
-                      e.email +
-                      "?",
+    <div className="space-y-3">
+      {feedback && <Notice tone="ok">{feedback}</Notice>}
+      <div className="overflow-x-auto rounded-[5px] border border-line bg-paper">
+        <table className="w-full text-left text-sm max-md:block max-md:[&_thead]:sr-only md:min-w-[740px]">
+          <TableHead headers={headers} />
+          <tbody className="max-md:block">
+            {!people.length && (
+              <EmptyRow colSpan={headers.length}>
+                {filtered
+                  ? "No enrolments match these filters."
+                  : "No enrolments yet."}
+              </EmptyRow>
+            )}
+            {people.map((row) => {
+              const course = courses.get(row.class_id);
+              const actions = availableActions(
+                row.status,
+                row.amount,
+                course?.status,
+              );
+              const expanded = open === row.id;
+              const fee = feeLabel(row.amount, row.currency);
+              return (
+                <Fragment key={row.id}>
+                  <tr className="border-b border-line align-top last:border-0 max-md:grid max-md:grid-cols-2 max-md:gap-2 max-md:p-4 md:*:px-4 md:*:py-3">
+                    <td className="wrap-anywhere max-md:col-span-2 md:max-w-56">
+                      <p className="font-medium text-ink-900">
+                        {row.member_name}
+                      </p>
+                      <p className="text-xs text-muted">{row.email}</p>
+                      <button
+                        className="mt-1 min-h-7 text-xs font-medium text-brand-600 hover:underline max-md:min-h-10"
+                        aria-expanded={expanded}
+                        aria-controls={expanded ? row.id : undefined}
+                        disabled={busy}
+                        onClick={() => setOpen(expanded ? "" : row.id)}
+                      >
+                        {expanded
+                          ? "Close"
+                          : actions.length
+                            ? "Quick edit"
+                            : "View details"}
+                      </button>
+                    </td>
+                    <td className="wrap-anywhere max-md:col-span-2 md:max-w-52">
+                      {course?.title ?? "Class unavailable"}
+                    </td>
+                    <td className="wrap-anywhere">
+                      <p className="font-medium">{fee}</p>
+                      {row.method && (
+                        <span className="text-xs text-body">
+                          <PaymentMethod method={row.method} />
+                        </span>
+                      )}
+                    </td>
+                    <td>
+                      <Pill tone={tones[row.status]}>
+                        {statuses[row.status as keyof typeof statuses] ??
+                          row.status}
+                      </Pill>
+                    </td>
+                    <td className="text-xs text-muted max-md:col-span-2">
+                      <span className="md:hidden">Registered </span>
+                      {formatDay(row.created_at)}
+                    </td>
+                  </tr>
+                  {expanded && (
+                    <tr
+                      id={row.id}
+                      className="border-b border-line bg-surface-2 max-md:block"
+                    >
+                      <td
+                        colSpan={headers.length}
+                        className="space-y-3 p-4 max-md:block"
+                      >
+                        <div className="flex flex-wrap gap-x-8 gap-y-2 text-body">
+                          {row.reference && (
+                            <p className="wrap-anywhere">
+                              Reference{" "}
+                              <strong className="select-all text-ink-900">
+                                {row.reference}
+                              </strong>
+                            </p>
+                          )}
+                          {row.reviewed_at && (
+                            <p>Reviewed {formatDay(row.reviewed_at)}</p>
+                          )}
+                          {!actions.length && (
+                            <p>No changes available for this registration.</p>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {actions.map((action) => (
+                            <AdminBtn
+                              key={action}
+                              variant={
+                                action === "confirmed" || action === "admit"
+                                  ? "primary"
+                                  : action === "cancelled"
+                                    ? "danger"
+                                    : "ghost"
+                              }
+                              onClick={() => {
+                                setAttempted(false);
+                                choose({ row, action });
+                              }}
+                            >
+                              {decisions[action].label}
+                            </AdminBtn>
+                          ))}
+                          <AdminBtn variant="ghost" onClick={() => setOpen("")}>
+                            Done
+                          </AdminBtn>
+                        </div>
+                      </td>
+                    </tr>
                   )}
-                  {button("rejected", "Reject reference")}
-                </>
-              )}
-              {e.status === "waitlisted" && button("admit", "Offer seat")}
-              {((e.status === "confirmed" && !e.amount) ||
-                ["pending", "rejected", "waitlisted"].includes(e.status)) &&
-                button("cancelled", "Cancel place")}
-              {e.status === "confirmed" &&
-                e.amount > 0 &&
-                button(
-                  "refunded",
-                  "Record refund",
-                  "Confirm you already refunded this payment outside FutureFlip. This removes access.",
-                )}
-            </div>
-          </article>
-        );
-      })}
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {choice && (
+        <Modal
+          open
+          onClose={() => {
+            if (!busy) choose(null);
+          }}
+          title={decisions[choice.action].label + "?"}
+          footer={
+            <>
+              <AdminBtn
+                variant="ghost"
+                disabled={busy}
+                onClick={() => choose(null)}
+              >
+                Go back
+              </AdminBtn>
+              <AdminBtn
+                variant={
+                  ["cancelled", "refunded", "rejected"].includes(choice.action)
+                    ? "danger"
+                    : "primary"
+                }
+                disabled={busy}
+                onClick={submit}
+              >
+                {busy ? "Saving…" : decisions[choice.action].label}
+              </AdminBtn>
+            </>
+          }
+        >
+          <div className="space-y-3 text-sm wrap-anywhere">
+            <p>
+              <strong>{choice.row.member_name}</strong> · {choice.row.email}
+            </p>
+            <p>
+              {courses.get(choice.row.class_id)?.title} ·{" "}
+              {feeLabel(choice.row.amount, choice.row.currency)}
+            </p>
+            {choice.row.reference && <p>Reference {choice.row.reference}</p>}
+            <p>{decisions[choice.action].prompt}</p>
+            {attempted && error && <Notice>{error}</Notice>}
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }

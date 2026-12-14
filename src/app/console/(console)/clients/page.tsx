@@ -49,6 +49,10 @@ export default async function ClientsListPage({
       path: row.slug,
       editHref: `/console/clients/${row.id}`,
       viewHref: null,
+      extraHref: {
+        href: `/console/invoices/new?client=${row.id}`,
+        label: "New invoice",
+      },
       status: row.deleted_at ? "Trash" : "Active",
       tone: row.deleted_at ? "warning" : "success",
       updated: formatDay(row.deleted_at || row.updated_at),
@@ -70,7 +74,11 @@ export default async function ClientsListPage({
   ) : null;
 
   return (
-    <AdminPage title="Clients" action={addBtn}>
+    <AdminPage
+      title="Clients"
+      hint="Save billing contacts for invoices and review their invoice history."
+      action={addBtn}
+    >
       <div className="space-y-4">
         <FilterTabs
           active={active}
@@ -96,7 +104,7 @@ export default async function ClientsListPage({
           empty={
             active === "trash"
               ? "Trash is empty."
-              : "No clients yet. Companies you bill and feature on the site will be listed here."
+              : "No clients yet. Add a billing contact to reuse their details on invoices."
           }
         />
       </div>

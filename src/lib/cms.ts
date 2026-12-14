@@ -93,9 +93,10 @@ async function _getArticleBySlug(slug: string) {
 }
 
 async function _getPartners() {
-  const supabase = createPublicClient();
-  const { data } = await supabase.from("partners").select("*").is("deleted_at", null).order("sort_order").order("name");
-  return data ?? [];
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) return null;
+  const { data, error } = await createPublicClient().rpc("partner_logos");
+  if (error) throw Error("Could not load partners");
+  return data;
 }
 
 async function _getFeaturedClients() {
@@ -204,7 +205,7 @@ export const getPublishedWork = publicRead("cms:getPublishedWork:v3", _getPublis
 export const getWorkBySlug = publicRead("cms:getWorkBySlug:v3", _getWorkBySlug);
 export const getPublishedArticles = publicRead("cms:getPublishedArticles", _getPublishedArticles);
 export const getArticleBySlug = publicRead("cms:getArticleBySlug", _getArticleBySlug);
-export const getPartners = publicRead("cms:getPartners:v2", _getPartners);
+export const getPartners = publicRead("cms:getPartners:v3", _getPartners);
 
 async function _getExperts() {
   const supabase = createPublicClient();

@@ -20,11 +20,17 @@ export default async function PartnersListPage({
   const staff = await getStaff();
   const canEdit = staff?.role === "owner" || staff?.role === "editor";
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("partners")
     .select("*")
     .order("sort_order")
     .order("name");
+  if (error)
+    return (
+      <AdminPage title="Partners">
+        <p role="alert">Could not load partners. Refresh to try again.</p>
+      </AdminPage>
+    );
   const all = data ?? [];
   const activeRows = all.filter((row) => !row.deleted_at);
   const trashed = all.filter((row) => row.deleted_at);
@@ -55,7 +61,11 @@ export default async function PartnersListPage({
   ) : null;
 
   return (
-    <AdminPage title="Partners" action={addBtn}>
+    <AdminPage
+      title="Partners"
+      hint="Active partners appear on the Partners and About pages in the order shown."
+      action={addBtn}
+    >
       <div className="space-y-4">
         <FilterTabs
           active={active}

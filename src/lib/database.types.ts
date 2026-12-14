@@ -1805,6 +1805,14 @@ export type Database = {
       class_materials:{Args:{p_class:string;p_editor:boolean};Returns:Json}
       change_class_material:{Args:{p_class:string;p_version:string|null;p_remove:string|null;p_file:string|null;p_label:string|null;p_extension:string|null;p_bytes:number|null};Returns:undefined}
       learning_report:{Args:never;Returns:Json}
+      partner_logos: {
+        Args: never
+        Returns: {id:string;name:string;url:string|null;logo_path:string|null}[]
+      }
+      console_audit: {
+        Args: {p_query: string; p_area: string; p_offset: number}
+        Returns: {id:string;created_at:string;actor_email:string;area:string;subject:string;subject_id:string;action:string;fields:string[];previous_value:string|null;new_value:string|null}[]
+      }
       member_payments:{Args:{p_code:string|null};Returns:Json}
       guest_payments:{Args:{token:string;p_code:string|null};Returns:Json}
       learning_updates:{Args:never;Returns:Json}
