@@ -5,11 +5,19 @@ import { AdminBtn, inputClass } from "@/components/admin/ui";
 import { Payment } from "@/app/dashboard/tickets/payment";
 import { access, book, resendTicket } from "./actions";
 
-export function Access() {
+export function Access({ checkout = false }: { checkout?: boolean }) {
   const [reset, set] = useState(0);
-  return <Challenge key={reset} reset={() => set(reset + 1)} />;
+  return (
+    <Challenge checkout={checkout} key={reset} reset={() => set(reset + 1)} />
+  );
 }
-function Challenge({ reset }: { reset: () => void }) {
+function Challenge({
+  reset,
+  checkout,
+}: {
+  reset: () => void;
+  checkout: boolean;
+}) {
   const [state, action, busy] = useActionState(access, { id: "", error: "" });
   return (
     <form className="space-y-4" action={action}>
@@ -29,14 +37,18 @@ function Challenge({ reset }: { reset: () => void }) {
             />
           </label>
           <p className="text-sm">
-            Your code expires in 10 minutes. Guest access lasts one hour.
+            Your code expires in 10 minutes.{" "}
+            {checkout
+              ? "Your ticket selection will be saved while you verify."
+              : "Guest access lasts one hour."}
           </p>
         </>
       ) : (
         <>
           <p>
-            Verify your email to continue without an account. Use the same
-            address each time to find your tickets and votes.
+            {checkout
+              ? "Verify your email to continue to ticket details. We’ll send your order confirmation to this address."
+              : "Verify your email to continue without an account. Use the same address each time to find your tickets and votes."}
           </p>
           <label className="grid gap-2 font-semibold">
             Email address
@@ -73,6 +85,7 @@ export function Booking({
   tier,
   price,
   methods,
+  selectedMethods,
   instructions,
   sandbox,
   demo,
@@ -81,6 +94,7 @@ export function Booking({
   tier: string;
   price: number;
   methods: string[];
+  selectedMethods: string[];
   instructions: string;
   sandbox: boolean;
   demo: boolean;
@@ -89,17 +103,16 @@ export function Booking({
   const [review, set] = useState<{ holder: string; method: string } | null>(
     null,
   );
-  if (price && !methods.length)
-    return (
-      <p>
-        Guest payment is unavailable for this ticket. Please contact FutureFlip.
-      </p>
-    );
+  const blocked = price > 0 && !methods.length;
   return (
     <form
       action={action}
       className="space-y-4"
       onSubmit={(e) => {
+        if (blocked) {
+          e.preventDefault();
+          return;
+        }
         if (demo && !review) {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
@@ -129,6 +142,7 @@ export function Booking({
         {price > 0 && (
           <Payment
             methods={methods}
+            selectedMethods={selectedMethods}
             instructions={instructions}
             sandbox={sandbox}
             preview={demo}
@@ -146,9 +160,9 @@ export function Booking({
           </button>
         </div>
       )}
-      {(!demo || review) && <FormChallenge action="ticket" />}
+      {!blocked && (!demo || review) && <FormChallenge action="ticket" />}
       {error && <p role="alert">{error}</p>}
-      {(demo || !price) && (
+      {!blocked && (demo || !price) && (
         <AdminBtn type="submit" pending={busy}>
           {demo
             ? review

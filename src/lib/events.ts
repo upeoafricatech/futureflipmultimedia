@@ -3,6 +3,7 @@ import { cache } from "react";
 import { connection } from "next/server";
 import { createPublicClient } from "@/lib/console-supabase/server";
 import { createClient } from "@/lib/supabase/server";
+import { ticketCheckoutMethods } from "./tickets";
 import { eventState } from "@/lib/event-schedule";
 
 // One publication cutoff for every event query and label in a request.
@@ -13,7 +14,7 @@ export const getSchedule = cache(async () => {
   await connection();
   const { data, error } = await createPublicClient()
     .from("events")
-    .select(columns)
+    .select(`${columns},ticket_tiers,registration_closes_at`)
     .is("deleted_at", null)
     .lte("published_at", new Date(scheduleTime()).toISOString())
     .order("starts_at");
@@ -34,6 +35,29 @@ export const getEvent = cache(async (slug: string) => {
   if (error) throw new Error("Unable to load event");
   return data;
 });
+
+// Recheck the organiser's current selection on submission. Hosted orders
+// are checked separately by beginHosted and the reservation RPC.
+export async function manualTicketEnabled(id: string, method?: string) {
+  if (!method || method === "Monime") return false;
+  const { data } = await createPublicClient()
+    .from("events")
+    .select("ticket_methods,ticket_instructions,ticket_demo")
+    .eq("id", id)
+    .is("deleted_at", null)
+    .lte("published_at", new Date(scheduleTime()).toISOString())
+    .maybeSingle();
+  return (
+    !!data &&
+    !data.ticket_demo &&
+    ticketCheckoutMethods(
+      data.ticket_methods,
+      false,
+      false,
+      data.ticket_instructions,
+    ).includes(method)
+  );
+}
 
 export const eventInbox = cache(async (memberId: string) => {
   const db = await createClient();

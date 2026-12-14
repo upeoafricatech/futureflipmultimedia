@@ -8,11 +8,13 @@ import { refreshCheckout } from "./refresh";
 
 export function Payment({
   methods,
+  selectedMethods = methods,
   preview,
   sandbox,
   instructions,
 }: {
   methods: string[];
+  selectedMethods?: string[];
   preview: boolean;
   sandbox: boolean;
   instructions: string;
@@ -20,10 +22,30 @@ export function Payment({
   const [selected, choose] = useState("");
   const chosen = methods.includes(selected) ? selected : methods[0];
   if (!methods.length)
-    return <p>Online booking is unavailable. Please contact FutureFlip.</p>;
+    return (
+      <>
+        {selectedMethods.length > 0 && (
+          <PaymentChoices methods={selectedMethods} enabled={methods} />
+        )}
+        <p
+          role="status"
+          className="rounded-control bg-surface-2 p-4 text-sm text-body"
+        >
+          Payments are temporarily unavailable. Please try again later.
+        </p>
+        <AdminBtn type="submit" disabled>
+          Continue to payment
+        </AdminBtn>
+      </>
+    );
   return (
     <>
-      <PaymentChoices methods={methods} chosen={chosen} choose={choose} />
+      <PaymentChoices
+        methods={selectedMethods}
+        enabled={methods}
+        chosen={chosen}
+        choose={choose}
+      />
       {!preview &&
         (chosen === "Monime" ? (
           <>

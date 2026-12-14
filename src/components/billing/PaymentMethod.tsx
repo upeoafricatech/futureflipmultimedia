@@ -57,14 +57,20 @@ export function PaymentMethod({
 
 export function PaymentChoices({
   methods,
+  enabled = methods,
   chosen,
   choose,
 }: {
   methods: readonly string[];
+  enabled?: readonly string[];
   chosen?: string;
   choose?: (value: string) => void;
 }) {
-  if (methods.length === 1 && methods[0] === "Monime")
+  if (
+    methods.length === 1 &&
+    methods[0] === "Monime" &&
+    enabled.includes("Monime")
+  )
     return (
       <div className="grid gap-1 rounded-control border border-line bg-surface-2 p-4 text-sm">
         <input type="hidden" name="method" value="Monime" />
@@ -83,20 +89,24 @@ export function PaymentChoices({
       {methods.map((method) => (
         <label
           key={method}
-          className="flex cursor-pointer items-center gap-3 rounded-md border border-line p-3 text-sm font-semibold has-checked:border-brand-700 has-checked:bg-surface-2 has-checked:text-brand-700 sm:p-4"
+          className="flex cursor-pointer items-center has-disabled:cursor-not-allowed has-disabled:bg-surface-2 has-disabled:text-body gap-3 rounded-md border border-line p-3 text-sm font-semibold has-checked:border-brand-700 has-checked:bg-surface-2 has-checked:text-brand-700 sm:p-4"
         >
           <PaymentMethod
             method={method}
             label={method === "Monime" ? "Mobile money via Monime" : method}
           />
+          {!enabled.includes(method) && (
+            <span className="ml-auto text-xs font-medium">Unavailable</span>
+          )}
           <input
+            disabled={!enabled.includes(method)}
             required
             type="radio"
             name="method"
             value={method}
             checked={chosen === undefined ? undefined : chosen === method}
             onChange={choose ? () => choose(method) : undefined}
-            className="ml-auto size-5 shrink-0 accent-brand-700"
+            className="ml-auto size-5 shrink-0 accent-brand-700 disabled:ml-0"
           />
         </label>
       ))}

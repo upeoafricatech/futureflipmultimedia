@@ -178,7 +178,7 @@ export function Admission({
             {methods.includes("Monime") && (
               <p className="text-xs text-body">
                 Monime handles payment selection and confirmation. Other methods
-                are hidden while Monime is selected. Configure checkout in
+                are read-only while Monime is selected. Configure checkout in
                 Billing.
               </p>
             )}

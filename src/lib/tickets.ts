@@ -10,8 +10,11 @@ export function ticketCheckoutMethods(
   configured: string[],
   demo: boolean,
   available: boolean,
+  instructions?: string,
 ) {
-  if (demo || !configured.includes("Monime")) return configured;
+  if (demo) return configured;
+  if (!configured.includes("Monime"))
+    return instructions?.trim() ? configured : [];
   return available ? ["Monime"] : [];
 }
 export const ticketTiers = z
@@ -93,5 +96,12 @@ export function demoAvailable(
         event.registration_closes_at || event.ends_at || event.starts_at,
       ) &&
     availability(tier, reserved, now) === null
+  );
+}
+
+export function ticketVenue(event: { venue: string | null; mode?: string }) {
+  return (
+    event.venue?.trim() ||
+    (event.mode === "online" ? "Online" : "Venue to be announced")
   );
 }

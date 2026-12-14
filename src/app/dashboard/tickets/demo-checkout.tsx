@@ -2,7 +2,7 @@ import { formatEventWhen } from "@/components/events/utils";
 import { getClaims, getOwnProfile } from "@/lib/auth";
 import { latestDemo } from "@/lib/demo-ticket";
 import type { getEvent } from "@/lib/events";
-import { ticketPrice, type Tier } from "@/lib/tickets";
+import { ticketVenue, ticketPrice, type Tier } from "@/lib/tickets";
 import { memberName } from "../member-name";
 import { Receipt } from "./receipt";
 import { DemoForm } from "./demo-form";
@@ -26,7 +26,9 @@ export async function DemoCheckout({
   const change = (
     <a
       className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline"
-      href={"/events/" + e.slug + "#tickets"}
+      href={
+        member ? "/dashboard/tickets#events" : "/events/" + e.slug + "#tickets"
+      }
     >
       Change ticket
     </a>
@@ -59,7 +61,7 @@ export async function DemoCheckout({
             tier: sample.category,
             issued: formatEventWhen(sample.issued),
             when,
-            venue: e.venue || "Online",
+            venue: ticketVenue(e),
             total: ticketPrice(sample.price),
             demo: true,
             used: false,
@@ -84,7 +86,7 @@ export async function DemoCheckout({
     <div className="space-y-4">
       <h2 className="text-xl font-semibold">{e.title}</h2>
       <p className="text-sm text-body">
-        {when} · {e.venue || "Online"}
+        {when} · {ticketVenue(e)}
       </p>
       <div className="flex flex-wrap justify-between gap-3 border-y border-line py-4 text-lg font-semibold">
         <span>1 × {tier.name}</span>

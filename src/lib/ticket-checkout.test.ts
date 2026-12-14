@@ -5,5 +5,20 @@ it("delegates wallet selection to hosted checkout for members and guests", () =>
   expect(ticketCheckoutMethods(mixed, false, true)).toEqual(["Monime"]);
   expect(ticketCheckoutMethods(mixed, false, false)).toEqual([]);
   expect(ticketCheckoutMethods(mixed, true, false)).toEqual(mixed);
-  expect(ticketCheckoutMethods(["Cash"], false, true)).toEqual(["Cash"]);
+  expect(
+    ticketCheckoutMethods(["Cash"], false, true, "Pay at the office"),
+  ).toEqual(["Cash"]);
+});
+
+it("requires instructions for manual payments and keeps demos separate", () => {
+  expect(ticketCheckoutMethods(["Cash"], false, false, "  ")).toEqual([]);
+  expect(
+    ticketCheckoutMethods(
+      ["Orange Money"],
+      false,
+      false,
+      "Use the event reference",
+    ),
+  ).toEqual(["Orange Money"]);
+  expect(ticketCheckoutMethods(["Monime"], true, false)).toEqual(["Monime"]);
 });

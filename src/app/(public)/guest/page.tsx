@@ -1,4 +1,4 @@
-import { ticketCheckoutMethods } from "@/lib/tickets";
+import { GuestTicketCheckout } from "./ticket-checkout";
 import { checkoutMode } from "@/lib/ticket-gateway";
 import { HostedPanel } from "@/components/billing/HostedPanel";
 import { PaymentPanel } from "@/components/billing/PaymentPanel";
@@ -9,24 +9,34 @@ import { getClaims } from "@/lib/auth";
 import { guestHistory, sessionDigest, type GuestHistory } from "@/lib/guest";
 import { publicRounds } from "@/lib/voting-server";
 import { phase } from "@/lib/voting";
-import { getEvent, scheduleTime } from "@/lib/events";
-import { createPublicClient } from "@/lib/console-supabase/server";
-import {
-  availability,
-  tiers,
-  ticketPrice,
-  ticketReference,
-} from "@/lib/tickets";
+import { scheduleTime } from "@/lib/events";
+
+import { ticketVenue, ticketPrice, ticketReference } from "@/lib/tickets";
 import { ticketStatus } from "@/lib/ticket-status";
 import { formatEventWhen } from "@/components/events/utils";
 import { Confirmation } from "@/app/dashboard/votes/confirm";
 import { Receipt } from "@/app/dashboard/tickets/receipt";
-import { Access, Booking, SendTicket } from "./forms";
+import { Access, SendTicket } from "./forms";
 import { leave } from "./actions";
-export const metadata = {
-  title: "Guest orders and payments",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string>>;
+}) {
+  const q = await searchParams;
+  return {
+    title: q.event
+      ? "Guest checkout"
+      : q.order
+        ? "Ticket order"
+        : q.checkout
+          ? "Payment status"
+          : q.round
+            ? "My vote"
+            : "Guest orders and payments",
+    robots: { index: false, follow: false },
+  };
+}
 const card =
   "space-y-4 rounded-media bg-paper p-5 text-night wrap-anywhere sm:p-8";
 const link = "font-semibold text-brand-700 underline underline-offset-4";
@@ -59,44 +69,33 @@ export default async function Guest({
       : null;
   if (next && (await getClaims())) redirect(next);
   const h = await guestHistory();
+  if (q.event && next)
+    return (
+      <GuestTicketCheckout
+        slug={q.event}
+        tierId={q.tier}
+        guest={h}
+        next={next}
+      />
+    );
+  const recovery = !q.round && !q.order && !q.checkout;
   const token = h ? await sessionDigest() : null;
-  const mode = h && (q.event || q.round) ? await checkoutMode(true) : null;
-  const event = q.event ? await getEvent(q.event) : null;
-  const tier = event && tiers(event.ticket_tiers).find((t) => t.id === q.tier);
+  const mode = h && q.round ? await checkoutMode(true) : null;
   const round = q.round
     ? (await publicRounds())?.find((r) => r.id === q.round)
     : null;
   const vote = h?.votes.find((v) => v.round === q.round);
   const choice = round?.choices.find((c) => c.id === (vote?.pick ?? q.pick));
-  const stock =
-    event && tier
-      ? await createPublicClient().rpc("ticket_availability", {
-          p_event: event.id,
-        })
-      : null;
-  const closed =
-    event &&
-    tier &&
-    (!stock?.data ||
-      !event.starts_at ||
-      event.cancelled ||
-      scheduleTime() >=
-        Date.parse(
-          event.registration_closes_at || event.ends_at || event.starts_at,
-        ) ||
-      availability(
-        tier,
-        stock.data.find((s) => s.tier_id === tier.id)?.reserved ?? 0,
-        scheduleTime(),
-      ));
   return (
     <div className="mx-auto max-w-2xl space-y-5 px-4 py-10 text-paper">
       <h1 className="text-3xl font-semibold">
-        {q.event
-          ? "Guest checkout"
-          : q.round
-            ? "My vote"
-            : "Guest orders and payments"}
+        {q.order
+          ? "Ticket order"
+          : q.checkout
+            ? "Payment status"
+            : q.round
+              ? "My vote"
+              : "Guest orders and payments"}
       </h1>
       {h && (
         <form
@@ -104,133 +103,103 @@ export default async function Guest({
           className="flex flex-wrap justify-between gap-3 text-sm wrap-anywhere"
         >
           <span>{h.email}</span>
-          <a href="#payments" className="underline">
-            My payments
-          </a>
+          {recovery && (
+            <a href="#payments" className="underline">
+              My payments
+            </a>
+          )}
           <button className="underline">End guest session</button>
         </form>
       )}
-      {token && <HostedPanel buyer={{ token }} checkout={q.checkout} />}
-      <section className={card}>
-        {q.event &&
-          (event && tier ? (
+      {token && (recovery || q.checkout) && (
+        <HostedPanel buyer={{ token }} checkout={q.checkout} />
+      )}
+      {(!h || recovery || q.round) && (
+        <section className={card}>
+          {q.round && (
             <>
-              <h2 className="text-xl font-semibold">{event.title}</h2>
-              <p>
-                {formatEventWhen(event.starts_at, event.ends_at)} ·{" "}
-                {event.venue || "Online"}
-              </p>
-              <p className="flex justify-between gap-3 border-y border-line py-4 font-semibold">
-                <span>1 × {tier.name}</span>
-                {ticketPrice(tier.price)}
-              </p>
-              {event.ticket_demo && <p>Demo only. No charge or admission.</p>}
-              {closed ? (
-                <p>
-                  {typeof closed === "string" ? closed : "Booking unavailable"}
-                </p>
-              ) : (
-                h && (
-                  <Booking
-                    key={tier.id}
-                    event={event.id}
-                    tier={tier.id}
-                    price={tier.price}
-                    demo={event.ticket_demo}
-                    sandbox={mode === "sandbox"}
-                    methods={ticketCheckoutMethods(
-                      event.ticket_methods,
-                      event.ticket_demo,
-                      !!mode,
-                    )}
-                    instructions={event.ticket_instructions}
+              <h2 className="text-xl font-semibold">
+                {round?.title ?? "Round unavailable"}
+              </h2>
+              {!h && choice && <p>Vote for {choice.name}</p>}
+              {h &&
+                (vote && vote.status !== "rejected" ? (
+                  <p role="status">
+                    {vote.artist} ·{" "}
+                    {vote.status === "unfulfilled"
+                      ? "Payment received · Vote not counted"
+                      : vote.status === "pending"
+                        ? vote.method === "Monime"
+                          ? "Awaiting Monime confirmation"
+                          : "Payment under review"
+                        : vote.status === "refunded"
+                          ? "Vote refunded"
+                          : "Vote counted"}
+                  </p>
+                ) : round && phase(round) === "Open" && choice?.photo ? (
+                  <Confirmation
+                    mode={round.currency === "SLE" ? mode : null}
+                    guest
+                    key={choice.id}
+                    round={round}
+                    choice={choice}
                   />
+                ) : (
+                  <Link href="/vote" className={link}>
+                    View available rounds
+                  </Link>
+                ))}
+            </>
+          )}
+          {!h ? (
+            <>
+              {q.order || q.checkout ? (
+                <p>Verify your email to view this order.</p>
+              ) : (
+                !next && (
+                  <p>
+                    Verify the email you used to retrieve your tickets, votes
+                    and payment receipts.
+                  </p>
                 )
               )}
-              <Link
-                className={link}
-                href={"/events/" + event.slug + "#tickets"}
-              >
-                Change ticket
-              </Link>
+              <Access />
+              {next && (
+                <Link
+                  className={"block " + link}
+                  href={"/login?next=" + encodeURIComponent(next)}
+                >
+                  Sign in as a member
+                </Link>
+              )}
             </>
           ) : (
-            <p>Ticket unavailable.</p>
-          ))}
-        {q.round && (
-          <>
-            <h2 className="text-xl font-semibold">
-              {round?.title ?? "Round unavailable"}
-            </h2>
-            {!h && choice && <p>Vote for {choice.name}</p>}
-            {h &&
-              (vote && vote.status !== "rejected" ? (
-                <p role="status">
-                  {vote.artist} ·{" "}
-                  {vote.status === "unfulfilled"
-                    ? "Payment received · Vote not counted"
-                    : vote.status === "pending"
-                      ? vote.method === "Monime"
-                        ? "Awaiting Monime confirmation"
-                        : "Payment under review"
-                      : vote.status === "refunded"
-                        ? "Vote refunded"
-                        : "Vote counted"}
-                </p>
-              ) : round && phase(round) === "Open" && choice?.photo ? (
-                <Confirmation
-                  mode={round.currency === "SLE" ? mode : null}
-                  guest
-                  key={choice.id}
-                  round={round}
-                  choice={choice}
-                />
-              ) : (
-                <Link href="/vote" className={link}>
-                  View available rounds
+            !next && (
+              <div className="flex justify-between gap-3">
+                <Link className={link} href="/events">
+                  Browse events
                 </Link>
-              ))}
-          </>
-        )}
-        {!h ? (
-          <>
-            {!next && (
-              <p>
-                Verify the email you used to retrieve your tickets, votes and
-                payment receipts.
-              </p>
-            )}
-            <Access />
-            {next && (
-              <Link
-                className={"block " + link}
-                href={"/login?next=" + encodeURIComponent(next)}
-              >
-                Sign in as a member
-              </Link>
-            )}
-          </>
-        ) : (
-          !next && (
-            <div className="flex justify-between gap-3">
-              <Link className={link} href="/events">
-                Browse events
-              </Link>
-              <Link className={link} href="/vote">
-                Voting rounds
-              </Link>
-            </div>
-          )
-        )}
-      </section>
+                <Link className={link} href="/vote">
+                  Voting rounds
+                </Link>
+              </div>
+            )
+          )}
+        </section>
+      )}
       {q.mail && (
         <p role="alert">
           Your order is saved. Email delivery failed. Download your ticket here
           or return with the same email.
         </p>
       )}
-      {h && <History history={h} order={q.order} />}
-      {h && (
+      {h && (recovery || q.order) && <History history={h} order={q.order} />}
+      {h && !recovery && (
+        <Link href="/guest" className="inline-block underline">
+          View guest orders
+        </Link>
+      )}
+      {h && recovery && (
         <section className={card + " scroll-mt-28"} id="payments">
           <h2 className="text-2xl font-semibold">My payments</h2>
           <PaymentPanel guest />
@@ -249,16 +218,20 @@ function History({
   const tickets = [
     ...h.tickets.map((t) => ({ ...t, demo: false as const })),
     ...h.samples.map((t) => ({ ...t, demo: true as const })),
-  ].sort(
-    (a, b) =>
-      Number(ticketReference(b.id) === order) -
-      Number(ticketReference(a.id) === order),
-  );
+  ].filter((t) => !order || ticketReference(t.id) === order);
   return (
     <>
       <section className={card}>
-        <h2 className="text-xl font-semibold">My tickets</h2>
-        {!tickets.length && <p>No guest tickets yet.</p>}
+        <h2 className="text-xl font-semibold">
+          {order ? "Your ticket" : "My tickets"}
+        </h2>
+        {!tickets.length && (
+          <p>
+            {order
+              ? "Order not found for this email."
+              : "No guest tickets yet."}
+          </p>
+        )}
         {tickets.map((t) => {
           const demo = t.demo || t.preview === true;
           const status = !t.demo
@@ -292,7 +265,7 @@ function History({
                 </span>
               </summary>
               <p className="my-3">
-                {when} · {t.venue || "Online"} · {ticketPrice(t.price)}
+                {when} · {ticketVenue(t)} · {ticketPrice(t.price)}
               </p>
               {!t.demo &&
                 t.state === "rejected" &&
@@ -307,6 +280,20 @@ function History({
                     Try payment again
                   </Link>
                 )}
+              {order &&
+                !t.demo &&
+                t.slug &&
+                t.listed &&
+                !t.cancelled &&
+                !status.ended &&
+                t.state !== "rejected" && (
+                  <Link
+                    className={"block mb-3 " + link}
+                    href={"/events/" + t.slug + "#tickets"}
+                  >
+                    Choose another category
+                  </Link>
+                )}
               {status.active && t.issued && (
                 <>
                   <Receipt
@@ -317,7 +304,7 @@ function History({
                       tier: t.tier,
                       when,
                       issued: formatEventWhen(t.issued),
-                      venue: t.venue || "Online",
+                      venue: ticketVenue(t),
                       total: ticketPrice(t.price),
                       demo,
                       used: false,
@@ -330,41 +317,43 @@ function History({
           );
         })}
       </section>
-      <section className={card}>
-        <h2 className="text-xl font-semibold">My votes</h2>
-        {!h.votes.length && <p>No guest votes yet.</p>}
-        {h.votes.map((v) => (
-          <div key={v.round} className="border-t border-line pt-4">
-            <h3 className="font-semibold">
-              {v.artist} · {v.title}
-            </h3>
-            <p>{formatEventWhen(v.created)}</p>
-            <p>
-              {v.status === "counted"
-                ? "Vote counted"
-                : v.status === "unfulfilled"
-                  ? "Payment received · Vote not counted"
-                  : v.status === "pending"
-                    ? v.method === "Monime"
-                      ? "Awaiting Monime confirmation"
-                      : "Payment under review"
-                    : v.status === "refunded"
-                      ? "Vote refunded"
-                      : v.method === "Monime"
-                        ? "Checkout closed"
-                        : "Payment declined"}
-            </p>
-            {v.status === "rejected" && (
-              <Link
-                className={link}
-                href={"/guest?round=" + v.round + "&pick=" + v.pick}
-              >
-                Review payment
-              </Link>
-            )}
-          </div>
-        ))}
-      </section>
+      {!order && (
+        <section className={card}>
+          <h2 className="text-xl font-semibold">My votes</h2>
+          {!h.votes.length && <p>No guest votes yet.</p>}
+          {h.votes.map((v) => (
+            <div key={v.round} className="border-t border-line pt-4">
+              <h3 className="font-semibold">
+                {v.artist} · {v.title}
+              </h3>
+              <p>{formatEventWhen(v.created)}</p>
+              <p>
+                {v.status === "counted"
+                  ? "Vote counted"
+                  : v.status === "unfulfilled"
+                    ? "Payment received · Vote not counted"
+                    : v.status === "pending"
+                      ? v.method === "Monime"
+                        ? "Awaiting Monime confirmation"
+                        : "Payment under review"
+                      : v.status === "refunded"
+                        ? "Vote refunded"
+                        : v.method === "Monime"
+                          ? "Checkout closed"
+                          : "Payment declined"}
+              </p>
+              {v.status === "rejected" && (
+                <Link
+                  className={link}
+                  href={"/guest?round=" + v.round + "&pick=" + v.pick}
+                >
+                  Review payment
+                </Link>
+              )}
+            </div>
+          ))}
+        </section>
+      )}
     </>
   );
 }

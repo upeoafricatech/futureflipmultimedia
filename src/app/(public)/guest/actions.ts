@@ -1,4 +1,5 @@
 "use server";
+import { manualTicketEnabled } from "@/lib/events";
 import { beginHosted } from "@/lib/ticket-gateway";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
@@ -94,11 +95,18 @@ export async function access(_: { id: string; error: string }, form: FormData) {
     return fail("Guest access is unavailable. Try again later.");
   }
 }
-export async function leave() {
+export async function leave(form?: FormData) {
   const session = await sessionDigest();
   if (session)
     await guestDB().rpc("guest_access", { p_action: "logout", p: { session } });
   (await cookies()).delete(guestCookie);
+  const change =
+    form &&
+    z
+      .object({ event: z.string().regex(/^[a-z0-9-]{1,100}$/), tier: z.uuid() })
+      .safeParse(Object.fromEntries(form));
+  if (change?.success)
+    redirect("/guest?event=" + change.data.event + "&tier=" + change.data.tier);
   redirect("/guest");
 }
 const order = z.object({
@@ -139,6 +147,12 @@ export async function book(_: string, form: FormData) {
       return "Unable to open checkout. Check your orders before retrying.";
     redirect(url);
   }
+  if (
+    t.demo === "false" &&
+    t.price > 0 &&
+    !(await manualTicketEnabled(t.event, t.method))
+  )
+    return "This payment method is unavailable. Refresh to check your options.";
   const { data, error } = await guestDB().rpc("guest_ticket", {
     token,
     p_event: t.event,
@@ -151,7 +165,7 @@ export async function book(_: string, form: FormData) {
   });
   if (error || !data)
     return error?.message === "already_booked"
-      ? "You already have this order. Open your tickets below."
+      ? "You already have this order. Refresh this page to view it."
       : error?.code === "23505"
         ? "This payment reference is already in use."
         : "Unable to book. Refresh to check availability, payment details and guest access.";

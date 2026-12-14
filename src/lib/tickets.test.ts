@@ -1,5 +1,6 @@
 import { it, expect } from "vitest";
 import {
+  ticketVenue,
   ticketQR,
   ticketReference,
   demoAvailable,
@@ -74,4 +75,10 @@ it("limits simulated checkout to open, published demo inventory", () => {
       now,
     ),
   ).toBe(false);
+});
+
+it("only labels online events as online without a venue", () => {
+  expect(ticketVenue({ venue: "", mode: "online" })).toBe("Online");
+  expect(ticketVenue({ venue: null })).toBe("Venue to be announced");
+  expect(ticketVenue({ venue: " Hall ", mode: "hybrid" })).toBe("Hall");
 });

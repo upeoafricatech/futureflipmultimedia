@@ -1,19 +1,21 @@
-import { ticketCheckoutMethods } from "@/lib/tickets";
 import { DemoCheckout } from "./demo-checkout";
 import { latestDemo } from "@/lib/demo-ticket";
 import { formVerified } from "@/lib/turnstile";
 import { memberForm } from "@/lib/verified-forms";
 import { FormChallenge } from "@/components/security/TurnstileField";
 import { memberTickets } from "@/lib/member-tickets";
+import { TicketEvents } from "./events";
 import { TicketList } from "./ticket-card";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { getEvent, scheduleTime } from "@/lib/events";
+import { getEvent, scheduleTime, manualTicketEnabled } from "@/lib/events";
 import { Payment, Checking } from "./payment";
 import { availableGateway, startCheckout } from "@/lib/ticket-gateway";
 import {
+  ticketCheckoutMethods,
   paymentMethods,
   availability,
+  ticketVenue,
   ticketPrice,
   tiers,
 } from "@/lib/tickets";
@@ -49,6 +51,8 @@ async function book(form: FormData) {
     revalidatePath("/dashboard", "layout");
     redirect(destination);
   }
+  if (t.price > 0 && !(await manualTicketEnabled(t.event, t.method)))
+    redirect(path + "?error=gateway");
   const { data, error } = await memberForm(member.sub, "book_event_pass", {
     p_event: t.event,
     p_tier: t.tier,
@@ -128,8 +132,11 @@ export default async function Tickets({
     <AdminPage
       title={params.event && !selected ? "Ticket checkout" : "My tickets"}
       action={
-        <Link className="text-sm font-semibold text-brand-700" href="/events">
-          Explore events
+        <Link
+          className="text-sm font-semibold text-brand-700"
+          href={path + "#events"}
+        >
+          Events
         </Link>
       }
     >
@@ -203,14 +210,12 @@ export default async function Tickets({
               ) : selected.state === "rejected" ? (
                 <p>
                   Payment declined. Check your reference before booking again.{" "}
-                  {"slug" in info && typeof info.slug === "string" && (
-                    <Link
-                      className="font-semibold text-brand-700 underline"
-                      href={"/events/" + info.slug + "#tickets"}
-                    >
-                      Return to tickets
-                    </Link>
-                  )}
+                  <Link
+                    className="font-semibold text-brand-700 underline"
+                    href={path + "#events"}
+                  >
+                    Return to tickets
+                  </Link>
                 </p>
               ) : (
                 <Receipt
@@ -220,7 +225,7 @@ export default async function Tickets({
                     tier: selected.tier_name,
                     issued: formatEventWhen(selected.issued_at!),
                     when: formatEventWhen(info.starts_at, info.ends_at),
-                    venue: info.venue || "Online",
+                    venue: ticketVenue(info),
                     total: ticketPrice(selected.price_sle),
                     demo: selected.demo,
                     used: selected.state === "used",
@@ -241,7 +246,7 @@ export default async function Tickets({
                 <h2 className="text-xl font-semibold">{event.title}</h2>
                 <p className="text-sm">
                   {formatEventWhen(event.starts_at, event.ends_at)} ·{" "}
-                  {event.venue}
+                  {ticketVenue(event)}
                 </p>
                 <div className="flex justify-between gap-3 border-y border-line py-4 text-lg font-semibold">
                   <span>{tier.name}</span>
@@ -259,7 +264,9 @@ export default async function Tickets({
                         event.ticket_methods,
                         event.ticket_demo,
                         !!online,
+                        event.ticket_instructions,
                       )}
+                      selectedMethods={event.ticket_methods}
                       instructions={event.ticket_instructions}
                       preview={false}
                       sandbox={online?.mode === "sandbox"}
@@ -270,7 +277,7 @@ export default async function Tickets({
                 </form>
                 <Link
                   className="inline-block py-2 text-sm font-semibold text-brand-700"
-                  href={"/events/" + event.slug + "#tickets"}
+                  href={path + "#events"}
                 >
                   Change ticket
                 </Link>
@@ -280,22 +287,8 @@ export default async function Tickets({
         )}
         {!params.event && !selected && (
           <>
-            {sample && (
-              <Link
-                className="block rounded-media border border-line bg-paper p-5 font-semibold text-brand-700 hover:underline"
-                href={
-                  path +
-                  "?event=" +
-                  sample.slug +
-                  "&tier=" +
-                  sample.tier +
-                  "&demo=ready"
-                }
-              >
-                View latest demo · {sample.title} · {sample.category}
-              </Link>
-            )}
-            <TicketList tickets={data} />
+            <TicketList tickets={data} sample={sample} owner={user.sub} />
+            <TicketEvents tickets={data} />
           </>
         )}
       </div>

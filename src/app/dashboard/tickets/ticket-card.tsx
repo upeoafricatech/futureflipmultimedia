@@ -1,3 +1,6 @@
+import { demoTrash, manageDemo } from "./demo-trash";
+import type { latestDemo } from "@/lib/demo-ticket";
+import { Trash2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, CalendarDays, MapPin, Ticket } from "lucide-react";
@@ -111,7 +114,54 @@ export function TicketCard({ pass }: { pass: MemberTicket }) {
   );
 }
 
-export function TicketList({ tickets }: { tickets: MemberTicket[] }) {
+function DemoControl({
+  id,
+  restore = false,
+}: {
+  id: string;
+  restore?: boolean;
+}) {
+  const Icon = restore ? Undo2 : Trash2;
+  return (
+    <form action={manageDemo}>
+      <input type="hidden" name="id" value={id} />
+      <button
+        className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-700 hover:underline"
+        name="action"
+        value={restore ? "restore" : "trash"}
+      >
+        <Icon size={16} aria-hidden />
+        {restore ? "Restore" : "Move to trash"}
+      </button>
+    </form>
+  );
+}
+
+export async function TicketList({
+  tickets: all,
+  sample,
+  owner,
+}: {
+  tickets: MemberTicket[];
+  sample: Awaited<ReturnType<typeof latestDemo>>;
+  owner: string;
+}) {
+  const hidden = await demoTrash(owner);
+  const demos = all
+    .filter((p) => p.demo && p.state === "issued")
+    .map((p) => ({ id: p.id, title: p.event.title, category: p.tier_name }));
+  if (sample) demos.push(sample);
+  const trash = demos.filter((p) => hidden.has(p.id));
+  const tickets = all.filter((p) => !trash.some((t) => t.id === p.id));
+  function card(pass: MemberTicket) {
+    return (
+      <div key={pass.id}>
+        <TicketCard pass={pass} />
+        {pass.demo && pass.state === "issued" && <DemoControl id={pass.id} />}
+      </div>
+    );
+  }
+
   const current = tickets
     .filter((p) => !p.history)
     .sort(
@@ -124,17 +174,51 @@ export function TicketList({ tickets }: { tickets: MemberTicket[] }) {
     );
   return (
     <div className="@container max-w-5xl space-y-9">
-      {current.length > 0 ? (
-        <div className="space-y-5">
-          {current.map((pass) => (
-            <TicketCard key={pass.id} pass={pass} />
-          ))}
+      {sample && !hidden.has(sample.id) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-white px-5 py-3">
+          <Link
+            className="font-semibold text-brand-700 hover:underline"
+            href={
+              "/dashboard/tickets?event=" +
+              sample.slug +
+              "&tier=" +
+              sample.tier +
+              "&demo=ready"
+            }
+          >
+            View demo ticket · {sample.title} · {sample.category}
+          </Link>
+          <DemoControl id={sample.id} />
         </div>
+      )}
+      {trash.length > 0 && (
+        <details className="rounded-lg border border-line bg-white p-4">
+          <summary className="cursor-pointer font-semibold">
+            Trash ({trash.length})
+          </summary>
+          <p className="py-2 text-sm text-body">
+            Hidden in this browser. Temporary samples expire after 24 hours.
+          </p>
+          {trash.map((t) => (
+            <div
+              key={t.id}
+              className="flex flex-wrap items-center justify-between gap-3 border-t border-line"
+            >
+              <span>
+                {t.title} · {t.category}
+              </span>
+              <DemoControl id={t.id} restore />
+            </div>
+          ))}
+        </details>
+      )}
+      {current.length > 0 ? (
+        <div className="space-y-5">{current.map(card)}</div>
       ) : (
         <p className="rounded-md border border-line bg-white p-6 text-body">
           No upcoming tickets.{" "}
           <Link
-            href="/events"
+            href="#events"
             className="font-semibold text-brand-700 underline underline-offset-4"
           >
             Browse events
@@ -144,9 +228,7 @@ export function TicketList({ tickets }: { tickets: MemberTicket[] }) {
       {!!past.length && (
         <section className="space-y-4">
           <h2 className="text-xl font-semibold text-ink-900">Ticket history</h2>
-          {past.map((pass) => (
-            <TicketCard key={pass.id} pass={pass} />
-          ))}
+          {past.map(card)}
         </section>
       )}
     </div>

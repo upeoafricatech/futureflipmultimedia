@@ -23,6 +23,7 @@ vi.mock("next/navigation", () => ({
     throw Error(url);
   },
 }));
+vi.mock("@/lib/events", () => ({ manualTicketEnabled: async () => false }));
 vi.mock("@/lib/auth", () => ({ getClaims: mocks.claims }));
 vi.mock("@/lib/verified-forms", () => ({
   formsService: () => ({ rpc: mocks.rpc }),
@@ -157,4 +158,33 @@ it("limits ticket resends to the verified guest's own receipts", async () => {
     await resendTicket("", form({ id: tier, email: "fake@example.org" })),
   ).toMatch(/inbox/);
   expect(mocks.send.mock.calls[1][0].to).toBe(email);
+});
+
+it("keeps the selected tier when a guest changes email", async () => {
+  await expect(leave(form({ event: "grand-final", tier }))).rejects.toThrow(
+    "/guest?event=grand-final&tier=" + tier,
+  );
+  await expect(leave(form({ event: "//example.com", tier }))).rejects.toThrow(
+    /^\/guest$/,
+  );
+});
+
+it("blocks an unavailable manual option before creating an order", async () => {
+  await verify();
+  const result = await book(
+    "",
+    form({
+      event,
+      tier,
+      holder: "Alex",
+      price: "50",
+      method: "Cash",
+      reference: "ref123",
+      demo: "false",
+    }),
+  );
+  expect(result).toMatch(/unavailable/);
+  expect(mocks.rpc.mock.calls.some(([name]) => name === "guest_ticket")).toBe(
+    false,
+  );
 });

@@ -27,7 +27,7 @@ export async function EventTickets({
       <p className="mt-2 text-sm text-muted">
         {e.ticket_demo
           ? "Try checkout as a guest or member. No charge or admission."
-          : "One ticket per email in each category."}
+          : "One ticket per email per category for this event. Book other categories separately."}
       </p>
       {!user && (
         <a className="text-sm text-mic-gold underline" href="/guest">
