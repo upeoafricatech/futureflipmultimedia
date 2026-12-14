@@ -80,7 +80,7 @@ export default async function Enrolments({
   return (
     <AdminPage
       title="Enrolments"
-      hint="Review class places and verify payment references before granting access."
+      hint="Track class places, payment status and access."
     >
       <div className="min-w-0 space-y-4">
         <FilterTabs
@@ -94,11 +94,16 @@ export default async function Enrolments({
             }),
           )}
         />
-        <form key={href(status)} method="get" className="flex flex-wrap gap-2">
+        <form
+          aria-label="Enrolment filters"
+          method="get"
+          className="flex flex-wrap gap-2"
+        >
           {status && <input name="status" type="hidden" value={status} />}
           <label className="min-w-0 grow basis-64">
             <span className="sr-only">Name, email or reference</span>
             <input
+              key={"query:" + q}
               name="q"
               type="search"
               maxLength={80}
@@ -108,6 +113,7 @@ export default async function Enrolments({
             />
           </label>
           <select
+            key={"class:" + id}
             name="class"
             aria-label="Class"
             defaultValue={id}
@@ -121,7 +127,7 @@ export default async function Enrolments({
             ))}
           </select>
           <AdminBtn type="submit">Filter</AdminBtn>
-          {(q || id || status) && (
+          {(record || q || id || status) && (
             <AdminBtn href={base} variant="ghost">
               Clear
             </AdminBtn>
@@ -130,10 +136,10 @@ export default async function Enrolments({
         <Registrations
           reviewer={await canReview()}
           owner={(await db.rpc("is_owner")).data === true}
-          key={href(status, page)}
+          key={"rows:" + href(status, page)}
           people={people.data}
           classes={classes.data}
-          filtered={!!(id || q || status || page > 1)}
+          filtered={!!(record || id || q || status || page > 1)}
         />
         <nav
           aria-label="Enrolment pages"

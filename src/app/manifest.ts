@@ -1,6 +1,9 @@
+import { getPublicBrand } from "@/lib/public-brand";
 import type { MetadataRoute } from "next";
 
-export default function manifest(): MetadataRoute.Manifest {
+export const dynamic = "force-dynamic";
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const brand = await getPublicBrand();
   return {
     name: "FutureFlip Multimedia",
     short_name: "FutureFlip",
@@ -13,10 +16,10 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#0b1533",
     theme_color: "#0b1533",
     icons: [
-      { src: "/icons/futureflip-192.png", sizes: "192x192", type: "image/png" },
-      { src: "/icons/futureflip-512.png", sizes: "512x512", type: "image/png" },
+      { src: brand.small, sizes: "192x192", type: "image/png" },
+      { src: brand.large, sizes: "512x512", type: "image/png" },
       {
-        src: "/icons/futureflip-512.png",
+        src: brand.maskable,
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",

@@ -127,7 +127,10 @@ export function Classes({
   const visible = items.filter(
     (c) =>
       (!filter || filter === c.status) &&
-      c.title.toLowerCase().includes(query.trim().toLowerCase()),
+      [c.title, masterclassTopic(c.topic)?.title]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
   );
   return (
     <>
@@ -141,7 +144,7 @@ export function Classes({
         <p role="alert">Progress report unavailable. Refresh to retry.</p>
       )}
       <div className={panel}>
-        <div className="grid items-center gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_9rem_auto]">
+        <div className="grid items-center gap-3 p-4 md:grid-cols-[minmax(0,1fr)_9rem_auto]">
           <Filter label="Find a masterclass" value={query} onChange={search} />
           <select
             aria-label="Filter status"
@@ -154,9 +157,26 @@ export function Classes({
               <option key={s}>{s}</option>
             ))}
           </select>
-          <AdminBtn className="h-11" icon={<Plus />} onClick={() => edit(null)}>
-            Add masterclass
-          </AdminBtn>
+          <div className="flex flex-wrap gap-2">
+            {(query || filter) && (
+              <AdminBtn
+                variant="ghost"
+                onClick={() => {
+                  search("");
+                  setFilter("");
+                }}
+              >
+                Clear
+              </AdminBtn>
+            )}
+            <AdminBtn
+              className="h-11"
+              icon={<Plus />}
+              onClick={() => edit(null)}
+            >
+              Add masterclass
+            </AdminBtn>
+          </div>
         </div>
         {visible.length === 0 && (
           <div className="px-5 py-14 text-center">
@@ -177,10 +197,10 @@ export function Classes({
           return (
             <article
               key={c.id}
-              className="flex flex-wrap items-center gap-4 p-5"
+              className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2 p-4 sm:p-5"
             >
               <Icon className="size-6 text-brand-600" />
-              <div className="min-w-40 flex-1">
+              <div className="min-w-0 wrap-anywhere">
                 <p className="text-xs text-body">
                   {masterclassTopic(c.topic)?.title} ·{" "}
                   {c.format === "live" ? "Live" : "YouTube"}
@@ -197,41 +217,44 @@ export function Classes({
                   {sessionTime(c.starts_at)} · {feeLabel(c.fee, c.currency)}
                 </p>
               </div>
+              <span className={pill}>{c.status}</span>
               {report && (
-                <p className="basis-full text-sm text-body sm:basis-auto">
+                <p className="col-span-full text-sm text-body sm:col-start-2 sm:col-end-4">
                   {report.started} started · {report.completed} completed ·{" "}
                   {report.attended} attended live
                 </p>
               )}
-              <span className={pill}>{c.status}</span>
-              <Link
-                className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-600"
-                href={"/console/classes/" + c.id + "/live"}
-              >
-                <Radio size={17} />
-                Live sessions
-              </Link>
-              <Link
-                href={"/console/enrolments?class=" + c.id}
-                className="text-sm font-medium text-brand-600 hover:underline"
-              >
-                {reports ? enrolled : "?"}
-                {c.capacity ? " / " + c.capacity : ""} confirmed
-              </Link>
-              <Link
-                className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-600"
-                href={"/console/classes/" + c.id + "/materials"}
-              >
-                <FolderOpen size={17} />
-                Materials
-              </Link>
-              <AdminBtn
-                variant="ghost"
-                icon={<Pencil />}
-                onClick={() => edit(c)}
-              >
-                Edit
-              </AdminBtn>
+              <div className="col-span-full mt-1 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-2">
+                <Link
+                  className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-600"
+                  href={"/console/classes/" + c.id + "/live"}
+                >
+                  <Radio size={17} />
+                  Live sessions
+                </Link>
+                <Link
+                  href={"/console/enrolments?class=" + c.id}
+                  className="inline-flex min-h-11 items-center text-sm font-medium text-brand-600 hover:underline"
+                >
+                  {reports ? enrolled : "?"}
+                  {c.capacity ? " / " + c.capacity : ""} confirmed
+                </Link>
+                <Link
+                  className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand-600"
+                  href={"/console/classes/" + c.id + "/materials"}
+                >
+                  <FolderOpen size={17} />
+                  Materials
+                </Link>
+                <AdminBtn
+                  variant="ghost"
+                  className="sm:ml-auto"
+                  icon={<Pencil />}
+                  onClick={() => edit(c)}
+                >
+                  Edit
+                </AdminBtn>
+              </div>
             </article>
           );
         })}

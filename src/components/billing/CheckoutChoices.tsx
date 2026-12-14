@@ -17,15 +17,15 @@ export function CheckoutChoices({
   return (
     <>
       <PaymentChoices
-        methods={mode ? ["Monime", ...methods] : methods}
+        methods={mode ? ["Monime"] : methods}
         chosen={chosen}
         choose={choose}
       />
-      {chosen === "Monime" ? (
-        <p className="rounded-control bg-surface-2 p-4">
+      {mode ? (
+        <p className="text-sm text-body">
           {mode === "sandbox"
             ? "Sandbox checkout. Test payments only."
-            : "You’ll complete payment on Monime. We’ll confirm your order automatically."}
+            : "We’ll confirm your payment automatically."}
         </p>
       ) : (
         <>

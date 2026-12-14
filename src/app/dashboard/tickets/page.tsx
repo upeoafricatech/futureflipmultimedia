@@ -1,3 +1,4 @@
+import { ticketCheckoutMethods } from "@/lib/tickets";
 import { DemoCheckout } from "./demo-checkout";
 import { latestDemo } from "@/lib/demo-ticket";
 import { formVerified } from "@/lib/turnstile";
@@ -112,6 +113,7 @@ export default async function Tickets({
     event &&
     tier &&
     !event.cancelled &&
+    event.starts_at &&
     !stockError &&
     Date.parse(
       event.registration_closes_at || event.ends_at || event.starts_at,
@@ -253,8 +255,10 @@ export default async function Tickets({
                   {paid ? (
                     <Payment
                       key={tier.id}
-                      methods={event.ticket_methods.filter(
-                        (m) => m !== "Monime" || online,
+                      methods={ticketCheckoutMethods(
+                        event.ticket_methods,
+                        event.ticket_demo,
+                        !!online,
                       )}
                       instructions={event.ticket_instructions}
                       preview={false}

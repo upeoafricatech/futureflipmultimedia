@@ -51,6 +51,18 @@ export default async function MasterclassPage({
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
       ? await createPublicClient().rpc("available_classes")
       : null;
+  const open = catalogue?.data?.filter(
+    (c) =>
+      c.status === "open" &&
+      !c.full_class &&
+      (!initialTopic || c.topic === initialTopic),
+  );
+  const free = open?.find((c) => c.fee === 0 && c.format === "recorded");
+  const selected =
+    initialTopic ??
+    free?.topic ??
+    open?.[0]?.topic ??
+    catalogue?.data?.[0]?.topic;
   return (
     <>
       <SmallHero
@@ -59,9 +71,19 @@ export default async function MasterclassPage({
         title="The Skills Advantage Masterclass"
         description="Hands-on classes in photography, audio-video editing, broadcast set-up, and AI workflows, built to take your content from raw capture to live broadcast."
         actions={
-          <Link href="#classes" className={textLink}>
-            See the classes
-          </Link>
+          <div className="grid justify-items-center gap-3">
+            {free && (
+              <Link
+                href={"/dashboard/classes?session=" + free.id}
+                className="inline-flex min-h-12 max-w-xl items-center rounded-pill bg-mic-gold px-6 py-3 font-semibold text-night wrap-anywhere hover:bg-paper"
+              >
+                Free class · {free.title}
+              </Link>
+            )}
+            <Link href="#classes" className={textLink}>
+              See the classes
+            </Link>
+          </div>
         }
       />
 
@@ -127,8 +149,8 @@ export default async function MasterclassPage({
             </h2>
           </Reveal>
           <ClassStage
-            key={initialTopic}
-            initialTopic={initialTopic}
+            key={selected}
+            initialTopic={selected}
             topics={masterclassTopics}
             sessions={catalogue?.data ?? []}
             unavailable={!!catalogue?.error}

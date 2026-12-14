@@ -113,12 +113,18 @@ export function AdminShell({
     if (!mobileNav) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    function closeOnDesktop() {
+      if (desktop.matches) setMobileNav(false);
+    }
+    desktop.addEventListener("change", closeOnDesktop);
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") setMobileNav(false);
     }
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previous;
+      desktop.removeEventListener("change", closeOnDesktop);
       window.removeEventListener("keydown", onKey);
     };
   }, [mobileNav]);
@@ -137,7 +143,7 @@ export function AdminShell({
     <div className="ff-desk flex min-h-dvh bg-surface-2 text-ink-900">
       <aside
         className={cn(
-          "desk-chrome sticky top-0 hidden h-dvh shrink-0 flex-col bg-ink-950 text-white transition-[width] duration-200 md:flex",
+          "desk-chrome sticky top-0 hidden h-dvh shrink-0 flex-col bg-ink-950 text-white transition-[width] duration-200 lg:flex",
           collapsed ? "w-16" : "w-[252px] lg:w-[268px]",
         )}
       >
@@ -170,7 +176,7 @@ export function AdminShell({
             type="button"
             onClick={() => setMobileNav(true)}
             aria-label="Open menu"
-            className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-ink-900 hover:bg-surface-3 md:hidden"
+            className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-ink-900 hover:bg-surface-3 lg:hidden"
           >
             <Menu className="size-5" />
           </button>
@@ -179,7 +185,7 @@ export function AdminShell({
             onClick={toggleNav}
             aria-expanded={!collapsed}
             aria-label={collapsed ? "Expand menu" : "Collapse menu"}
-            className="hidden size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface-2 text-ink-900 hover:bg-surface-3 md:inline-flex"
+            className="hidden size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line bg-surface-2 text-ink-900 hover:bg-surface-3 lg:inline-flex"
           >
             <ChevronsLeft
               aria-hidden
@@ -196,7 +202,7 @@ export function AdminShell({
           <button
             type="button"
             onClick={openPalette}
-            className="ml-auto hidden h-9 w-full max-w-xs cursor-pointer items-center gap-2 rounded-[5px] border border-line px-3 text-left text-[13px] text-muted transition-colors hover:border-brand-300 sm:inline-flex"
+            className="ml-auto hidden h-9 w-full max-w-xs cursor-pointer items-center gap-2 rounded-[5px] border border-line px-3 text-left text-[13px] text-muted transition-colors hover:border-brand-300 lg:inline-flex"
           >
             <Search className="h-3.5 w-3.5" aria-hidden />
             Search
@@ -208,7 +214,7 @@ export function AdminShell({
             type="button"
             onClick={openPalette}
             aria-label="Search"
-            className="ml-auto inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[5px] hover:bg-surface-3 sm:hidden"
+            className="ml-auto inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[5px] hover:bg-surface-3 lg:hidden"
           >
             <Search className="h-4 w-4" />
           </button>
@@ -236,14 +242,14 @@ export function AdminShell({
         </div>
       </div>
       {mobileNav ? (
-        <div className="fixed inset-0 z-40 md:hidden">
+        <div className="fixed inset-0 z-40 lg:hidden">
           <button
             type="button"
             aria-label="Close menu"
             className="absolute inset-0 bg-ink-950/50"
             onClick={() => setMobileNav(false)}
           />
-          <aside className="relative flex h-full w-[min(18.5rem,calc(100vw-3rem))] flex-col bg-ink-950 text-white">
+          <aside className="relative flex h-dvh w-[min(18.5rem,calc(100vw-3rem))] flex-col bg-ink-950 text-white">
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 px-4">
               <Logo
                 variant="light"

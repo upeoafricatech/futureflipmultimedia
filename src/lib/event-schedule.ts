@@ -32,7 +32,7 @@ export const eventSchema = z
     mode: z.enum(["in_person", "online", "hybrid"]),
     venue: z.string().trim().max(240),
     action_url: eventLink,
-    starts_at: instant,
+    starts_at: instant.nullable(),
     ends_at: instant.nullable(),
     registration_closes_at: instant.nullable(),
     cover_path: media,
@@ -78,9 +78,25 @@ export const eventSchema = z
       !v.ticket_instructions
     )
       error("Add payment instructions for paid tickets");
-    if (v.ends_at && Date.parse(v.ends_at) <= Date.parse(v.starts_at))
+    if (
+      !v.starts_at &&
+      (v.ends_at ||
+        v.registration_closes_at ||
+        v.ticket_tiers.length ||
+        v.ticket_methods.length)
+    ) {
+      error(
+        "Set a start time before adding end times, registration or tickets",
+      );
+    }
+    if (
+      v.starts_at &&
+      v.ends_at &&
+      Date.parse(v.ends_at) <= Date.parse(v.starts_at)
+    )
       error("End time must follow the start");
     if (
+      v.starts_at &&
       v.registration_closes_at &&
       Date.parse(v.registration_closes_at) >
         Date.parse(v.ends_at || v.starts_at)
@@ -90,18 +106,19 @@ export const eventSchema = z
       v.publication === "scheduled" &&
       (!v.publishAt ||
         Date.parse(v.publishAt) <= Date.now() ||
-        Date.parse(v.publishAt) >= Date.parse(v.starts_at))
+        (v.starts_at && Date.parse(v.publishAt) >= Date.parse(v.starts_at)))
     )
       error("Choose a future publication time before the event starts");
   });
 export type EventInput = z.infer<typeof eventSchema>;
 export type Timing = {
-  starts_at: string;
+  starts_at: string | null;
   ends_at: string | null;
   cancelled: boolean;
 };
 export function eventState(e: Timing, now = Date.now()) {
   if (e.cancelled) return "Cancelled";
+  if (!e.starts_at) return "Planned";
   if (Date.parse(e.starts_at) > now) return "Upcoming";
   if (e.ends_at && Date.parse(e.ends_at) > now) return "In progress";
   if (

@@ -1,3 +1,4 @@
+import { Wordmark } from "@/components/brand/Logo";
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import {
@@ -199,7 +200,7 @@ export function SiteFooter() {
           </a>
         </p>
         <p className="mt-2 text-center text-4xl font-bold tracking-tight text-paper md:text-5xl">
-          FutureFlip
+          <Wordmark large>FutureFlip</Wordmark>
         </p>
       </div>
     </footer>

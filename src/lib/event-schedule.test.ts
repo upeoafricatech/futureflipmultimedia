@@ -52,3 +52,24 @@ it("keeps publishing independent of event timing and cancellation", () => {
   expect(eventState(base, Date.parse(end))).toBe("Past");
   expect(eventState({ ...base, cancelled: true }, now)).toBe("Cancelled");
 });
+
+it("publishes undated announcements without inventing a date or opening ticket sales", () => {
+  const planned = {
+    ...base,
+    starts_at: null,
+    ends_at: null,
+    publication: "published",
+  };
+  expect(eventSchema.safeParse(planned).success).toBe(true);
+  expect(eventState(planned)).toBe("Planned");
+  expect(eventState({ ...planned, cancelled: true })).toBe("Cancelled");
+  expect(formatEventWhen(null)).toBe("Date and time to be announced");
+  for (const change of [
+    { ends_at: end },
+    { registration_closes_at: start },
+    { ticket_methods: ["Monime"] },
+  ])
+    expect(eventSchema.safeParse({ ...planned, ...change }).success).toBe(
+      false,
+    );
+});

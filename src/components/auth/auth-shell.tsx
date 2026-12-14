@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Wordmark } from "@/components/brand/Logo";
 import { AuthBenefitsSlider } from "@/components/auth/auth-benefits-slider";
 import { cn } from "@/lib/utils";
 
@@ -27,13 +28,15 @@ export function AuthShell({
             href="/"
             className="inline-flex w-fit shrink-0 items-center gap-2.5 text-paper"
           >
-            <span
-              aria-hidden
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-paper/30 text-[11px] font-bold tracking-wide"
-            >
-              FF
-            </span>
-            <span className="text-lg font-bold tracking-tight">FutureFlip</span>
+            <Wordmark>
+              <span
+                aria-hidden
+                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-paper/30 text-[11px] font-bold tracking-wide"
+              >
+                FF
+              </span>
+              <span className="text-lg font-bold tracking-tight">FutureFlip</span>
+            </Wordmark>
           </Link>
 
           <div className="mx-auto flex w-full max-w-[468px] flex-1 flex-col pt-12 lg:pt-12">

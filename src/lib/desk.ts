@@ -204,7 +204,9 @@ export async function getOverview() {
   )
     return null;
   const { series, ...audience } = parsed.data;
-  const upcoming = events.data ?? [];
+  const upcoming = (events.data ?? []).filter(
+    (e): e is typeof e & { starts_at: string } => !!e.starts_at,
+  );
   const stats = upcoming.length
     ? await db
         .from("event_ticket_stats")

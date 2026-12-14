@@ -37,7 +37,7 @@ export async function EventSchedule({
     return (
       <ul className="mt-5 divide-y divide-paper/15 border-y border-paper/15">
         {rows.map((e) => {
-          const date = dateBlock(e.starts_at),
+          const date = e.starts_at ? dateBlock(e.starts_at) : null,
             cover = publicMediaUrl(e.cover_path);
           return (
             <li key={e.id}>
@@ -53,15 +53,22 @@ export async function EventSchedule({
                 className="group grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-4 py-6 sm:gap-7 md:grid-cols-[5rem_10rem_minmax(0,1fr)_auto]"
                 href={"/events/" + e.slug}
               >
-                <time
-                  dateTime={e.starts_at}
-                  className="text-center text-sm font-semibold uppercase text-mic-gold"
-                >
-                  {date.month}
-                  <span className="block text-3xl text-paper md:text-5xl">
-                    {date.day}
-                  </span>
-                </time>
+                {date && e.starts_at ? (
+                  <time
+                    dateTime={e.starts_at}
+                    className="text-center text-sm font-semibold uppercase text-mic-gold"
+                  >
+                    {date.month}
+                    <span className="block text-3xl text-paper md:text-5xl">
+                      {date.day}
+                    </span>
+                  </time>
+                ) : (
+                  <CalendarDays
+                    aria-hidden
+                    className="mx-auto size-8 text-mic-gold"
+                  />
+                )}
                 <div className="hidden aspect-video items-center justify-center overflow-hidden rounded-media bg-studio md:flex">
                   {e.ticket_demo ? (
                     <Ticket className="size-9 text-mic-gold" />

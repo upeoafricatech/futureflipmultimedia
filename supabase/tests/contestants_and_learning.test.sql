@@ -13,7 +13,7 @@ insert into public.masterclasses(id,title,topic,summary,format,session_url,fee,c
 ('20000000-0000-4000-8000-000000000001','QA','photography','QA','recorded','https://youtu.be/JliTptW6Sl0',1,'SLE','test','open',1),
 ('20000000-0000-4000-8000-000000000002','QA','photography','QA','recorded','https://youtu.be/JliTptW6Sl0',0,'SLE','','open',1);
 insert into public.contestants(show_slug,season_id,stage_name,act_type,bio,photo_src,photo_alt,consent,published)
-select slug, (coalesce(published#>>'{winners,seasons,0,seasonId}',published#>>'{schedule,seasons,0,seasonId}'))::uuid,'QA',case when slug='dance-plus' then 'Team' else 'Rapper' end,'QA','/images/dance-plus/preview.png','Test',true,slug='dance-plus' from public.show_pages;
+select slug, (coalesce(published#>>'{winners,seasons,0,seasonId}',published#>>'{schedule,seasons,0,seasonId}'))::uuid,'QA',case when slug='dance-plus' then 'Team' else 'Rapper' end,'QA','/images/dance-plus/hero-collage.png','Test',true,slug='dance-plus' from public.show_pages;
 set local role anon;
 do $$ begin
  if (select count(*) from public.contestants where stage_name='QA')<>1 then raise exception 'draft visibility'; end if;

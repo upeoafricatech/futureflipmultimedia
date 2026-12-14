@@ -17,7 +17,11 @@ export const memberTickets = cache(async (memberId: string) => {
     getSchedule(),
   ]);
   if (error) throw new Error("Unable to load tickets");
-  const events = new Map(schedule.map((e) => [e.id, e]));
+  const events = new Map(
+    schedule
+      .filter((e): e is typeof e & { starts_at: string } => !!e.starts_at)
+      .map((e) => [e.id, e]),
+  );
   const now = scheduleTime();
   return data.map((pass) => {
     const live = events.get(pass.event_id);

@@ -171,7 +171,11 @@ export default async function EventDetail({ params }: Props) {
           <p className="flex gap-3">
             <MapPin className="size-5 shrink-0 text-mic-gold" />
             {modeLabel(e.mode)}
-            {e.venue ? " · " + e.venue : ""}
+            {e.venue
+              ? " · " + e.venue
+              : e.mode === "online"
+                ? ""
+                : " · Venue to be announced"}
           </p>
           {e.registration_closes_at && !e.cancelled && state !== "Past" && (
             <p className="text-sm text-muted">

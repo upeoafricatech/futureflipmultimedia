@@ -21,7 +21,7 @@ import {
   Vote,
   X,
 } from "lucide-react";
-import { Logo } from "@/components/brand/Logo";
+import { Logo, Wordmark } from "@/components/brand/Logo";
 import { AudiomackIcon } from "@/components/icons/brands/audiomack";
 import { watchLinks } from "@/components/public/watch/content";
 import { company } from "@/lib/content";
@@ -229,7 +229,9 @@ export function MemberShell({
             href="/dashboard"
             className="mr-auto text-xl font-bold tracking-tight lg:hidden"
           >
-            Future<span className="text-brand-600">Flip</span>
+            <Wordmark>
+              Future<span className="text-brand-600">Flip</span>
+            </Wordmark>
           </Link>
           <span className="mr-auto hidden text-lg font-semibold lg:block">
             My FutureFlip

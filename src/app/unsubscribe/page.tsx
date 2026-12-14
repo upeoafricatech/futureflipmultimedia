@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Wordmark } from "@/components/brand/Logo";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -33,7 +34,9 @@ export default async function Unsubscribe({
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-6 px-6">
       <Link href="/" className="text-xl font-semibold">
-        Future<span className="text-mic-gold">Flip</span>
+        <Wordmark>
+          Future<span className="text-mic-gold">Flip</span>
+        </Wordmark>
       </Link>
       <h1 className="text-3xl font-medium">
         {params.done === "1"

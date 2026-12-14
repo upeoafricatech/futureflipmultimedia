@@ -49,34 +49,6 @@ export const dancePlusStages: readonly DancePlusStage[] = [
   },
 ];
 
-// Fictional design samples only. Never mix them with the published roster.
-export const dancePlusDemo: readonly DancePlusContestant[] = [
-  {
-    slug: "preview-1",
-    stageName: "Zina",
-    actType: "Solo dancer",
-    bio: "Zina builds her routines around quick footwork, shoulder rolls and a sudden pause just before the beat drops.",
-    photoSrc: "/images/dance-plus/preview.png",
-    photoAlt: "Dancer in a gold jacket performing under violet lights",
-  },
-  {
-    slug: "preview-2",
-    stageName: "Double Tempo",
-    actType: "Team",
-    bio: "One dancer sets the rhythm and the other answers. The duo trade moves before coming together for a synchronised finish.",
-    photoSrc: "/images/dance-plus/preview.png",
-    photoAlt: "Two dancers in matching violet tracksuits",
-  },
-  {
-    slug: "preview-3",
-    stageName: "Kayo",
-    actType: "Solo dancer",
-    bio: "Kayo switches between slow, fluid movement and sharp hits, picking out a different instrument with each change of pace.",
-    photoSrc: "/images/dance-plus/preview.png",
-    photoAlt: "Dancer reaching towards the camera under pink stage lights",
-  },
-];
-
 export const prizeAmount = "Le 30,000";
 
 export const heroImage = {

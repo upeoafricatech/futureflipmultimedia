@@ -104,6 +104,7 @@ it("creates an idempotent hosted checkout and checks the canonical session", asy
   const [url, opts] = mock.mock.calls[0];
   expect(url).toBe("https://api.monime.io/v1/checkout-sessions");
   expect(opts.headers["Idempotency-Key"]).toBe(reference);
+  expect(JSON.parse(opts.body)).not.toHaveProperty("paymentOptions");
   expect(JSON.parse(opts.body).lineItems[0].price).toEqual({
     currency: "SLE",
     value: 1225,

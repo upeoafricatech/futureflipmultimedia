@@ -1,4 +1,5 @@
 "use client";
+import { Wordmark } from "@/components/brand/Logo";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -231,7 +232,7 @@ export function SiteHeader({
             className="inline-flex min-h-11 items-center gap-2 text-paper"
           >
             <span className="text-lg font-bold tracking-tight lg:text-xl">
-              FutureFlip
+              <Wordmark>FutureFlip</Wordmark>
             </span>
           </Link>
 

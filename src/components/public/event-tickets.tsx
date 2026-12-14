@@ -12,7 +12,7 @@ export async function EventTickets({
   event: NonNullable<Awaited<ReturnType<typeof getEvent>>>;
 }) {
   const tickets = tiers(e.ticket_tiers);
-  if (!tickets.length) return null;
+  if (!e.starts_at || !tickets.length) return null;
   const [user, { data, error }] = await Promise.all([
     getClaims(),
     createPublicClient().rpc("ticket_availability", { p_event: e.id }),

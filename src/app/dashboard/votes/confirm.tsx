@@ -24,10 +24,17 @@ export function Confirmation({
   round: Round;
   choice: Round["choices"][number];
 }) {
-  const [chosen, choose] = useState(mode ? "Monime" : "");
+  const [manual, choose] = useState("");
+  const chosen = mode && r.fee > 0 ? "Monime" : manual;
   const [error, message] = useState("");
   const [token, setToken] = useState("");
   const [busy, start] = useTransition();
+  if (r.fee > 0 && r.currency === "SLE" && !mode)
+    return (
+      <p role="status">
+        Online voting payments are unavailable. Please try again later.
+      </p>
+    );
   return (
     <form
       className="space-y-4 text-sm"

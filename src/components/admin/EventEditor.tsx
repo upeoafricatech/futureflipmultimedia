@@ -55,6 +55,7 @@ export function EventEditor({ initial }: { initial?: Event }) {
   const [startsAt, setStartsAt] = useState(() =>
     toFreetownInput(initial?.starts_at),
   );
+  const [undated, setUndated] = useState(!!initial && !initial.starts_at);
   const [endsAt, setEndsAt] = useState(toFreetownInput(initial?.ends_at));
   const [regCloses, setRegCloses] = useState(
     toFreetownInput(initial?.registration_closes_at),
@@ -94,8 +95,8 @@ export function EventEditor({ initial }: { initial?: Event }) {
   );
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const start = fromFreetownInput(startsAt),
-    end = fromFreetownInput(endsAt);
+  const start = undated ? null : fromFreetownInput(startsAt),
+    end = undated ? null : fromFreetownInput(endsAt);
   function go(next: number) {
     setError("");
     if (next > step && (!title.trim() || !slug)) {
@@ -103,7 +104,12 @@ export function EventEditor({ initial }: { initial?: Event }) {
       setError("Add a title and slug");
       return;
     }
-    if (next > step && next > 1 && (!start || (end && end <= start))) {
+    if (
+      next > step &&
+      next > 1 &&
+      !undated &&
+      (!start || (end && end <= start))
+    ) {
       setStep(1);
       setError("Check the start and end times");
       return;
@@ -112,6 +118,11 @@ export function EventEditor({ initial }: { initial?: Event }) {
     window.scrollTo(0, 0);
   }
   async function save(status: EventInput["publication"]) {
+    if (!undated && !start) {
+      setStep(1);
+      setError("Set a start time or choose Date to be announced");
+      return;
+    }
     const parsed = eventSchema.safeParse({
       title,
       slug,
@@ -126,7 +137,7 @@ export function EventEditor({ initial }: { initial?: Event }) {
       agenda,
       starts_at: start,
       ends_at: end,
-      registration_closes_at: fromFreetownInput(regCloses),
+      registration_closes_at: undated ? null : fromFreetownInput(regCloses),
       ticket_methods: items.some((t) => t.price > 0) ? methods : [],
       ticket_tiers: items,
       ticket_instructions: items.some((t) => t.price > 0) ? note : "",
@@ -218,32 +229,56 @@ export function EventEditor({ initial }: { initial?: Event }) {
           {step === 1 ? (
             <>
               <Panel title="Schedule" meta="Freetown time (GMT)">
-                <div className="grid gap-4 md:grid-cols-2">
-                  <Field label="Starts">
-                    <input
-                      className={inputClass}
-                      type="datetime-local"
-                      value={startsAt}
-                      onChange={(e) => setStartsAt(e.target.value)}
-                    />
-                  </Field>
-                  <Field label="Ends">
-                    <input
-                      className={inputClass}
-                      type="datetime-local"
-                      value={endsAt}
-                      onChange={(e) => setEndsAt(e.target.value)}
-                    />
-                  </Field>
-                  <Field label="Registration closes">
-                    <input
-                      className={inputClass}
-                      type="datetime-local"
-                      value={regCloses}
-                      onChange={(e) => setRegCloses(e.target.value)}
-                    />
-                  </Field>
-                </div>
+                <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+                  <input
+                    type="checkbox"
+                    className="size-5 accent-brand-600"
+                    checked={undated}
+                    disabled={!!items.length || !!initial?.ticket_demo}
+                    onChange={(e) => setUndated(e.target.checked)}
+                  />
+                  Date to be announced
+                </label>
+                {items.length > 0 && (
+                  <p className="text-xs text-body">
+                    Ticketed events need a confirmed date.
+                  </p>
+                )}
+                {undated ? (
+                  <p className="text-sm text-body">
+                    Registration and ticket sales will stay closed until you add
+                    a date.
+                  </p>
+                ) : (
+                  <>
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <Field label="Starts">
+                        <input
+                          className={inputClass}
+                          type="datetime-local"
+                          value={startsAt}
+                          onChange={(e) => setStartsAt(e.target.value)}
+                        />
+                      </Field>
+                      <Field label="Ends">
+                        <input
+                          className={inputClass}
+                          type="datetime-local"
+                          value={endsAt}
+                          onChange={(e) => setEndsAt(e.target.value)}
+                        />
+                      </Field>
+                      <Field label="Registration closes">
+                        <input
+                          className={inputClass}
+                          type="datetime-local"
+                          value={regCloses}
+                          onChange={(e) => setRegCloses(e.target.value)}
+                        />
+                      </Field>
+                    </div>
+                  </>
+                )}
               </Panel>
 
               <Panel title="Place">
@@ -286,7 +321,14 @@ export function EventEditor({ initial }: { initial?: Event }) {
             </>
           ) : null}
 
-          {step === 2 && (
+          {step === 2 && undated && (
+            <Panel title="Tickets">
+              <p className="text-sm text-body">
+                No tickets yet. Add a date under Schedule to set up admission.
+              </p>
+            </Panel>
+          )}
+          {step === 2 && !undated && (
             <Admission
               items={items}
               onChange={setItems}
@@ -387,7 +429,7 @@ export function EventEditor({ initial }: { initial?: Event }) {
               <h2 className="text-lg font-semibold text-ink-900">
                 {title || "Untitled event"}
               </h2>
-              {start && <p>{formatEventWhen(start, end)}</p>}
+              <p>{formatEventWhen(start, end)}</p>
               <p>{venue}</p>
               {step === 4 && (
                 <p className="text-xs">
@@ -425,7 +467,7 @@ export function EventEditor({ initial }: { initial?: Event }) {
                   </AdminBtn>
                 )}
               </div>
-              {step < 4 && start && !initial?.published_at && (
+              {step < 4 && (start || undated) && !initial?.published_at && (
                 <AdminBtn
                   variant="ghost"
                   pending={busy}

@@ -35,7 +35,10 @@ export default async function Verify({
   const listed =
     !e.deleted_at && !!e.published_at && Date.parse(e.published_at) <= now;
   const valid =
-    listed && !e.cancelled && !ticketStatus(p.state, e, listed, now).ended;
+    listed &&
+    !e.cancelled &&
+    !!e.starts_at &&
+    !ticketStatus(p.state, { ...e, starts_at: e.starts_at }, listed, now).ended;
   return (
     <AdminPage title="Verify ticket">
       <Panel title={e.title}>

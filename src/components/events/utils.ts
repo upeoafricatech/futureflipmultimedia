@@ -36,7 +36,8 @@ export function dateBlock(iso: string) {
   };
 }
 
-export function formatEventDate(iso: string) {
+export function formatEventDate(iso: string | null) {
+  if (!iso) return "Date to be announced";
   return part(iso, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 }
 
@@ -44,7 +45,8 @@ export function formatEventTime(iso: string) {
   return part(iso, { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
-export function formatEventWhen(startsAt: string, endsAt?: string | null) {
+export function formatEventWhen(startsAt: string | null, endsAt?: string | null) {
+  if (!startsAt) return "Date and time to be announced";
   const start = `${formatEventDate(startsAt)}, ${formatEventTime(startsAt)}`;
   if (!endsAt) return `${start} GMT`;
   const sameDay = formatEventDate(startsAt) === formatEventDate(endsAt);

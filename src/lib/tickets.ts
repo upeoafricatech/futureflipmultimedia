@@ -5,6 +5,15 @@ export const paymentMethods = [
   "Afrimoney",
   "Cash",
 ] as const;
+// Preview and manual-only events use the organiser's explicit selection.
+export function ticketCheckoutMethods(
+  configured: string[],
+  demo: boolean,
+  available: boolean,
+) {
+  if (demo || !configured.includes("Monime")) return configured;
+  return available ? ["Monime"] : [];
+}
 export const ticketTiers = z
   .array(
     z
@@ -69,13 +78,14 @@ export function demoAvailable(
     cancelled: boolean;
     registration_closes_at: string | null;
     ends_at: string | null;
-    starts_at: string;
+    starts_at: string | null;
   },
   tier: Tier,
   reserved: number,
   now: number,
 ) {
   return (
+    !!event.starts_at &&
     event.ticket_demo &&
     !event.cancelled &&
     now <

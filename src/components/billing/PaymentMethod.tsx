@@ -64,6 +64,19 @@ export function PaymentChoices({
   chosen?: string;
   choose?: (value: string) => void;
 }) {
+  if (methods.length === 1 && methods[0] === "Monime")
+    return (
+      <div className="grid gap-1 rounded-control border border-line bg-surface-2 p-4 text-sm">
+        <input type="hidden" name="method" value="Monime" />
+        <strong>
+          <PaymentMethod method="Monime" label="Pay with Monime" />
+        </strong>
+        <p>
+          Choose from the available payment methods on Monime’s secure checkout
+          page.
+        </p>
+      </div>
+    );
   return (
     <fieldset className="space-y-2">
       <legend className="pb-3 font-semibold">Choose a payment method</legend>

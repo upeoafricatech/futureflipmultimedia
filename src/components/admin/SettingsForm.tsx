@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Building2,
+  ImageIcon,
   Globe,
   MailCheck,
   ReceiptText,
@@ -14,7 +15,7 @@ import {
 import { ProfileSettings } from "@/components/admin/ProfileSettings";
 import type { LoginSession } from "@/lib/sessions";
 import { AdminBtn, Field, Panel, inputClass } from "@/components/admin/ui";
-import { FileField } from "@/components/admin/FileField";
+import { BrandSettings } from "@/components/admin/BrandSettings";
 import { Notice, Toggle } from "@/components/admin/studio/controls";
 import { createClient } from "@/lib/console-supabase/client";
 import type { SiteSettings } from "@/lib/cms";
@@ -31,7 +32,13 @@ import {
 type Form = ReturnType<typeof toForm>;
 type Key = keyof Form;
 type SectionId =
-  "profile" | "company" | "invoicing" | "autoresponder" | "website" | "search";
+  | "profile"
+  | "branding"
+  | "company"
+  | "invoicing"
+  | "autoresponder"
+  | "website"
+  | "search";
 
 const SECTIONS: {
   id: SectionId;
@@ -49,8 +56,13 @@ const SECTIONS: {
       "public_email",
       "phone",
       "address_line",
-      "logo_path",
     ],
+  },
+  {
+    id: "branding",
+    label: "Logo and app icon",
+    icon: ImageIcon,
+    keys: [],
   },
   {
     id: "invoicing",
@@ -115,7 +127,7 @@ function toForm(s: SiteSettings) {
     phone: s.phone ?? "",
     public_email: s.public_email ?? "",
     address_line: s.address_line ?? "",
-    logo_path: s.logo_path ?? "",
+
     invoice_prefix: s.invoice_prefix ?? "FF",
     invoice_next_number: String(s.invoice_next_number ?? 1),
     kra_pin: s.kra_pin ?? "",
@@ -389,7 +401,7 @@ export function SettingsForm({
               onClick={() => go("profile")}
               aria-current={section === "profile" ? "page" : undefined}
               className={cn(
-                "flex w-full min-w-0 items-center gap-2.5 rounded-[5px] px-3 py-2 text-left text-[13px] font-medium transition-colors",
+                "flex min-h-11 w-full min-w-0 items-center gap-2.5 rounded-[5px] px-3 py-2 text-left text-[13px] font-medium transition-colors",
                 section === "profile"
                   ? "bg-pl-purple text-paper"
                   : "text-body hover:bg-surface-3 hover:text-ink-900",
@@ -409,7 +421,7 @@ export function SettingsForm({
                   onClick={() => go(s.id)}
                   aria-current={on ? "page" : undefined}
                   className={cn(
-                    "flex w-full min-w-0 items-center gap-2.5 rounded-[5px] px-3 py-2 text-left text-[13px] font-medium transition-colors",
+                    "flex min-h-11 w-full min-w-0 items-center gap-2.5 rounded-[5px] px-3 py-2 text-left text-[13px] font-medium transition-colors",
                     on
                       ? "bg-pl-purple text-paper"
                       : "text-body hover:bg-surface-3 hover:text-ink-900",
@@ -448,6 +460,13 @@ export function SettingsForm({
           </p>
         ) : null}
 
+        {section === "branding" && (
+          <BrandSettings
+            logo={initial.logo_path}
+            icon={initial.icon_path}
+            disabled={ro}
+          />
+        )}
         {section === "company" ? (
           <Panel title="Company">
             <div className="space-y-4">
@@ -468,14 +487,7 @@ export function SettingsForm({
                   placeholder: "Freetown, Sierra Leone",
                 })}
               </Field>
-              <FileField
-                label="Logo"
-                folder="brand"
-                accept="image/*"
-                value={form.logo_path}
-                onChange={(v) => set("logo_path", v)}
-                disabled={ro}
-              />
+
               {footer}
             </div>
           </Panel>

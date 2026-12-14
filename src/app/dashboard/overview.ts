@@ -39,7 +39,7 @@ type Input = {
         id: string;
         slug: string;
         title: string;
-        starts_at: string;
+        starts_at: string | null;
         cancelled: boolean;
         ticket_demo: boolean;
         cover_path?: string | null;
@@ -172,7 +172,7 @@ export function buildHome({
         available.some((r) => item.href === "/vote/" + r.id),
     );
   for (const e of events ?? []) {
-    if (!e.cancelled && !ticketByEvent.has(e.id))
+    if (e.starts_at && !e.cancelled && !ticketByEvent.has(e.id))
       agenda.push({
         time: e.starts_at,
         demo: e.ticket_demo,

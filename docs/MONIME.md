@@ -32,7 +32,7 @@ Use an empty isolated project with synthetic data and an email sink. Set the Pos
    - checkout_session.cancelled
    - checkout_session.expired
 3. Paste the Space ID, a test access token with checkout session create and read permissions, and the webhook signing secret into Billing. Enable sandbox checkout and save. The server derives the encryption key from SUPABASE_SECRET_KEY. Back up the provider credentials securely and plan to re-enter them if the Supabase secret changes. An alternative is to supply MONIME_SPACE_ID, MONIME_ACCESS_TOKEN and MONIME_WEBHOOK_SECRET on the server and enable the matching environment in Billing. Saved credentials take precedence.
-4. On a separate staging event, select Monime under Tickets and add a paid tier. The original demo event always stays read-only. For automatic confirmation only, leave the manual payment methods unchecked. Orange Money and Afrimoney checkboxes are manual reference methods. The wallets available on hosted checkout depend on the Monime merchant account.
+4. On a separate staging event, select Monime under Tickets and add a paid tier. The original demo event always stays read-only. When the organiser selects Monime it takes precedence over manual methods. Leave it unchecked only for a manual-only event. Paid SLE votes and class places require an available gateway. Checkout requests omit paymentOptions so FutureFlip does not impose a wallet list. The wallets available on hosted checkout depend on the Monime merchant account.
 
 ## Acceptance checks
 

@@ -1,3 +1,5 @@
+import { StageArt } from "../stage-art";
+import { RefreshButton } from "../refresh-button";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { sectionTitleClass } from "@/lib/typography";
@@ -15,7 +17,7 @@ const steps = [
   },
   {
     title: "Confirm your vote",
-    body: "Verify your email as a guest or sign in. Your choice is final. For a paid round, complete checkout or submit a manual reference before voting closes.",
+    body: "Verify your email as a guest or sign in. Your choice is final. For a paid round, complete payment before voting closes.",
   },
   {
     title: "Check the results",
@@ -112,9 +114,8 @@ export async function VoteShell({ id }: { id?: string }) {
                 )}
                 {status === "Open" && r.fee > 0 && (
                   <p className="mt-4 text-muted">
-                    Choose a contestant to see payment options. Complete
-                    checkout before the round closes. Staff can review manual
-                    references submitted before the deadline.
+                    Choose a contestant and complete payment before the round
+                    closes.
                   </p>
                 )}
               </div>
@@ -132,20 +133,26 @@ export async function VoteShell({ id }: { id?: string }) {
               </Link>
             </>
           ) : (
-            <div className="mt-6 rounded-media bg-studio p-8">
-              <h3 className="text-2xl">
-                {rounds
-                  ? "No rounds announced yet"
-                  : "Voting is temporarily unavailable"}
-              </h3>
-              <p className="mt-3 text-muted">
-                {rounds
-                  ? "Follow the shows while you wait for the next ballot."
-                  : "Refresh the page to try again."}
-              </p>
-              <div className="mt-5 flex gap-6 text-mic-gold">
-                <Link href="/rap-rampage">Rap Rampage</Link>
-                <Link href="/dance-plus">Dance Plus</Link>
+            <div className="mt-6 grid items-center gap-5 rounded-media bg-studio p-5 sm:p-8 md:grid-cols-[minmax(0,18rem)_1fr] md:gap-10">
+              <div className="mx-auto w-full max-w-60">
+                <StageArt />
+              </div>
+              <div>
+                <h3 className="text-2xl">
+                  {rounds
+                    ? "No rounds announced yet"
+                    : "Voting is temporarily unavailable"}
+                </h3>
+                <p className="mt-3 text-muted">
+                  {rounds
+                    ? "Follow the shows while you wait for the next ballot."
+                    : "Refresh the page to try again."}
+                </p>
+                {!rounds && <RefreshButton label="Refresh voting rounds" />}
+                <div className="mt-4 flex flex-wrap gap-x-6 text-mic-gold [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center [&>a]:hover:underline">
+                  <Link href="/rap-rampage">Rap Rampage</Link>
+                  <Link href="/dance-plus">Dance Plus</Link>
+                </div>
               </div>
             </div>
           )}

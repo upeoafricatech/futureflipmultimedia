@@ -17,9 +17,8 @@ export function Payment({
   sandbox: boolean;
   instructions: string;
 }) {
-  const [chosen, choose] = useState(
-    methods.includes("Monime") ? "Monime" : methods[0],
-  );
+  const [selected, choose] = useState("");
+  const chosen = methods.includes(selected) ? selected : methods[0];
   if (!methods.length)
     return <p>Online booking is unavailable. Please contact FutureFlip.</p>;
   return (

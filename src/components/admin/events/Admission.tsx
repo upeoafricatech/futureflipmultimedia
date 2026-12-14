@@ -177,7 +177,8 @@ export function Admission({
             </fieldset>
             {methods.includes("Monime") && (
               <p className="text-xs text-body">
-                Monime confirms payment automatically. Configure the gateway in
+                Monime handles payment selection and confirmation. Other methods
+                are hidden while Monime is selected. Configure checkout in
                 Billing.
               </p>
             )}

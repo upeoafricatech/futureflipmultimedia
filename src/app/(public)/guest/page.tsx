@@ -1,3 +1,4 @@
+import { ticketCheckoutMethods } from "@/lib/tickets";
 import { checkoutMode } from "@/lib/ticket-gateway";
 import { HostedPanel } from "@/components/billing/HostedPanel";
 import { PaymentPanel } from "@/components/billing/PaymentPanel";
@@ -77,6 +78,7 @@ export default async function Guest({
     event &&
     tier &&
     (!stock?.data ||
+      !event.starts_at ||
       event.cancelled ||
       scheduleTime() >=
         Date.parse(
@@ -136,8 +138,10 @@ export default async function Guest({
                     price={tier.price}
                     demo={event.ticket_demo}
                     sandbox={mode === "sandbox"}
-                    methods={event.ticket_methods.filter(
-                      (m) => event.ticket_demo || m !== "Monime" || !!mode,
+                    methods={ticketCheckoutMethods(
+                      event.ticket_methods,
+                      event.ticket_demo,
+                      !!mode,
                     )}
                     instructions={event.ticket_instructions}
                   />

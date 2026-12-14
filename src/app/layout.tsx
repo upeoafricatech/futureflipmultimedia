@@ -1,3 +1,5 @@
+import { BrandProvider } from "@/components/brand/Logo";
+import { getPublicBrand } from "@/lib/public-brand";
 import { company } from "@/lib/content";
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
@@ -15,27 +17,30 @@ const outfit = Outfit({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "FutureFlip Multimedia",
-    template: "%s · FutureFlip Multimedia",
-  },
-  description:
-    "Youth entertainment, media production and training from Freetown, Sierra Leone.",
-  openGraph: {
-    type: "website",
-    siteName: "FutureFlip Multimedia",
-    locale: "en_SL",
-    images: ["/images/rap-rampage/cypher-06.jpg"],
-  },
-  twitter: { card: "summary_large_image" },
-  icons: {
-    apple: "/icons/futureflip-192.png",
-  },
-  metadataBase: new URL(company.domain),
-};
-
-export default function RootLayout({
+export async function generateMetadata(): Promise<Metadata> {
+  const brand = await getPublicBrand();
+  return {
+    title: {
+      default: "FutureFlip Multimedia",
+      template: "%s · FutureFlip Multimedia",
+    },
+    description:
+      "Youth entertainment, media production and training from Freetown, Sierra Leone.",
+    openGraph: {
+      type: "website",
+      siteName: "FutureFlip Multimedia",
+      locale: "en_SL",
+      images: ["/images/rap-rampage/cypher-06.jpg"],
+    },
+    twitter: { card: "summary_large_image" },
+    icons: {
+      icon: brand.small,
+      apple: brand.small,
+    },
+    metadataBase: new URL(company.domain),
+  };
+}
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -43,8 +48,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${outfit.variable} h-full antialiased`}>
       <body className="min-h-full bg-night font-sans text-paper">
-        <RouteScroll />
-        {children}
+        <BrandProvider value={await getPublicBrand()}>
+          <RouteScroll />
+          {children}
+        </BrandProvider>
       </body>
     </html>
   );

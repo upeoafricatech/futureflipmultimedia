@@ -128,6 +128,11 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
         ownerOnly: true,
       },
       { href: "/console/experts", label: "Experts", icon: UserRound },
+    ],
+  },
+  {
+    label: "Platform",
+    items: [
       { href: "/console/settings", label: "Settings", icon: SlidersHorizontal },
     ],
   },

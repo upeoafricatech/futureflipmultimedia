@@ -1,5 +1,7 @@
 "use client";
 
+import { Wordmark } from "@/components/brand/Logo";
+
 import { createPortal } from "react-dom";
 import {
   useEffect,
@@ -263,7 +265,7 @@ function MenuPanel({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-night via-night/55 to-night/20 lg:bg-gradient-to-r lg:from-transparent lg:via-night/35 lg:to-night" />
         <p className="absolute bottom-4 left-5 font-display text-3xl leading-none text-paper sm:left-8 lg:bottom-10 lg:left-10 lg:text-5xl">
-          FutureFlip
+          <Wordmark large>FutureFlip</Wordmark>
         </p>
       </div>
 
@@ -273,7 +275,7 @@ function MenuPanel({
             aria-hidden
             className="text-xl font-semibold tracking-tight lg:hidden"
           >
-            FutureFlip
+            <Wordmark>FutureFlip</Wordmark>
           </p>
           <h2
             id="site-menu-title"

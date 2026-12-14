@@ -55,7 +55,10 @@ export async function publicRoster(slug: ShowSlug) {
     .eq("consent", true)
     .order("sort_order")
     .order("stage_name");
-  if (error) console.error("Roster unavailable", error.code);
+  if (error) {
+    console.error("Roster unavailable", error.code);
+    return null;
+  }
   return (data ?? []).flatMap((c) =>
     contestantSchema.safeParse(c).success
       ? [

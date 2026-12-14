@@ -65,7 +65,7 @@ export async function RapRampageExperience({
     id: s.seasonId ?? s.label,
   }));
   const rosters = seasons.map((s) => {
-    const group = profiles.filter((c) => c.seasonId === s.id);
+    const group = (profiles ?? []).filter((c) => c.seasonId === s.id);
     return group.length ? (
       <ContestantBoard
         key={s.id}

@@ -23,7 +23,8 @@ export function SessionCard({
   mode: Mode | null;
   entry?: Enrollment;
 }) {
-  const [chosen, choose] = useState(mode ? "Monime" : "");
+  const [manual, choose] = useState("");
+  const chosen = mode && e && e.amount > 0 ? "Monime" : manual;
   const [token, setToken] = useState("");
   const [busy, start] = useTransition();
   const [error, message] = useState("");
@@ -100,56 +101,62 @@ export function SessionCard({
           )}
           {c.status !== "archived" &&
             ["pending", "rejected"].includes(e.status) &&
-            (c.instructions || mode) && (
-              <form
-                className="grid gap-3 text-sm"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  if (chosen === "Monime") {
-                    start(async () => {
-                      try {
-                        const res = await launchCheckout(
-                          {
-                            kind: "class",
-                            target: e.id,
-                            price: e.amount,
-                            guest: false,
-                          },
-                          token,
-                        );
-                        if (res.url) window.location.assign(res.url);
-                        else message(res.error ?? "Checkout unavailable.");
-                      } catch {
-                        message("Check your connection and try again.");
-                      }
+            (e.currency === "SLE" && e.amount > 0 && !mode ? (
+              <p role="status">
+                Online payments are unavailable. Please try again later.
+              </p>
+            ) : (
+              (c.instructions || mode) && (
+                <form
+                  className="grid gap-3 text-sm"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    if (chosen === "Monime") {
+                      start(async () => {
+                        try {
+                          const res = await launchCheckout(
+                            {
+                              kind: "class",
+                              target: e.id,
+                              price: e.amount,
+                              guest: false,
+                            },
+                            token,
+                          );
+                          if (res.url) window.location.assign(res.url);
+                          else message(res.error ?? "Checkout unavailable.");
+                        } catch {
+                          message("Check your connection and try again.");
+                        }
+                      });
+                      return;
+                    }
+                    submit({
+                      kind: "payment",
+                      id: e.id,
+                      ...Object.fromEntries(new FormData(event.currentTarget)),
                     });
-                    return;
-                  }
-                  submit({
-                    kind: "payment",
-                    id: e.id,
-                    ...Object.fromEntries(new FormData(event.currentTarget)),
-                  });
-                }}
-              >
-                <CheckoutChoices
-                  mode={mode}
-                  chosen={chosen}
-                  choose={choose}
-                  instructions={c.instructions ?? ""}
-                />
-                <TurnstileField
-                  action="class"
-                  onToken={setToken}
-                  resetSignal={busy ? 1 : 0}
-                />
-                <AdminBtn pending={busy} type="submit" className="h-11">
-                  {chosen === "Monime"
-                    ? "Continue to Monime"
-                    : "Submit for review"}
-                </AdminBtn>
-              </form>
-            )}
+                  }}
+                >
+                  <CheckoutChoices
+                    mode={mode}
+                    chosen={chosen}
+                    choose={choose}
+                    instructions={c.instructions ?? ""}
+                  />
+                  <TurnstileField
+                    action="class"
+                    onToken={setToken}
+                    resetSignal={busy ? 1 : 0}
+                  />
+                  <AdminBtn pending={busy} type="submit" className="h-11">
+                    {chosen === "Monime"
+                      ? "Continue to Monime"
+                      : "Submit for review"}
+                  </AdminBtn>
+                </form>
+              )
+            ))}
         </>
       )}
       {error && (

@@ -1,5 +1,6 @@
 import { StructuredData } from "@/components/public/structured-data";
 import { company } from "@/lib/content";
+import { getPublicBrand } from "@/lib/public-brand";
 import { watchChannel } from "@/lib/youtube-server";
 import { publicRounds } from "@/lib/voting-server";
 import { phase, shows } from "@/lib/voting";
@@ -31,9 +32,10 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [rounds, { live }] = await Promise.all([
+  const [rounds, { live }, brand] = await Promise.all([
     publicRounds(),
     watchChannel(),
+    getPublicBrand(),
   ]);
   const ballot = rounds?.find((r) => phase(r) === "Open");
   return (
@@ -46,7 +48,7 @@ export default async function HomePage() {
               "@id": company.domain + "/#organization",
               name: company.name,
               url: company.domain,
-              logo: company.domain + "/icons/futureflip-512.png",
+              logo: brand.logo || new URL(brand.large, company.domain).href,
             },
             {
               "@type": "WebSite",

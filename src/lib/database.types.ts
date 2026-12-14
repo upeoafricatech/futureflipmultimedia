@@ -462,7 +462,7 @@ export type Database = {
           registration_closes_at: string | null
           slug: string
           speakers: Json
-          starts_at: string
+          starts_at: string | null
           summary: string
           title: string
           updated_at: string
@@ -494,7 +494,7 @@ export type Database = {
           registration_closes_at?: string | null
           slug: string
           speakers?: Json
-          starts_at: string
+          starts_at?: string | null
           summary?: string
           title: string
           updated_at?: string
@@ -526,7 +526,7 @@ export type Database = {
           registration_closes_at?: string | null
           slug?: string
           speakers?: Json
-          starts_at?: string
+          starts_at?: string | null
           summary?: string
           title?: string
           updated_at?: string
@@ -1436,6 +1436,7 @@ export type Database = {
           legal_name: string | null
           linkedin_url: string | null
           locale: string
+          icon_path: string | null
           logo_path: string | null
           payment_note: string | null
           phone: string | null
@@ -1473,6 +1474,7 @@ export type Database = {
           legal_name?: string | null
           linkedin_url?: string | null
           locale?: string
+          icon_path?: string | null
           logo_path?: string | null
           payment_note?: string | null
           phone?: string | null
@@ -1510,6 +1512,7 @@ export type Database = {
           legal_name?: string | null
           linkedin_url?: string | null
           locale?: string
+          icon_path?: string | null
           logo_path?: string | null
           payment_note?: string | null
           phone?: string | null

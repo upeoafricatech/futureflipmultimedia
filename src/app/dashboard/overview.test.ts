@@ -25,6 +25,23 @@ const enrolled = {
   classes: [live],
   registrations: [{ class_id: live.id, status: "confirmed" }],
 };
+it("keeps undated announcements out of the timed agenda", () => {
+  const home = buildHome({
+    ...input,
+    events: [
+      {
+        id: "planned",
+        title: "Final",
+        slug: "final",
+        starts_at: null,
+        cancelled: false,
+        ticket_demo: false,
+        unread: true,
+      },
+    ],
+  });
+  expect(home.agenda).toHaveLength(0);
+});
 it("does not imply bookings for a new member or unavailable data", () => {
   expect(buildHome(input).feature.href).toBe("/dashboard/watch");
   const home = buildHome({ ...input, tickets: null, events: null });
