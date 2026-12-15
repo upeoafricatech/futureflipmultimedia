@@ -4,6 +4,7 @@ export const STAFF_DOMAINS = [
   "futureflipmultimedia.com",
   "averissystems.com",
   "upeoafricatechnologies.co.ke",
+  "altruistechluminary.org",
 ];
 
 export function isStaffEmail(value: unknown) {

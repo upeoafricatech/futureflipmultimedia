@@ -5,6 +5,7 @@ import { AdminPage, AdminTable, Pill } from "@/components/admin/ui";
 import { RoleSelect } from "@/components/admin/RoleSelect";
 import { formatDay } from "@/components/admin/studio/format";
 import { getStaff } from "@/lib/cms";
+import { STAFF_DOMAINS } from "@/lib/staff-email";
 
 export default async function TeamPage() {
   const me = await getStaff();
@@ -23,8 +24,9 @@ export default async function TeamPage() {
   return (
     <AdminPage title="Team">
       <p className="mb-4 text-sm text-body">
-        Staff with verified addresses at futureflipmultimedia.com,
-        averissystems.com or upeoafricatechnologies.co.ke can register at{" "}
+        Staff with verified addresses at{" "}
+        {new Intl.ListFormat("en-GB", { type: "disjunction" }).format(STAFF_DOMAINS)}{" "}
+        can register at{" "}
         <Link
           href="/console/login"
           className="font-medium text-brand-600 hover:underline"
