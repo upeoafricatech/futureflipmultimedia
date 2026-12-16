@@ -196,7 +196,7 @@ export function buildHome({
       time: r.closes_at,
       title: r.title,
       detail: "Voting closes",
-      href: "/vote/" + r.id,
+      href: "/dashboard/votes?round=" + r.id,
     });
   const featured = agenda.sort(byTime)[0];
   for (const e of events ?? []) {
@@ -284,7 +284,7 @@ export function buildHome({
         shows[nextVote.show_slug] +
         " · Voting closes " +
         sessionTime(nextVote.closes_at),
-      href: "/vote/" + nextVote.id,
+      href: "/dashboard/votes?round=" + nextVote.id,
       action: "View ballot",
       image:
         nextVote.show_slug === "dance-plus"

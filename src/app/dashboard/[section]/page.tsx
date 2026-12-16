@@ -7,7 +7,7 @@ import { requireUser } from "@/lib/auth";
 const sections = new Map(
   Object.entries({
     certificates: "Certificates",
-    support: "My support",
+
     help: "Help",
   }),
 );
@@ -17,6 +17,7 @@ export default async function Section({
   params: Promise<{ section: string }>;
 }) {
   const { section } = await params;
+  if (section === "support") redirect("/dashboard/votes?tab=history");
   if (section === "schedule") return <MemberSchedule />;
   if (section === "music") redirect("/dashboard/watch");
   if (section === "watch" || section === "library")

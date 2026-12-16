@@ -1,3 +1,4 @@
+import { ShareRound } from "@/app/dashboard/votes/confirm";
 import { StageArt } from "../stage-art";
 import { RefreshButton } from "../refresh-button";
 import Link from "next/link";
@@ -125,6 +126,11 @@ export async function VoteShell({ id }: { id?: string }) {
                 />
               )}
               <VoteRoster round={r} />
+              {r.show_results && (
+                <div className="mt-5 w-fit rounded-xl bg-paper p-2 text-night">
+                  <ShareRound id={r.id} />
+                </div>
+              )}
               <Link
                 href={"/guest?round=" + r.id}
                 className="mt-6 inline-flex min-h-11 items-center text-mic-gold underline underline-offset-4"
@@ -158,6 +164,39 @@ export async function VoteShell({ id }: { id?: string }) {
           )}
         </div>
       </section>
+      {rounds?.some((x) => x.show_results) && (
+        <section className="mx-auto max-w-[var(--content-max)] space-y-3 px-4 pb-12 md:px-6">
+          <h2 className={sectionTitleClass}>Results by season</h2>
+          {[
+            ...new Set(
+              rounds.filter((x) => x.show_results).map((x) => x.season_id),
+            ),
+          ].map((id) => {
+            const group = rounds.filter(
+              (x) => x.show_results && x.season_id === id,
+            );
+            return (
+              <details
+                key={id}
+                className="rounded-control border border-paper/20 bg-studio p-4"
+              >
+                <summary className="cursor-pointer py-2 font-medium">
+                  {shows[group[0].show_slug]} · {group[0].season_label}
+                </summary>
+                {group.map((x) => (
+                  <Link
+                    className="block border-t border-paper/10 py-3 text-mic-gold underline"
+                    href={"/vote/" + x.id + "#candidates"}
+                    key={x.id}
+                  >
+                    {x.title}
+                  </Link>
+                ))}
+              </details>
+            );
+          })}
+        </section>
+      )}
       <section className="border-t border-paper/10">
         <div className="mx-auto max-w-[var(--content-max)] px-4 py-16 md:px-6 md:py-24">
           <div className="flex flex-wrap items-center justify-between gap-4">

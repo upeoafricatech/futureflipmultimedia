@@ -6,6 +6,10 @@ import { getStaff } from "@/lib/cms";
 import { createClient } from "@/lib/console-supabase/server";
 import { roundInput } from "@/lib/voting";
 const commands = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("correct"),
+    args: z.object({ p_id: z.uuid(), p_count: z.boolean() }),
+  }),
   z.object({ kind: z.literal("save"), args: roundInput }),
   z.object({
     kind: z.literal("manage"),
@@ -24,10 +28,13 @@ export async function updateVoting(raw: unknown) {
   if (!input.success) return input.error.issues[0].message;
   const db = await createClient();
   const v = input.data;
+  if (v.kind === "correct" && staff.role !== "owner") return "Owner required.";
   const { error } =
-    v.kind === "save"
-      ? await db.rpc("save_voting_round", v.args)
-      : await db.rpc("manage_voting_round", v.args);
+    v.kind === "correct"
+      ? await db.rpc("correct_free_vote", v.args)
+      : v.kind === "save"
+        ? await db.rpc("save_voting_round", v.args)
+        : await db.rpc("manage_voting_round", v.args);
   if (error)
     return error.code === "P0001"
       ? error.message

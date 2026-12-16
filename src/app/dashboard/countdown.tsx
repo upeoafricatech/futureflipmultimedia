@@ -3,7 +3,13 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Clock3 } from "lucide-react";
 
-export function Countdown({ starts }: { starts: string }) {
+export function Countdown({
+  starts,
+  prefix = "Starts in",
+}: {
+  starts: string;
+  prefix?: string;
+}) {
   const router = useRouter();
   const [label, setLabel] = useState("");
   useEffect(() => {
@@ -29,7 +35,7 @@ export function Countdown({ starts }: { starts: string }) {
   return label ? (
     <span className="mt-2 flex items-center gap-2 text-sm font-medium text-mic-gold">
       <Clock3 size={16} />
-      Starts in {label}
+      {prefix} {label}
     </span>
   ) : null;
 }

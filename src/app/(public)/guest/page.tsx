@@ -1,3 +1,6 @@
+import { voteLabel } from "@/lib/vote-activity";
+import { Celebration } from "@/app/dashboard/classes/celebration";
+import { ShareRound } from "@/app/dashboard/votes/confirm";
 import { TicketTools } from "@/app/dashboard/tickets/tools";
 import { GuestTicketCheckout } from "./ticket-checkout";
 import { checkoutMode } from "@/lib/ticket-gateway";
@@ -82,9 +85,8 @@ export default async function Guest({
   const recovery = !q.round && !q.order && !q.checkout;
   const token = h ? await sessionDigest() : null;
   const mode = h && q.round ? await checkoutMode(true) : null;
-  const round = q.round
-    ? (await publicRounds())?.find((r) => r.id === q.round)
-    : null;
+  const rounds = q.round || h?.votes.length ? await publicRounds() : null;
+  const round = rounds?.find((r) => r.id === q.round);
   const vote = h?.votes.find((v) => v.round === q.round);
   const choice = round?.choices.find((c) => c.id === (vote?.pick ?? q.pick));
   return (
@@ -124,19 +126,36 @@ export default async function Guest({
               </h2>
               {!h && choice && <p>Vote for {choice.name}</p>}
               {h &&
-                (vote && vote.status !== "rejected" ? (
-                  <p role="status">
-                    {vote.artist} ·{" "}
-                    {vote.status === "unfulfilled"
-                      ? "Payment received · Vote not counted"
-                      : vote.status === "pending"
-                        ? vote.method === "Monime"
-                          ? "Awaiting Monime confirmation"
-                          : "Payment under review"
-                        : vote.status === "refunded"
-                          ? "Vote refunded"
-                          : "Vote counted"}
-                  </p>
+                (vote &&
+                !(
+                  vote.status === "rejected" &&
+                  vote.method &&
+                  round &&
+                  phase(round) === "Open" &&
+                  choice?.photo
+                ) ? (
+                  <div role="status" className="space-y-3">
+                    {vote.status === "counted" && <Celebration burst />}
+                    <p>
+                      {vote.artist} · {voteLabel(vote)}
+                    </p>
+                    {vote.method && (
+                      <Link className={link} href="/guest#payments">
+                        Check payment
+                      </Link>
+                    )}
+                    {round && (
+                      <>
+                        <Link
+                          className={link + " block"}
+                          href={"/vote/" + round.id}
+                        >
+                          {round.show_results ? "View results" : "View round"}
+                        </Link>
+                        <ShareRound id={round.id} />
+                      </>
+                    )}
+                  </div>
                 ) : round && phase(round) === "Open" && choice?.photo ? (
                   <Confirmation
                     mode={round.currency === "SLE" ? mode : null}
@@ -194,7 +213,9 @@ export default async function Guest({
           or return with the same email.
         </p>
       )}
-      {h && (recovery || q.order) && <History history={h} order={q.order} />}
+      {h && (recovery || q.order) && (
+        <History rounds={rounds} history={h} order={q.order} />
+      )}
       {h && !recovery && (
         <Link href="/guest" className="inline-block underline">
           View guest orders
@@ -210,9 +231,11 @@ export default async function Guest({
   );
 }
 function History({
+  rounds,
   history: h,
   order,
 }: {
+  rounds: Awaited<ReturnType<typeof publicRounds>>;
   history: GuestHistory;
   order?: string;
 }) {
@@ -342,29 +365,24 @@ function History({
                 {v.artist} · {v.title}
               </h3>
               <p>{formatEventWhen(v.created)}</p>
-              <p>
-                {v.status === "counted"
-                  ? "Vote counted"
-                  : v.status === "unfulfilled"
-                    ? "Payment received · Vote not counted"
-                    : v.status === "pending"
-                      ? v.method === "Monime"
-                        ? "Awaiting Monime confirmation"
-                        : "Payment under review"
-                      : v.status === "refunded"
-                        ? "Vote refunded"
-                        : v.method === "Monime"
-                          ? "Checkout closed"
-                          : "Payment declined"}
-              </p>
-              {v.status === "rejected" && (
-                <Link
-                  className={link}
-                  href={"/guest?round=" + v.round + "&pick=" + v.pick}
-                >
-                  Review payment
+              <p>{voteLabel(v)}</p>
+              {rounds?.some((r) => r.id === v.round && r.show_results) && (
+                <Link className={link} href={"/vote/" + v.round}>
+                  View results
                 </Link>
               )}
+              {v.status === "rejected" &&
+                v.method &&
+                rounds?.some(
+                  (r) => r.id === v.round && phase(r) === "Open",
+                ) && (
+                  <Link
+                    className={link}
+                    href={"/guest?round=" + v.round + "&pick=" + v.pick}
+                  >
+                    Review payment
+                  </Link>
+                )}
             </div>
           ))}
         </section>

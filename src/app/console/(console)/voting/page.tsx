@@ -1,3 +1,5 @@
+import { getStaff } from "@/lib/cms";
+import { voteRecords } from "@/lib/voting-server";
 import { canReview } from "../payments/data";
 import { z } from "zod";
 import { createClient } from "@/lib/console-supabase/server";
@@ -48,6 +50,7 @@ export default async function VotingPage({
     );
   });
   const rounds = boardSchema.safeParse(board.data);
+  const selected = z.uuid().safeParse((await searchParams).round).data;
   return (
     <AdminPage
       title="Voting & results"
@@ -64,7 +67,11 @@ export default async function VotingPage({
         <p role="alert">Unable to load voting data. Reload to try again.</p>
       ) : (
         <Voting
-          initial={z.uuid().safeParse((await searchParams).round).data}
+          initial={selected}
+          owner={(await getStaff())?.role === "owner"}
+          records={
+            selected ? await voteRecords(selected).catch(() => null) : null
+          }
           reviewer={await canReview()}
           rounds={rounds.data}
           seasons={seasons}

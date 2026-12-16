@@ -1,7 +1,9 @@
 "use client";
+import { Activity } from "./activity";
+import type { VoteRecord } from "@/lib/vote-activity";
 import { PaymentMethod } from "@/components/billing/PaymentMethod";
 import { useState } from "react";
-import { Plus, Vote, Download, ArrowUpRight } from "lucide-react";
+import { Plus, Vote, ArrowUpRight } from "lucide-react";
 import { AdminBtn, inputClass } from "@/components/admin/ui";
 import { Thumb } from "@/components/admin/studio/Thumb";
 import { feeLabel, sessionTime, type Contestant } from "@/lib/programmes";
@@ -29,22 +31,27 @@ type Payment = Pick<
 export function Voting({
   rounds,
   payments,
-  initial: initialRound,
+  initial: selected,
+  owner,
+  records,
   reviewer,
   ...options
 }: Options & {
   rounds: Round[];
   payments: Payment[];
   initial?: string;
+  owner: boolean;
+  records: VoteRecord[] | null;
   reviewer: boolean;
 }) {
   const [initial, setInitial] = useState<Options["seasons"][number]>();
   const [editing, edit] = useState<Round | null | undefined>();
   const [show, filter] = useState("");
   const [query, search] = useState("");
-  const [selected, select] = useState(initialRound ?? "");
+  const [season, setSeason] = useState("");
   const list = rounds.filter(
     (r) =>
+      (!season || r.season_id === season) &&
       (!show || r.show_slug === show) &&
       [r.title, r.season_label]
         .join(" ")
@@ -61,13 +68,14 @@ export function Voting({
           edit(undefined);
           setInitial(undefined);
           filter("");
+          setSeason("");
           search("");
         }}
       />
     );
   return (
     <div className="space-y-4">
-      <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_10rem_auto]">
+      <div className="grid items-center gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_10rem_10rem_auto]">
         <Filter
           label="Search rounds or seasons"
           value={query}
@@ -76,13 +84,35 @@ export function Voting({
         <select
           aria-label="Show"
           value={show}
-          onChange={(e) => filter(e.target.value)}
+          onChange={(e) => {
+            filter(e.target.value);
+            setSeason("");
+          }}
           className={inputClass}
         >
           <option value="">Both shows</option>
           {Object.entries(shows).map(([id, name]) => (
             <option key={id} value={id}>
               {name}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Season"
+          className={inputClass}
+          value={season}
+          onChange={(e) => setSeason(e.target.value)}
+        >
+          <option value="">All seasons</option>
+          {[
+            ...new Map(
+              rounds
+                .filter((r) => !show || r.show_slug === show)
+                .map((r) => [r.season_id, r.season_label]),
+            ),
+          ].map(([id, label]) => (
+            <option key={id} value={id}>
+              {label}
             </option>
           ))}
         </select>
@@ -178,7 +208,11 @@ export function Voting({
               </div>
               <AdminBtn
                 variant={pending.length ? "primary" : "ghost"}
-                onClick={() => select(active ? "" : r.id)}
+                href={
+                  active
+                    ? "/console/voting"
+                    : "/console/voting?round=" + r.id + "#" + r.id
+                }
               >
                 {active
                   ? "Close details"
@@ -188,15 +222,25 @@ export function Voting({
               </AdminBtn>
             </div>
             {active && (
-              <Details
-                round={r}
-                pending={pending}
-                reviewer={reviewer}
-                edit={() => {
-                  edit(r);
-                  window.scrollTo(0, 0);
-                }}
-              />
+              <>
+                <Details
+                  round={r}
+                  pending={pending}
+                  reviewer={reviewer}
+                  edit={() => {
+                    edit(r);
+                    window.scrollTo(0, 0);
+                  }}
+                />
+                <div className="p-4">
+                  <Activity
+                    key={r.id}
+                    round={r}
+                    owner={owner}
+                    records={records}
+                  />
+                </div>
+              </>
             )}
           </article>
         );
@@ -281,14 +325,6 @@ function Details({
             Public page <ArrowUpRight size={15} />
           </a>
         )}
-        {total > 0 && (
-          <a
-            href={"/console/voting/export?round=" + r.id}
-            className="inline-flex min-h-10 items-center gap-1 text-sm font-medium text-brand-600"
-          >
-            <Download size={15} /> Export CSV
-          </a>
-        )}
       </div>
       {error && (
         <p className="text-red-700" role="alert">
@@ -331,8 +367,6 @@ function Details({
       <h3 className="font-semibold">
         {r.show_results ? "Published results" : "Private tally"} · {total}{" "}
         {total === 1 ? "vote" : "votes"}{" "}
-        {r.fee > 0 &&
-          " · " + r.currency + " " + (total * r.fee).toFixed(2) + " verified"}
       </h3>
       {ranked.map((c) => (
         <div key={c.id} className="flex items-center gap-3">
@@ -345,7 +379,9 @@ function Details({
                   leaders.includes(c) &&
                   (leaders.length > 1 ? " · Tied" : " · Most votes")}
               </span>
-              <span>{c.total}</span>
+              <span>
+                {c.total} · {Math.round((100 * (c.total ?? 0)) / (total || 1))}%
+              </span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-surface-3">
               <div

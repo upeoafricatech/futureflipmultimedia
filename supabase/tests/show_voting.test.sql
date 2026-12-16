@@ -45,6 +45,35 @@ set local role authenticated;
 do $$ begin
  begin perform public.cast_vote(current_setting('test.dance_plus')::uuid,gen_random_uuid(),3,'Cash','abc');raise exception 'late ballot'; exception when raise_exception then if sqlerrm not like 'Voting is unavailable%' then raise;end if;end;
 end $$;
+do $$ declare r uuid:=current_setting('test.rap_rampage')::uuid;
+begin
+ if jsonb_array_length(public.voting_activity())<>2 then raise exception 'Missing voter history';end if;
+ begin perform public.voting_activity(r);raise exception 'Member read staff report';exception when insufficient_privilege then null;end;
+ begin perform public.correct_free_vote(gen_random_uuid(),false);raise exception 'Member correction';exception when insufficient_privilege then null;end;
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub','30000000-0000-4000-8000-000000000003',true);
+set local role authenticated;
+do $$ declare r uuid:=current_setting('test.rap_rampage')::uuid;
+begin
+ if jsonb_array_length(public.voting_activity(r))<>1 then raise exception 'Missing staff record';end if;
+ begin perform public.correct_free_vote(gen_random_uuid(),false);raise exception 'Editor correction';exception when insufficient_privilege then null;end;
+end $$;
+reset role;
+update public.console_profiles set role='owner' where id='30000000-0000-4000-8000-000000000003';
+set local role authenticated;
+do $$ declare r uuid:=current_setting('test.rap_rampage')::uuid;
+ v uuid:=(public.voting_activity(r)#>>'{0,id}')::uuid;
+begin
+ begin perform public.correct_free_vote(v,false);raise exception 'Open correction';exception when raise_exception then if sqlerrm not like 'Only closed%' then raise;end if;end;
+ perform public.manage_voting_round(r,1,'close');
+ perform public.correct_free_vote(v,false);
+ if public.voting_activity(r)#>>'{0,status}' is distinct from 'rejected' then raise exception 'Correction failed';end if;
+ perform public.correct_free_vote(v,true);
+ perform public.manage_voting_round(r,4,'results');
+ begin perform public.correct_free_vote(v,false);raise exception 'Changed published results';exception when raise_exception then if sqlerrm not like 'Only closed%' then raise;end if;end;
+ if has_function_privilege('anon','public.voting_activity(uuid,integer)','execute') then raise exception 'Anonymous voting history';end if;
+end $$;
 set local role anon;
 select is((select sum((c->>'total')::int) as verified from jsonb_array_elements(public.voting_board()) x,jsonb_array_elements(x->'choices') c where x->>'id'=current_setting('test.dance_plus')),1::bigint,'Verified payment counts once');
 select * from finish();

@@ -1805,6 +1805,8 @@ export type Database = {
         event_roster:{Args:{p_event:string};Returns:Json}
         manage_event_pass:{Args:{p_pass:string;p_action:string};Returns:undefined}
         ticket_availability:{Args:{p_event:string};Returns:{tier_id:string;reserved:number}[]}
+      voting_activity:{Args:{p_round?:string;p_offset:number};Returns:Json}
+      correct_free_vote:{Args:{p_id:string;p_count:boolean};Returns:undefined}
       voting_board:{Args:never;Returns:Json}
       save_voting_round:{Args:import("zod").infer<typeof import("./voting").roundInput>; Returns:string}
       cast_vote:{Args:import("zod").infer<typeof import("./voting").ballotInput>;Returns:string}

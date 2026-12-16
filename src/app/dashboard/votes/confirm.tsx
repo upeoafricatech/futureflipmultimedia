@@ -5,6 +5,7 @@ import { Share2 } from "lucide-react";
 import { AdminBtn } from "@/components/admin/ui";
 import { Thumb } from "@/components/admin/studio/Thumb";
 import { feeLabel, sessionTime } from "@/lib/programmes";
+import { PaymentChoices } from "@/components/billing/PaymentMethod";
 import { CheckoutChoices } from "@/components/billing/CheckoutChoices";
 import { launchCheckout } from "@/components/billing/hosted-actions";
 import type { Mode } from "@/lib/monime";
@@ -31,9 +32,15 @@ export function Confirmation({
   const [busy, start] = useTransition();
   if (r.fee > 0 && r.currency === "SLE" && !mode)
     return (
-      <p role="status">
-        Online voting payments are unavailable. Please try again later.
-      </p>
+      <div className="space-y-3">
+        <p>
+          {c.name} · {feeLabel(r.fee, r.currency)}
+        </p>
+        <PaymentChoices methods={["Monime"]} enabled={[]} />
+        <p role="status">
+          Online voting payments are unavailable. Please try again later.
+        </p>
+      </div>
     );
   return (
     <form

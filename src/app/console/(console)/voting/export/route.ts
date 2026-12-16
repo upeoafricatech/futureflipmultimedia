@@ -1,3 +1,4 @@
+import { filterRecords } from "@/lib/vote-activity";
 import { z } from "zod";
 import { getStaff } from "@/lib/cms";
 import { createClient } from "@/lib/console-supabase/server";
@@ -13,12 +14,27 @@ export async function GET(request: Request) {
   const { data } = await db.rpc("voting_board");
   const round = boardSchema.parse(data).find((r) => r.id === id.data);
   if (!round) return new Response(null, { status: 404 });
-  const votes = await voteRecords(id.data);
+  const votes = filterRecords(
+    await voteRecords(id.data),
+    new URL(request.url).searchParams,
+  );
   const rows = [
-    ["Submitted (UTC)", "Contestant", "Status", "Fee", "Currency"],
+    [
+      "Vote ID",
+      "Voter type",
+      "Receipt",
+      "Submitted (UTC)",
+      "Contestant",
+      "Status",
+      "Fee",
+      "Currency",
+    ],
     ...votes.map((v) => [
+      v.id,
+      v.guest ? "Guest" : "Member",
+      v.code ?? "",
       v.created_at,
-      round.choices.find((c) => c.id === v.contestant_id)?.name ?? "",
+      v.artist,
       v.status,
       String(round.fee),
       round.currency,

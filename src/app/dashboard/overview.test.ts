@@ -96,13 +96,13 @@ it("offers an open round until a member has voted", () => {
     choices: [],
   } as const;
   const data = { ...input, rounds: [{ ...round, choices: [] }] };
-  expect(buildHome(data).feature.href).toBe("/vote/r");
+  expect(buildHome(data).feature.href).toBe("/dashboard/votes?round=r");
   expect(
     buildHome({
       ...data,
       votes: [{ round_id: "r", contestant_id: "c", status: "counted" }],
     }).feature.href,
-  ).not.toBe("/vote/r");
+  ).not.toBe("/dashboard/votes?round=r");
 });
 it("links a booked event once, prioritising the member ticket", () => {
   const event = {

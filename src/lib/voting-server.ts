@@ -1,4 +1,6 @@
 import "server-only";
+import { activitySchema, type VoteRecord } from "./vote-activity";
+import { createClient as memberClient } from "./supabase/server";
 import { cache } from "react";
 import { connection } from "next/server";
 import { createClient, createPublicClient } from "./console-supabase/server";
@@ -32,19 +34,18 @@ export const publicRounds = cache(async () => {
           : 0),
     );
 });
-export async function voteRecords(round: string) {
-  const db = await createClient();
-  const rows = [];
+
+export async function voteRecords(round?: string) {
+  const db = await (round ? createClient() : memberClient());
+  const rows: VoteRecord[] = [];
   for (let offset = 0; ; offset += 500) {
-    const { data, error } = await db
-      .from("votes")
-      .select("id,round_id,contestant_id,created_at,status")
-      .eq("round_id", round)
-      .order("created_at", { ascending: false })
-      .order("id")
-      .range(offset, offset + 499);
-    if (error) throw Error("Could not load vote records.");
-    rows.push(...data);
-    if (data.length < 500) return rows;
+    const { data, error } = await db.rpc("voting_activity", {
+      p_round: round,
+      p_offset: offset,
+    });
+    const page = activitySchema.safeParse(data);
+    if (error || !page.success) throw Error("Could not load voting history.");
+    rows.push(...page.data);
+    if (page.data.length < 500) return rows;
   }
 }
