@@ -46,3 +46,8 @@ supabase/.branches/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local MCP connections
+/.mcp.json
+/.reminder-keys
+/worker.env

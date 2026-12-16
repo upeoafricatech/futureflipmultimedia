@@ -60,7 +60,7 @@ pnpm build
 pnpm start
 ```
 
-For a VPS, route the site, account and console hosts to the same Node.js service through an HTTPS reverse proxy. Preserve the request host and forwarded protocol. Configure the authentication redirect allowlist for each environment. The included Compose configuration is for local development.
+For a VPS, route the site, account and console hosts to the same Node.js service through an HTTPS reverse proxy. Preserve the request host and forwarded protocol. Configure the authentication redirect allowlist for each environment. Use compose.yaml for development and [the VPS runbook](docs/VPS.md) for the standalone web server and reminder scheduler.
 
 Moving the web server to a VPS does not move the database, authentication or storage. Keep the existing backend endpoints until replacement services and data have been verified. Preserve the billing encryption key or re-enter encrypted credentials after key rotation.
 

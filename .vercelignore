@@ -7,3 +7,7 @@ supabase/.temp/
 supabase/.branches/
 cache/
 *.tsbuildinfo
+
+.mcp.json
+.reminder-keys
+worker.env
