@@ -174,6 +174,14 @@ export default async function DancePlusPage() {
           </ul>
         </div>
       </Section>
+      <div className="mx-auto max-w-[var(--content-max)] px-5 py-5">
+        <a
+          href="/dance-plus/apply"
+          className="inline-block rounded-full bg-mic-gold px-6 py-3 font-semibold text-night"
+        >
+          Explore auditions
+        </a>
+      </div>
       <InvolvementCard id="join" fullWidth {...join} />
     </>
   );

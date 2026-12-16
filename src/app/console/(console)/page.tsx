@@ -43,7 +43,7 @@ function heading(fullName: string | undefined) {
 export default async function ConsoleOverviewPage() {
   const profile = await getStaff();
   if (!profile) redirect("/console/login");
-  const data = await getOverview();
+  const [data, reviewer] = await Promise.all([getOverview(), canReview()]);
   if (!data)
     return (
       <div
@@ -61,7 +61,7 @@ export default async function ConsoleOverviewPage() {
   const last14 = data.series.slice(-14);
 
   return (
-    <main className="min-w-0 space-y-4">
+    <div className="min-w-0 space-y-4">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h1 className="font-display text-2xl font-semibold text-ink-900">
@@ -98,15 +98,11 @@ export default async function ConsoleOverviewPage() {
         />
         <KpiCard
           label="Pending payments"
-          value={data.pending}
+          value={reviewer ? data.pending : "Restricted"}
           trend={
-            (await canReview())
-              ? "Manual payments to review"
-              : "Restricted to reviewers"
+            reviewer ? "Manual payments to review" : "Restricted to reviewers"
           }
-          href={
-            (await canReview()) ? "/console/payments?status=review" : "/console"
-          }
+          href={reviewer ? "/console/payments?status=review" : "/console"}
           icon={<Receipt className="size-4" />}
         />
         <KpiCard
@@ -126,10 +122,35 @@ export default async function ConsoleOverviewPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <ActivityChart series={data.series} />
+        <ActivityChart series={data.series} editor={!!data.queues} />
         <AudienceCard audience={data.audience} />
       </div>
 
+      {data.queues && (
+        <section
+          aria-label="Programme tasks"
+          className="grid gap-3 sm:grid-cols-3"
+        >
+          {(
+            [
+              ["auditions", "Applications to review", "auditions"],
+              ["certificates", "Certificates to issue", "certificates"],
+              ["results", "Rounds awaiting results", "voting"],
+            ] as const
+          ).map(([key, title, path]) => (
+            <a
+              key={key}
+              href={"/console/" + path}
+              className="flex items-center justify-between gap-3 rounded-lg border border-line bg-white p-4 text-sm font-medium hover:border-brand-500"
+            >
+              {title}
+              <strong className="rounded-lg bg-surface-2 px-3 py-1 text-xl text-brand-600">
+                {data.queues![key]}
+              </strong>
+            </a>
+          ))}
+        </section>
+      )}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <UpcomingEventsCard events={data.upcoming} />
         <RecentEnquiriesCard leads={data.recentLeads} />
@@ -148,6 +169,6 @@ export default async function ConsoleOverviewPage() {
         />
         <PublishingCard published={data.published} drafts={data.drafts} />
       </div>
-    </main>
+    </div>
   );
 }

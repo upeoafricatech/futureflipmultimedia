@@ -59,6 +59,7 @@ export async function logOutboundEmail(opts: {
 }
 
 export async function sendHtml(opts: {
+  idempotencyKey?: string;
   to: string;
   subject: string;
   preview: string;
@@ -73,7 +74,8 @@ export async function sendHtml(opts: {
   const key = process.env.RESEND_API_KEY;
   if (!key) return { id: null, error: "Email is not configured on this deployment." };
   try {
-    const result = await new Resend(key).emails.send({
+    const client = new Resend(key);
+    const message = {
       from: RESEND_FROM,
       to: opts.to,
       replyTo: opts.replyTo,
@@ -89,7 +91,10 @@ export async function sendHtml(opts: {
         sentTo: opts.to,
         replyNote: opts.replyNote,
       }),
-    });
+    };
+    const result = opts.idempotencyKey
+      ? await client.emails.send(message, { idempotencyKey: opts.idempotencyKey })
+      : await client.emails.send(message);
     if (result.error) return { id: null, error: result.error.message };
     if (!result.data?.id) return { id: null, error: "The email service did not accept the message." };
     return { id: result.data.id, error: null };

@@ -76,16 +76,25 @@ const activitySchema = z.object({
   pending: count,
   suspended: count,
   subscribers: count,
+  queues: z
+    .object({ certificates: count, auditions: count, results: count })
+    .nullable(),
   series: z
     .array(
       z.object({
         day: z.iso.date(),
-        signups: count,
-        enquiries: count,
-        tickets: count,
+        signups: count.default(0),
+        enquiries: count.default(0),
+        tickets: count.default(0),
+        guestTickets: count.default(0),
+        admissions: count.default(0),
+        votes: count.default(0),
+        enrolments: count.default(0),
+        completions: count.default(0),
+        applications: count.default(0),
       }),
     )
-    .length(30),
+    .length(60),
 });
 const dayLabel = new Intl.DateTimeFormat("en-GB", {
   timeZone: TZ,
@@ -113,7 +122,7 @@ export async function getOverview() {
     videoDrafts,
     eventDrafts,
   ] = await Promise.all([
-    db.rpc("console_activity"),
+    db.rpc("operational_report"),
     db
       .from("events")
       .select("id,title,mode,starts_at,venue,capacity,published_at", {
@@ -203,7 +212,7 @@ export async function getOverview() {
     ].some((r) => r.error)
   )
     return null;
-  const { series, ...audience } = parsed.data;
+  const { series, queues, ...audience } = parsed.data;
   const upcoming = (events.data ?? []).filter(
     (e): e is typeof e & { starts_at: string } => !!e.starts_at,
   );
@@ -253,6 +262,7 @@ export async function getOverview() {
     })),
   ].sort((a, b) => Date.parse(a.when) - Date.parse(b.when));
   return {
+    queues,
     audience,
     series: series.map((p) => ({
       ...p,

@@ -1,0 +1,2 @@
+self.addEventListener("push",event=>event.waitUntil(self.registration.showNotification("FutureFlip",{body:"You have an upcoming reminder. Open My schedule to see details.",tag:"futureflip-reminder"})));
+self.addEventListener("notificationclick",event=>{event.notification.close();event.waitUntil(self.clients.openWindow("/dashboard/schedule"))});

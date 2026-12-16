@@ -24,7 +24,9 @@ export function Roster({
   contestants,
   selected,
   initialSeason,
+  applicant,
 }: {
+  applicant?: string;
   selected?: string;
   initialSeason?: Season;
   seasons: Season[];
@@ -36,9 +38,13 @@ export function Roster({
   );
   const [season, setSeason] = useState(initialSeason?.id ?? "");
   const [query, search] = useState("");
-  const [editing, edit] = useState<Contestant | null | undefined>(initial);
+  const [editing, edit] = useState<Contestant | null | undefined>(
+    initial ?? (applicant ? null : undefined),
+  );
   const [photo, pick] = useState(initial?.photo_src ?? "");
-  const [assigned, assign] = useState(initial?.season_id ?? "");
+  const [assigned, assign] = useState(
+    initial?.season_id ?? initialSeason?.id ?? "",
+  );
   const { busy, run, error } = useMutation();
   const options = seasons.filter((s) => s.slug === show);
   const list = contestants.filter(
@@ -131,7 +137,7 @@ export function Roster({
               className={inputClass}
               required
               maxLength={100}
-              defaultValue={editing?.stage_name}
+              defaultValue={editing?.stage_name ?? applicant}
             />
           </label>
           <label>

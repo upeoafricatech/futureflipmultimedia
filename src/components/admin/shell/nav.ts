@@ -1,4 +1,6 @@
 import {
+  Award,
+  ClipboardList,
   ReceiptText,
   Tv,
   Radio,
@@ -48,6 +50,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     label: "Programmes",
     items: [
       { href: "/console/shows", label: "Shows & seasons", icon: Tv },
+      { href: "/console/auditions", label: "Auditions", icon: ClipboardList },
       { href: "/console/contestants", label: "Contestants", icon: MicVocal },
       { href: "/console/voting", label: "Voting & results", icon: Vote },
       { href: "/console/broadcasts", label: "YouTube & live", icon: Radio },
@@ -56,6 +59,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   {
     label: "Learning",
     items: [
+      { href: "/console/certificates", label: "Certificates", icon: Award },
       { href: "/console/classes", label: "Masterclasses", icon: GraduationCap },
       {
         href: "/console/enrolments",

@@ -1,3 +1,5 @@
+type CallRow={id:string;title:string;show_slug:string;season_id:string;deadline:string;brief:string;closed:boolean}
+type EntryRow={id:string;call_id:string;member_id:string;stage_name:string;statement:string;status:string;video:string;submitted:string;details:string|null;audition_at:string|null}
 import type {Ballot} from "./voting"
 import type {Contestant, Masterclass, Enrollment, Session, ClassInput, ContestantInput} from "./programmes"
 export type Json =
@@ -68,6 +70,10 @@ export type Database = {
       votes:{Row:Ballot;Insert:never;Update:never;Relationships:[]}
 
       contestants: {Row:Contestant; Insert:ContestantInput;Update:Partial<ContestantInput>&{revision:number};Relationships:[]}
+      audition_calls:{Row:CallRow;Insert:Omit<CallRow,"id"|"closed">;Update:{closed:boolean};Relationships:[]}
+      audition_entries:{Row:EntryRow;Insert:never;Update:never;Relationships:[]}
+      reminder_channels:{Row:{member_id:string;email:boolean};Insert:{member_id:string;email:boolean};Update:{email:boolean};Relationships:[]}
+      reminder_devices:{Row:{member_id:string;endpoint:string};Insert:{endpoint:string};Update:never;Relationships:[]}
       masterclasses: {Row:Masterclass; Insert:ClassInput;Update:Partial<ClassInput>&{revision:number};Relationships:[]}
       enrollments: {Row:Enrollment;Insert:never;Update:never;Relationships:[]}
       show_pages: {
@@ -1807,6 +1813,12 @@ export type Database = {
         ticket_availability:{Args:{p_event:string};Returns:{tier_id:string;reserved:number}[]}
       voting_activity:{Args:{p_round?:string;p_offset:number};Returns:Json}
       correct_free_vote:{Args:{p_id:string;p_count:boolean};Returns:undefined}
+      audition_action:{Args:{p_id:string;p_action:string;p_data:Json};Returns:undefined}
+      completion_awards:{Args:{p_staff:boolean};Returns:Json}
+      manage_award:{Args:{p_id:string;p_issue:boolean};Returns:undefined}
+      verify_award:{Args:{p_code:string};Returns:Json}
+      claim_reminders:{Args:{p_email:boolean;p_push:boolean};Returns:Json}
+      finish_reminder:{Args:{p_id:string;p_gone:boolean};Returns:undefined}
       voting_board:{Args:never;Returns:Json}
       save_voting_round:{Args:import("zod").infer<typeof import("./voting").roundInput>; Returns:string}
       cast_vote:{Args:import("zod").infer<typeof import("./voting").ballotInput>;Returns:string}
@@ -1857,6 +1869,7 @@ export type Database = {
       submit_class_payment:{Args:{p_id:string;p_method:string;p_reference:string};Returns:undefined}
       review_enrollment:{Args:{p_id:string;p_action:string;p_status:string};Returns:undefined}
       published_show: { Args: { show_slug: string }; Returns: Json }
+      operational_report:{ Args:never; Returns:Json }
       console_activity: { Args: never; Returns: Json }
       can_edit: { Args: never; Returns: boolean }
       check_in_ticket: {

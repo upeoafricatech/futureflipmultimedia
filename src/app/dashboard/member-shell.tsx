@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import {
+  Award,
+  MicVocal,
   ArrowUpRight,
   Bell,
   CalendarDays,
@@ -54,6 +56,9 @@ const primary = [
 ];
 const account = [
   { href: "/dashboard/notifications", label: "Notifications", Icon: Bell },
+  { href: "/dashboard/certificates", label: "Certificates", Icon: Award },
+  { href: "/dashboard/auditions", label: "Auditions", Icon: MicVocal },
+
   { href: "/dashboard/profile", label: "My profile", Icon: UserRound },
   { href: "/dashboard/help", label: "Help", Icon: CircleHelp },
 ];
@@ -174,6 +179,7 @@ export function MemberShell({
           account[0],
         ].map(({ href, label, Icon }) => (
           <Link
+            prefetch={false}
             key={href}
             href={href}
             aria-current={path === href ? "page" : undefined}
@@ -207,6 +213,7 @@ export function MemberShell({
       <div className="mt-5 border-t border-paper/15 pt-5">
         {account.slice(1).map(({ href, label, Icon }) => (
           <Link
+            prefetch={false}
             key={href}
             href={href}
             aria-current={path === href ? "page" : undefined}
@@ -225,6 +232,9 @@ export function MemberShell({
   );
   return (
     <div className="min-h-dvh bg-surface-2 text-stage [color-scheme:light] lg:pl-60">
+      <a href="#main-content" className="skip-content">
+        Skip to content
+      </a>
       <aside className="member-sidebar fixed inset-y-0 left-0 hidden w-60 flex-col overflow-y-auto bg-linear-to-b from-studio to-stage p-4 text-paper lg:flex">
         <div className="mb-7 px-4 pt-3 [&_a]:text-2xl">
           <Logo href="/dashboard" variant="light" />
@@ -295,6 +305,7 @@ export function MemberShell({
               </p>
               {account.slice(1).map(({ href, label, Icon }) => (
                 <Link
+                  prefetch={false}
                   key={href}
                   href={href}
                   className={row + " hover:bg-surface-2"}
@@ -311,7 +322,11 @@ export function MemberShell({
           </details>
         </div>
       </header>
-      <main className="mx-auto max-w-[var(--content-max)] px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-8 lg:py-8">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto max-w-[var(--content-max)] px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-8 lg:py-8"
+      >
         {children}
       </main>
       <nav
@@ -321,6 +336,7 @@ export function MemberShell({
         {[primary[0], media[0], primary[1], primary[2]].map(
           ({ href, short, Icon }) => (
             <Link
+              prefetch={false}
               key={href}
               href={href}
               aria-current={path === href ? "page" : undefined}

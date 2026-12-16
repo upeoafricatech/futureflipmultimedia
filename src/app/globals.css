@@ -430,3 +430,20 @@ h4 {
   }
   .member-sidebar::-webkit-scrollbar-button { display: none; }
 }
+
+.skip-content {
+  position: fixed;
+  inset: .5rem auto auto .5rem;
+  z-index: 999;
+  padding: .75rem 1rem;
+  border-radius: .5rem;
+  background: var(--color-brand-600);
+  color: var(--paper);
+  transform: translateY(-160%);
+}
+.skip-content:focus { transform: none; }
+#main-content { scroll-margin-block-start: 7rem; }
+#main-content :focus-visible { scroll-margin-block: 7rem; }
+@media (max-width: 48rem) {
+  #main-content :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]), textarea, select) { font-size: max(1rem, 16px); }
+}

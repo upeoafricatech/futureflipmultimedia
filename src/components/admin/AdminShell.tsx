@@ -5,6 +5,7 @@ import { createClient } from "@/lib/console-supabase/client";
 import { usePathname, useRouter } from "next/navigation";
 import {
   useId,
+  useRef,
   useCallback,
   useEffect,
   useState,
@@ -91,6 +92,7 @@ export function AdminShell({
   const collapsed = useSyncExternalStore(subscribeNav, readNav, () => false);
   const [popover, setPopover] = useState<PopoverId | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const drawer = useRef<HTMLDialogElement>(null);
   const [mobileNav, setMobileNav] = useState(false);
   const closePopover = useCallback(() => setPopover(null), []);
   const togglePopover = (id: PopoverId) =>
@@ -111,6 +113,8 @@ export function AdminShell({
 
   useEffect(() => {
     if (!mobileNav) return;
+    const dialog = drawer.current;
+    dialog?.showModal();
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const desktop = window.matchMedia("(min-width: 64rem)");
@@ -118,14 +122,10 @@ export function AdminShell({
       if (desktop.matches) setMobileNav(false);
     }
     desktop.addEventListener("change", closeOnDesktop);
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setMobileNav(false);
-    }
-    window.addEventListener("keydown", onKey);
     return () => {
+      dialog?.close();
       document.body.style.overflow = previous;
       desktop.removeEventListener("change", closeOnDesktop);
-      window.removeEventListener("keydown", onKey);
     };
   }, [mobileNav]);
 
@@ -141,6 +141,9 @@ export function AdminShell({
 
   return (
     <div className="ff-desk flex min-h-dvh bg-surface-2 text-ink-900">
+      <a href="#main-content" className="skip-content">
+        Skip to content
+      </a>
       <aside
         className={cn(
           "desk-chrome sticky top-0 hidden h-dvh shrink-0 flex-col bg-ink-950 text-white transition-[width] duration-200 lg:flex",
@@ -176,6 +179,7 @@ export function AdminShell({
             type="button"
             onClick={() => setMobileNav(true)}
             aria-label="Open menu"
+            aria-haspopup="dialog"
             className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[5px] text-ink-900 hover:bg-surface-3 lg:hidden"
           >
             <Menu className="size-5" />
@@ -237,15 +241,25 @@ export function AdminShell({
             onClose={closePopover}
           />
         </header>
-        <div className="min-w-0 flex-1 overflow-x-clip px-4 py-6 lg:px-8 lg:py-8">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="min-w-0 flex-1 overflow-x-clip px-4 py-6 lg:px-8 lg:py-8"
+        >
           {children}
-        </div>
+        </main>
       </div>
       {mobileNav ? (
-        <div className="fixed inset-0 z-40 lg:hidden">
+        <dialog
+          ref={drawer}
+          aria-label="Console navigation"
+          onCancel={() => setMobileNav(false)}
+          className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 backdrop:bg-transparent lg:hidden"
+        >
           <button
             type="button"
-            aria-label="Close menu"
+            aria-label="Dismiss navigation"
+            tabIndex={-1}
             className="absolute inset-0 bg-ink-950/50"
             onClick={() => setMobileNav(false)}
           />
@@ -274,7 +288,7 @@ export function AdminShell({
               onNavigate={() => setMobileNav(false)}
             />
           </aside>
-        </div>
+        </dialog>
       ) : null}
       {cmdOpen ? (
         <CommandPalette
@@ -330,6 +344,7 @@ function ConsoleNav({
             const count = countFor(item);
             return (
               <Link
+                prefetch={false}
                 key={item.href}
                 href={item.href}
                 title={collapsed ? item.label : undefined}

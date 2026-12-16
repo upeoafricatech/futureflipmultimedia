@@ -41,8 +41,13 @@ export default async function PublicLayout({
 
   return (
     <div className="flex min-h-full flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <a href="#main-content" className="skip-content">
+        Skip to content
+      </a>
       <SiteHeader viewer={viewer} />
-      <main className="flex-1">{children}</main>
+      <main id="main-content" tabIndex={-1} className="flex-1">
+        {children}
+      </main>
       <SiteFooter />
       <CookieConsent />
       <MobileTabBar viewer={viewer} />

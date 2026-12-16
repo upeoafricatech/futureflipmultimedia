@@ -5,7 +5,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/console-supabase/server";
 import { AdminPage, AdminBtn } from "@/components/admin/ui";
 import { boardSchema } from "@/lib/voting";
-import { schemas, slugSchema } from "@/lib/shows/schema";
+import { showSeasons } from "@/lib/show-seasons";
 import { Voting } from "./voting";
 export default async function VotingPage({
   searchParams,
@@ -29,26 +29,7 @@ export default async function VotingPage({
       .eq("status", "pending")
       .order("created_at"),
   ]);
-  const seasons = (pages.data ?? []).flatMap((row) => {
-    const slug = slugSchema.parse(row.slug);
-    function list(raw: unknown) {
-      const doc = schemas[slug].parse(raw);
-      return "schedule" in doc ? doc.schedule.seasons : doc.winners.seasons;
-    }
-    const live = list(row.published);
-    return list(row.draft ?? row.published).flatMap((s) =>
-      s.seasonId
-        ? [
-            {
-              slug,
-              id: s.seasonId,
-              label: s.label,
-              live: live.some((l) => l.seasonId === s.seasonId),
-            },
-          ]
-        : [],
-    );
-  });
+  const seasons = showSeasons(pages.data ?? []);
   const rounds = boardSchema.safeParse(board.data);
   const selected = z.uuid().safeParse((await searchParams).round).data;
   return (

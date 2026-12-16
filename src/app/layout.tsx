@@ -46,7 +46,11 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${outfit.variable} h-full antialiased`}>
+    <html
+      data-scroll-behavior="smooth"
+      lang="en"
+      className={`${outfit.variable} h-full antialiased`}
+    >
       <body className="min-h-full bg-night font-sans text-paper">
         <BrandProvider value={await getPublicBrand()}>
           <RouteScroll />

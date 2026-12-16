@@ -3,6 +3,12 @@ import http from "node:http";
 import assert from "node:assert/strict";
 
 const cases = [
+  ["console", "/console/auditions", 307],
+  ["console", "/console/certificates", 307],
+  ["account", "/dashboard/auditions", 307],
+  ["account", "/dashboard/certificates", 307],
+  ["www", "/api/reminders", 405],
+  ["www", "/verify/invalid", 200],
   ["console", "/", 307],
   ["console", "/console", 307],
   ["console", "/console/login", 200],
@@ -20,7 +26,11 @@ const cases = [
   ["www", "/api/admin/search", 404],
 ];
 for (const [sub, path, status] of cases) {
-  const host = sub + ".futureflipmultimedia.com";
+  const host =
+    sub +
+    (process.env.FF_TEST_SANDBOX === "1" && sub !== "www"
+      ? ".sandbox.invalid"
+      : ".futureflipmultimedia.com");
   const res = await new Promise((resolve, reject) =>
     http
       .get(
