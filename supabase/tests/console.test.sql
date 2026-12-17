@@ -1,9 +1,10 @@
 begin;
 create extension if not exists pgtap;
-select plan(18);
-select ok(public.staff_domain('staff@ALTRUISTECHLUMINARY.ORG'),'Accept exact new domain');
-select ok(not public.staff_domain('staff@sub.altruistechluminary.org'),'Reject new domain subdomains');
-select ok(not public.staff_domain('staff@altruistechluminary.org.example.com'),'Reject new domain suffixes');
+select plan(19);
+select ok(not public.staff_domain('staff@altruistechluminary.org'),'Reject the former domain');
+select ok(public.staff_domain('staff@ALTRUISTECHLUMINARYCENTER.ORG'),'Accept exact new domain');
+select ok(not public.staff_domain('staff@sub.altruistechluminarycenter.org'),'Reject new domain subdomains');
+select ok(not public.staff_domain('staff@altruistechluminarycenter.org.example.com'),'Reject new domain suffixes');
 insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data)
 values ('10000000-0000-4000-8000-000000000001','staff@FutureFlipMultimedia.com',now(),'{"console_signup":true,"role":"owner"}'),
 ('10000000-0000-4000-8000-000000000002','staff@averissystems.com',null,'{"console_signup":true}'),
