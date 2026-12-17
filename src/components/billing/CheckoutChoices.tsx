@@ -25,7 +25,7 @@ export function CheckoutChoices({
         <p className="text-sm text-body">
           {mode === "sandbox"
             ? "Sandbox checkout. Test payments only."
-            : "We’ll confirm your payment automatically."}
+            : "Choose your payment method on Monime and follow the prompts. We’ll confirm your payment automatically."}
         </p>
       ) : (
         <>

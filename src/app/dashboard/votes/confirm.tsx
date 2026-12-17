@@ -1,12 +1,10 @@
 "use client";
-import { TurnstileField } from "@/components/security/TurnstileField";
 import { paymentOptions, type Offline } from "@/lib/offline";
 import { useState, useTransition } from "react";
 import { Share2 } from "lucide-react";
 import { AdminBtn } from "@/components/admin/ui";
 import { Thumb } from "@/components/admin/studio/Thumb";
 import { feeLabel, sessionTime } from "@/lib/programmes";
-import { PaymentChoices } from "@/components/billing/PaymentMethod";
 import { CheckoutChoices } from "@/components/billing/CheckoutChoices";
 import { launchCheckout } from "@/components/billing/hosted-actions";
 import type { Mode } from "@/lib/monime";
@@ -32,7 +30,6 @@ export function Confirmation({
   const options = paymentOptions(!!mode, offline, r.currency !== "SLE");
   const chosen = options.includes(manual) ? manual : (options[0] ?? "");
   const [error, message] = useState("");
-  const [token, setToken] = useState("");
   const [busy, start] = useTransition();
   if (r.fee > 0 && !options.length)
     return (
@@ -40,7 +37,6 @@ export function Confirmation({
         <p>
           {c.name} · {feeLabel(r.fee, r.currency)}
         </p>
-        <PaymentChoices methods={["Monime"]} enabled={[]} />
         <p role="status">
           Voting payments are unavailable. Please try again later.
         </p>
@@ -55,32 +51,26 @@ export function Confirmation({
         start(async () => {
           try {
             if (chosen === "Monime" && r.fee > 0) {
-              const res = await launchCheckout(
-                {
-                  kind: "vote",
-                  target: r.id,
-                  pick: c.id,
-                  revision: r.revision,
-                  price: r.fee,
-                  guest,
-                },
-                token,
-              );
+              const res = await launchCheckout({
+                kind: "vote",
+                target: r.id,
+                pick: c.id,
+                revision: r.revision,
+                price: r.fee,
+                guest,
+              });
               if (res.url) window.location.assign(res.url);
               else message(res.error ?? "Checkout unavailable.");
               return;
             }
             message(
-              await (guest ? guestVote : submitVote)(
-                {
-                  p_round: r.id,
-                  p_revision: r.revision,
-                  p_contestant: c.id,
-                  p_method: f.get("method"),
-                  p_reference: f.get("reference"),
-                },
-                token,
-              ),
+              await (guest ? guestVote : submitVote)({
+                p_round: r.id,
+                p_revision: r.revision,
+                p_contestant: c.id,
+                p_method: f.get("method"),
+                p_reference: f.get("reference"),
+              }),
             );
           } catch {
             message("Connection interrupted. Refresh to check your vote.");
@@ -119,13 +109,8 @@ export function Confirmation({
           {error}
         </p>
       )}
-      <TurnstileField
-        action="vote"
-        onToken={setToken}
-        resetSignal={busy ? 1 : 0}
-      />
       <AdminBtn pending={busy} type="submit" className="h-11">
-        {chosen === "Monime"
+        {chosen === "Monime" && r.fee > 0
           ? "Continue to Monime"
           : r.fee
             ? "Submit paid vote"

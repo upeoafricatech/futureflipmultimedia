@@ -1,5 +1,4 @@
 "use client";
-import { TurnstileField } from "@/components/security/TurnstileField";
 import { paymentOptions, type Offline } from "@/lib/offline";
 import { useState, useTransition } from "react";
 import { AdminBtn } from "@/components/admin/ui";
@@ -29,13 +28,12 @@ export function SessionCard({
   const [manual, choose] = useState("");
   const options = paymentOptions(!!mode, offline, e?.currency !== "SLE");
   const chosen = options.includes(manual) ? manual : (options[0] ?? "");
-  const [token, setToken] = useState("");
   const [busy, start] = useTransition();
   const [error, message] = useState("");
   function submit(data: unknown) {
     start(async () => {
       try {
-        message(await register(data, token));
+        message(await register(data));
       } catch {
         message("Check your connection and try again.");
       }
@@ -51,11 +49,6 @@ export function SessionCard({
       <p className="text-body">{c.summary}</p>
       {!e ? (
         <>
-          <TurnstileField
-            action="class"
-            onToken={setToken}
-            resetSignal={busy ? 1 : 0}
-          />
           <AdminBtn
             pending={busy}
             className="h-11"
@@ -118,15 +111,12 @@ export function SessionCard({
                     if (chosen === "Monime") {
                       start(async () => {
                         try {
-                          const res = await launchCheckout(
-                            {
-                              kind: "class",
-                              target: e.id,
-                              price: e.amount,
-                              guest: false,
-                            },
-                            token,
-                          );
+                          const res = await launchCheckout({
+                            kind: "class",
+                            target: e.id,
+                            price: e.amount,
+                            guest: false,
+                          });
                           if (res.url) window.location.assign(res.url);
                           else message(res.error ?? "Checkout unavailable.");
                         } catch {
@@ -149,11 +139,6 @@ export function SessionCard({
                     chosen={chosen}
                     choose={choose}
                     instructions={c.instructions ?? ""}
-                  />
-                  <TurnstileField
-                    action="class"
-                    onToken={setToken}
-                    resetSignal={busy ? 1 : 0}
                   />
                   <AdminBtn pending={busy} type="submit" className="h-11">
                     {chosen === "Monime"

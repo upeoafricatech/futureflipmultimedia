@@ -4,7 +4,7 @@ import { saveResult } from "@/lib/learning";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
-import { formVerified } from "@/lib/turnstile";
+
 import { memberForm } from "@/lib/verified-forms";
 
 const input = z.discriminatedUnion("kind", [
@@ -20,10 +20,8 @@ const input = z.discriminatedUnion("kind", [
     reference: z.string().trim().min(3).max(100),
   }),
 ]);
-export async function register(raw: unknown, token?: string) {
+export async function register(raw: unknown) {
   const user = await requireUser("/dashboard/classes");
-  if (!(await formVerified(token, "class")))
-    return "Complete the security check and try again.";
   const parsed = input.safeParse(raw);
   if (!parsed.success) return "Check your registration details.";
   const v = parsed.data;

@@ -50,7 +50,7 @@ export function Payment({
             <p className="text-sm text-body">
               {sandbox
                 ? "Sandbox checkout. Test payments produce preview tickets only."
-                : "Complete payment on Monime. Your ticket appears here once payment is confirmed."}
+                : "Choose your wallet on Monime, then approve the payment on your phone. Your ticket will appear here after confirmation."}
             </p>
             <AdminBtn type="submit">
               Continue to Monime <ArrowRight size={16} />

@@ -2,9 +2,8 @@ import { offlineOptions } from "@/lib/offline-server";
 import { TicketTools } from "./tools";
 import { DemoCheckout } from "./demo-checkout";
 import { latestDemo } from "@/lib/demo-ticket";
-import { formVerified } from "@/lib/turnstile";
+
 import { memberForm } from "@/lib/verified-forms";
-import { FormChallenge } from "@/components/security/TurnstileField";
 import { memberTickets } from "@/lib/member-tickets";
 import { TicketEvents } from "./events";
 import { TicketList } from "./ticket-card";
@@ -43,8 +42,6 @@ async function book(form: FormData) {
     })
     .safeParse(Object.fromEntries(form));
   if (!parsed.success) redirect(path + "?error=invalid");
-  if (!(await formVerified(form.get("challenge"), "ticket")))
-    redirect(path + "?error=challenge");
   const t = parsed.data;
   if (t.method === "Monime") {
     const destination = await startCheckout(member.sub, t).catch(
@@ -148,15 +145,13 @@ export default async function Tickets({
       </Link>
       {params.error && (
         <p className="mb-4 text-red-700" role="alert">
-          {params.error === "challenge"
-            ? "Complete the security check and try again."
-            : params.error === "gateway"
-              ? "Unable to open Monime. Check My tickets before trying again."
-              : params.error === "reference"
-                ? "This reference has already been submitted."
-                : params.error === "sold"
-                  ? "This ticket just sold out."
-                  : "Booking unavailable. Check the event details and try again."}
+          {params.error === "gateway"
+            ? "Unable to open Monime. Check My tickets before trying again."
+            : params.error === "reference"
+              ? "This reference has already been submitted."
+              : params.error === "sold"
+                ? "This ticket just sold out."
+                : "Booking unavailable. Check the event details and try again."}
         </p>
       )}
       <div className="space-y-5">
@@ -208,7 +203,6 @@ export default async function Tickets({
                       value={selected.price_sle}
                     />
                     <input type="hidden" name="method" value="Monime" />
-                    <FormChallenge action="ticket" />
                     <AdminBtn type="submit">Resume checkout</AdminBtn>
                   </form>
                 </>
@@ -289,7 +283,6 @@ export default async function Tickets({
                   <input type="hidden" name="event" value={event.id} />
                   <input type="hidden" name="tier" value={tier.id} />
                   <input type="hidden" name="price" value={tier.price} />
-                  <FormChallenge action="ticket" />
                   {paid ? (
                     <Payment
                       key={tier.id}

@@ -92,6 +92,7 @@ it("emails a verified guest, ignores substituted email, and revokes guest access
     ),
   ).rejects.toThrow("/guest?order=FF-4000-0000-1455");
   const message = mocks.send.mock.calls[1][0];
+  expect(mocks.verify).toHaveBeenCalledTimes(1);
   expect(message.to).toBe(email);
   expect(message.text).toContain("No charge or admission");
   expect(message.html).toContain("/guest?order=FF-4000-0000-1455");

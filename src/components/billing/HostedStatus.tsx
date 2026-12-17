@@ -23,7 +23,7 @@ export function HostedStatus({
     exception = r.state === "exception";
   const title = {
     completed: "Payment confirmed",
-    pending: "Awaiting confirmation",
+    pending: bound ? "Awaiting confirmation" : "Payment not started",
     expired: "Checkout expired",
     cancelled: "Payment cancelled",
     exception: "Payment needs attention",
@@ -51,6 +51,12 @@ export function HostedStatus({
           resume,
           cancel,
         });
+        if (result.url?.endsWith("&delayed=1")) {
+          set(
+            "Monime could not open. Try again with this order or contact support.",
+          );
+          return;
+        }
         if (result.url) {
           window.location.assign(result.url);
           return;
@@ -98,7 +104,7 @@ export function HostedStatus({
           <p>
             {bound
               ? "If you already paid, check the status before trying again. You can safely close this page."
-              : "We couldn’t open Monime. Resume the same order or cancel to try another method."}
+              : "Open Monime to choose your payment method and finish this order."}
           </p>
           <div className="flex flex-wrap gap-2">
             {bound ? (
@@ -116,10 +122,10 @@ export function HostedStatus({
             )}
             <AdminBtn
               disabled={busy}
-              variant="ghost"
+              variant={bound ? "ghost" : "primary"}
               onClick={() => check(true)}
             >
-              Resume checkout
+              {bound ? "Resume on Monime" : "Continue to Monime"}
             </AdminBtn>
           </div>
         </>

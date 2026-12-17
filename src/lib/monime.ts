@@ -47,7 +47,7 @@ export function mergeCredentials(
 }
 export const checkoutId = z
   .string()
-  .regex(/^(?:cos|sps)-[a-zA-Z0-9_-]+$/)
+  .regex(/^(?:scs|cos|sps)-[a-zA-Z0-9_-]+$/)
   .max(128);
 export const notification = z.object({
   event: z.object({ id: z.string().min(1).max(150), name: z.string() }),

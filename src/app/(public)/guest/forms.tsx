@@ -161,7 +161,6 @@ export function Booking({
           </button>
         </div>
       )}
-      {!blocked && (!demo || review) && <FormChallenge action="ticket" />}
       {error && <p role="alert">{error}</p>}
       {!blocked && (demo || !price) && (
         <AdminBtn type="submit" pending={busy}>

@@ -79,41 +79,46 @@ it("binds the payment to one SLE ticket, session and reference", () => {
     ).toThrow();
   }
 });
-it("creates an idempotent hosted checkout and checks the canonical session", async () => {
-  const mock = vi
-    .fn()
-    .mockResolvedValueOnce(
-      Response.json({
-        success: true,
-        result: {
-          id: "cos-test",
-          status: "pending",
-          redirectUrl: "https://checkout.monime.io/cos-test",
-        },
-      }),
-    )
-    .mockResolvedValueOnce(Response.json(completed));
-  vi.stubGlobal("fetch", mock);
-  const pending = await requestSession(keys, {
-    pass: reference,
-    minor: 1225,
-    name: "VIP",
-    returnUrl: "https://example.org/return",
-  });
-  expect(pending.status).toBe("pending");
-  const [url, opts] = mock.mock.calls[0];
-  expect(url).toBe("https://api.monime.io/v1/checkout-sessions");
-  expect(opts.headers["Idempotency-Key"]).toBe(reference);
-  expect(JSON.parse(opts.body)).not.toHaveProperty("paymentOptions");
-  expect(JSON.parse(opts.body).lineItems[0].price).toEqual({
-    currency: "SLE",
-    value: 1225,
-  });
-  expect((await requestSession(keys, { id: pending.id })).status).toBe(
-    "completed",
-  );
-  expect(mock.mock.calls[1][1].method).toBe("GET");
-});
+it.each(["scs-test", "cos-test", "sps-test"])(
+  "opens and verifies a hosted session with ID %s",
+  async (id) => {
+    const mock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        Response.json({
+          success: true,
+          result: {
+            id,
+            status: "pending",
+            redirectUrl: "https://checkout.monime.io/" + id,
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        Response.json({ ...completed, result: { ...completed.result, id } }),
+      );
+    vi.stubGlobal("fetch", mock);
+    const pending = await requestSession(keys, {
+      pass: reference,
+      minor: 1225,
+      name: "VIP",
+      returnUrl: "https://example.org/return",
+    });
+    expect(pending.status).toBe("pending");
+    const [url, opts] = mock.mock.calls[0];
+    expect(url).toBe("https://api.monime.io/v1/checkout-sessions");
+    expect(opts.headers["Idempotency-Key"]).toBe(reference);
+    expect(JSON.parse(opts.body)).not.toHaveProperty("paymentOptions");
+    expect(JSON.parse(opts.body).lineItems[0].price).toEqual({
+      currency: "SLE",
+      value: 1225,
+    });
+    expect((await requestSession(keys, { id: pending.id })).status).toBe(
+      "completed",
+    );
+    expect(mock.mock.calls[1][1].method).toBe("GET");
+  },
+);
 
 it("tests read access without creating an order or exposing provider details", async () => {
   const mock = vi

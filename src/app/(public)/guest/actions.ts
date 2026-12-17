@@ -129,8 +129,6 @@ export async function book(_: string, form: FormData) {
     return "Your session changed. Refresh and verify your email.";
   const parsed = order.safeParse(Object.fromEntries(form));
   if (!parsed.success) return "Check your details and payment reference.";
-  if (!(await formVerified(form.get("challenge"), "ticket")))
-    return "Complete the security check.";
   const t = parsed.data;
   if (t.method === "Monime" && t.demo === "false") {
     const url = await beginHosted(
@@ -175,14 +173,12 @@ export async function book(_: string, form: FormData) {
     "/guest?order=" + ticketReference(data) + (sent ? "" : "&mail=failed"),
   );
 }
-export async function guestVote(input: unknown, challenge?: string) {
+export async function guestVote(input: unknown) {
   const token = await sessionDigest();
   if (!token || (await getClaims()))
     return "Refresh and verify your email again.";
   const parsed = ballotInput.safeParse(input);
   if (!parsed.success) return "Check your selection and payment details.";
-  if (!(await formVerified(challenge, "vote")))
-    return "Complete the security check.";
   const { data, error } = await guestDB().rpc("guest_vote", {
     token,
     ...parsed.data,

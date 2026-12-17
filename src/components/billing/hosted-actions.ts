@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { getClaims, requireUser } from "@/lib/auth";
 import { sessionDigest } from "@/lib/guest";
-import { formVerified } from "@/lib/turnstile";
+
 import {
   abandon,
   beginHosted,
@@ -39,14 +39,9 @@ const order = z.discriminatedUnion("kind", [
     guest: z.literal(false),
   }),
 ]);
-export async function launchCheckout(raw: unknown, challenge: string) {
+export async function launchCheckout(raw: unknown) {
   const { data } = order.safeParse(raw);
-  if (
-    !data ||
-    !z.string().max(4096).safeParse(challenge).success ||
-    !(await formVerified(challenge, data.kind))
-  )
-    return { error: "Check your selection and complete verification." };
+  if (!data) return { error: "Check your selection and try again." };
   try {
     const buyer = await identity(data.guest);
     return { url: await beginHosted(buyer, data) };
