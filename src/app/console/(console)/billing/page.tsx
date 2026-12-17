@@ -1,13 +1,7 @@
 import { OfflinePanel } from "./offline";
 import { Diagnostics } from "../payments/monitor";
 import { PaymentMethod } from "@/components/billing/PaymentMethod";
-import {
-  AdminPage,
-  Panel,
-  Field,
-  AdminBtn,
-  inputClass,
-} from "@/components/admin/ui";
+import { AdminPage, Panel } from "@/components/admin/ui";
 import { BillingDesk } from "@/components/admin/BillingDesk";
 import { billingCards } from "@/lib/billing";
 import { getStaff } from "@/lib/cms";
@@ -16,43 +10,15 @@ import {
   checkoutMode,
   gateway,
   paymentMode,
-  saveGateway,
 } from "@/lib/ticket-gateway";
 import { modes } from "@/lib/monime";
-import { z } from "zod";
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { MonimeForm } from "./monime-form";
 import { ArrowUpRight, ShieldCheck, Webhook } from "lucide-react";
 
-async function save(form: FormData) {
-  "use server";
-  const staff = await getStaff();
-  if (staff?.role !== "owner") throw Error("Not permitted");
-  const field = z.string().trim().max(4096);
-  const values = z
-    .object({
-      mode: modes,
-      space: field,
-      token: field,
-      secret: field,
-      enabled: z.literal("on").optional(),
-    })
-    .parse(Object.fromEntries(form));
-  const error = await saveGateway(values.mode, !!values.enabled, values).catch(
-    () => "Unable to save payment settings.",
-  );
-  revalidatePath("/console/billing");
-  redirect(
-    "/console/billing?mode=" +
-      values.mode +
-      "&message=" +
-      encodeURIComponent(error || "Settings saved"),
-  );
-}
 export default async function BillingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ offline?: string; mode?: string; message?: string }>;
+  searchParams: Promise<{ offline?: string; mode?: string }>;
 }) {
   const staff = await getStaff();
   if (staff?.role !== "owner")
@@ -76,12 +42,7 @@ export default async function BillingPage({
           title={<PaymentMethod method="Monime" label="Monime checkout" />}
         >
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:gap-10">
-            <form
-              key={mode}
-              action={save}
-              autoComplete="off"
-              className="min-w-0 space-y-4"
-            >
+            <div className="min-w-0 space-y-4">
               <div className="flex gap-1 rounded-md bg-surface-2 p-1">
                 {modes.options.map((m) => (
                   <a
@@ -97,56 +58,22 @@ export default async function BillingPage({
                   </a>
                 ))}
               </div>
-              <input type="hidden" name="mode" value={mode} />
-              <fieldset className="space-y-4" disabled={!config}>
-                <Field label="Space ID">
-                  <input
-                    className={inputClass}
-                    name="space"
-                    placeholder={
-                      config?.keys
-                        ? "Saved · enter all fields to replace"
-                        : "spc-…"
-                    }
-                    autoComplete="off"
-                  />
-                </Field>
-                <Field label="Access token">
-                  <input
-                    className={inputClass}
-                    type="password"
-                    autoComplete="new-password"
-                    name="token"
-                    placeholder={mode === "sandbox" ? "mon_test_…" : "mon_…"}
-                  />
-                </Field>
-                <Field label="Webhook signing secret">
-                  <input
-                    className={inputClass}
-                    type="password"
-                    autoComplete="new-password"
-                    name="secret"
-                    placeholder="HMAC-SHA256"
-                  />
-                </Field>
-                <label className="flex items-center gap-3 text-sm font-semibold">
-                  <input
-                    type="checkbox"
-                    name="enabled"
-                    defaultChecked={config?.enabled}
-                  />
-                  Enable {mode} checkout
-                </label>
-              </fieldset>
-              <AdminBtn type="submit" disabled={!config}>
-                Save {mode} settings
-              </AdminBtn>
-              {params.message && (
-                <p role="status" className="text-sm">
-                  {params.message.slice(0, 120)}
-                </p>
-              )}
-            </form>
+              <MonimeForm
+                key={mode}
+                mode={mode}
+                available={!!config}
+                enabled={!!config?.enabled}
+                source={
+                  config?.stored
+                    ? config.keys
+                      ? "billing"
+                      : "unreadable"
+                    : config?.keys
+                      ? "environment"
+                      : "empty"
+                }
+              />
+            </div>
             <aside className="min-w-0 self-start rounded-md border border-line bg-surface-2 px-5 text-sm text-body">
               <div className="space-y-2 py-5">
                 <h2 className="flex flex-wrap items-center gap-2 font-semibold text-ink-900">

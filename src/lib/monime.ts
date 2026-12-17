@@ -20,6 +20,31 @@ export const credentials = z
   })
   .refine((v) => (v.mode === "sandbox") === v.token.startsWith("mon_test_"));
 export type Credentials = z.infer<typeof credentials>;
+
+export function mergeCredentials(
+  mode: Mode,
+  fields: Omit<Credentials, "mode">,
+  saved: Credentials | null,
+) {
+  const previous = saved?.mode === mode ? saved : null;
+  const result = credentials.safeParse({
+    mode,
+    space: fields.space.trim() || previous?.space,
+    token: fields.token.trim() || previous?.token,
+    secret: fields.secret.trim() || previous?.secret,
+  });
+  if (result.success) return { keys: result.data };
+  const field = result.error.issues[0].path[0];
+  if (field === "space")
+    return { error: "Enter a Space ID starting with spc-." };
+  if (field === "secret") return { error: "Enter the webhook signing secret." };
+  return {
+    error:
+      mode === "sandbox"
+        ? "Enter a sandbox access token starting with mon_test_."
+        : "Enter a live Monime access token.",
+  };
+}
 export const checkoutId = z
   .string()
   .regex(/^(?:cos|sps)-[a-zA-Z0-9_-]+$/)

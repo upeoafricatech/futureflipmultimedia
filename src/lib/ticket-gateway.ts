@@ -6,6 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 import { openSecrets, sealSecrets } from "./billing";
 import {
   credentials,
+  mergeCredentials,
   requestSession,
   type Credentials,
   type Mode,
@@ -67,6 +68,7 @@ export const gateway = cache(async (mode: Mode) => {
         },
   );
   return {
+    stored: !!saved.data,
     enabled: !!config.data.enabled,
     keys: keys.success && keys.data.mode === mode ? keys.data : null,
   };
@@ -81,30 +83,43 @@ export async function saveGateway(
   const db = service(),
     id = "monime_" + mode;
   if (fields.space || fields.token || fields.secret) {
-    const parsed = credentials.safeParse({ mode, ...fields });
-    if (!parsed.success)
-      return "Enter all three credentials for the selected environment.";
+    // Never copy deployment secrets into owner-readable billing storage.
+    const parsed = mergeCredentials(
+      mode,
+      fields,
+      current.stored ? current.keys : null,
+    );
+    if (!parsed.keys) return parsed.error;
     const { count, error } = await db
       .from("event_passes")
       .select("id", { count: "exact", head: true })
       .eq("checkout_mode", mode)
       .eq("state", "pending");
     const held = await db.rpc("hosted_pending", { p_mode: mode });
-    if (error || count || held.error || held.data)
+    if (error || held.error)
+      return "Unable to check for pending payments. Please retry.";
+    if (count || held.data)
       return "Resolve pending checkouts before replacing credentials.";
-    const ciphertext = sealSecrets(parsed.data);
+    const ciphertext = sealSecrets(parsed.keys);
     if (!ciphertext) return "Encryption unavailable.";
-    const saved = await db.from("billing_secrets").upsert({
-      method_id: id,
-      ciphertext,
-      updated_at: new Date().toISOString(),
-    });
-    if (saved.error) return "Credentials could not be saved.";
+    const saved = await db
+      .from("billing_secrets")
+      .upsert({
+        method_id: id,
+        ciphertext,
+        updated_at: new Date().toISOString(),
+      })
+      .select("ciphertext")
+      .single();
+    if (saved.error || saved.data.ciphertext !== ciphertext)
+      return "Credentials could not be saved.";
   } else if (enabled && !current.keys) return "Enter credentials first.";
   const { error } = await db
     .from("billing_methods")
     .update({ enabled, updated_at: new Date().toISOString() })
-    .eq("id", id);
+    .eq("id", id)
+    .select("enabled")
+    .single();
   return error ? "Settings could not be saved." : null;
 }
 export const availableGateway = cache(async () => {
