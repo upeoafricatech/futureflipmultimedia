@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/console-supabase/client";
+import { changeStaffRole } from "@/app/console/(console)/team/actions";
 import { AdminBtn, inputClass } from "@/components/admin/ui";
 import { Modal } from "@/components/admin/studio/controls";
 
@@ -15,7 +15,7 @@ const ROLES = [
 
 export function RoleSelect({
   id,
-  value,
+  value: role,
   disabled,
   lastOwner,
   self,
@@ -27,27 +27,22 @@ export function RoleSelect({
   self?: boolean;
 }) {
   const router = useRouter();
-  const [role, setRole] = useState(value);
-  const [busy, setBusy] = useState(false);
+  const [busy, startTransition] = useTransition();
   const [err, setErr] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
 
-  async function apply(next: string) {
+  function apply(next: string) {
     setPending(null);
-    setBusy(true);
     setErr(null);
-    const prev = role;
-    setRole(next);
-    const { error } = await createClient()
-      .from("console_profiles")
-      .update({ role: next })
-      .eq("id", id);
-    setBusy(false);
-    if (error) {
-      setRole(prev);
-      return setErr(error.message);
-    }
-    router.refresh();
+    startTransition(async () => {
+      try {
+        setErr(await changeStaffRole({ id, previous: role, next }));
+      } catch {
+        setErr("Could not confirm access. Refresh Team before trying again.");
+      } finally {
+        router.refresh();
+      }
+    });
   }
 
   function onSelect(next: string) {
@@ -79,7 +74,16 @@ export function RoleSelect({
           </option>
         ))}
       </select>
-      {err ? <p className="mt-1 text-xs text-red-600">{err}</p> : null}
+      {busy && (
+        <p role="status" className="mt-1 text-xs text-body">
+          Saving role…
+        </p>
+      )}
+      {err ? (
+        <p role="alert" className="mt-1 text-xs text-red-600">
+          {err}
+        </p>
+      ) : null}
       <Modal
         open={pending !== null}
         onClose={() => setPending(null)}
