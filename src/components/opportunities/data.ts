@@ -14,19 +14,18 @@ export async function access(staff: boolean, path: string) {
   await requireUser("/dashboard/" + path);
   return createClient();
 }
-const awards = z.array(
-  z.object({
-    id: z.uuid(),
-    name: z.string(),
-    title: z.string(),
-    earned: z.string(),
-    issued: z.string().nullable(),
-    revoked: z.string().nullable(),
-    code: z.uuid().nullable(),
-  }),
-);
-export async function readAwards(staff: boolean) {
-  const db = await access(staff, "certificates");
-  const { data } = await db.rpc("completion_awards", { p_staff: staff });
+export const awardSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  title: z.string(),
+  earned: z.string(),
+  issued: z.string().nullable(),
+  revoked: z.string().nullable(),
+  code: z.uuid().nullable(),
+});
+const awards = z.array(awardSchema);
+export async function readAwards() {
+  const db = await access(false, "certificates");
+  const { data } = await db.rpc("completion_awards", { p_staff: false });
   return awards.safeParse(data).data;
 }

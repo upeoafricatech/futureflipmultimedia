@@ -1815,6 +1815,7 @@ export type Database = {
       correct_free_vote:{Args:{p_id:string;p_count:boolean};Returns:undefined}
       audition_action:{Args:{p_id:string;p_action:string;p_data:Json};Returns:undefined}
       completion_awards:{Args:{p_staff:boolean};Returns:Json}
+      certificate_register:{Args:{p_query?:string;p_status?:string;p_page?:number;p_id?:string};Returns:Json}
       manage_award:{Args:{p_id:string;p_issue:boolean};Returns:undefined}
       verify_award:{Args:{p_code:string};Returns:Json}
       claim_reminders:{Args:{p_email:boolean;p_push:boolean};Returns:Json}

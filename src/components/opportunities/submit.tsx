@@ -8,12 +8,14 @@ export function Submit({
   children,
   label,
   confirm,
+  variant,
 }: {
   action: string;
   id?: string;
   children?: React.ReactNode;
   label: string;
   confirm?: string;
+  variant?: "ghost" | "primary";
 }) {
   const [state, submit, busy] = useActionState(save, "");
   return (
@@ -30,7 +32,7 @@ export function Submit({
       <AdminBtn
         type="submit"
         pending={busy}
-        variant={confirm ? "danger" : "primary"}
+        variant={variant ?? (confirm ? "danger" : "primary")}
       >
         {label}
       </AdminBtn>

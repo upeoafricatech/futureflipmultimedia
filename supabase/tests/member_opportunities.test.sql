@@ -17,10 +17,16 @@ begin
  perform set_config('request.jwt.claim.sub',staff::text,true);
  begin perform public.manage_award(eid,true);raise exception 'premature';exception when raise_exception then if sqlerrm<>'Certificate unavailable' then raise;end if;end;
  update private.learning_records set earned_at=now() where enrollment_id=eid;
+ if public.certificate_register('ARTIST@example.org','pending',1,eid)#>>'{rows,0,name}' is distinct from 'Tester' then raise exception 'missing eligible learner';end if;
  perform public.manage_award(eid,true);
  select code into cert from public.certificates where id=eid;
+ if public.certificate_register(cert::text,'issued')#>>'{rows,0,code}' is distinct from cert::text then raise exception 'missing issued certificate';end if;
  if public.verify_award(cert) is null then raise exception 'missing certificate';end if;
  perform public.manage_award(eid,false);
+ if public.certificate_register('','revoked',1,eid)#>>'{counts,revoked}' is distinct from '1' then raise exception 'missing revoked certificate';end if;
+ perform set_config('request.jwt.claim.sub',m::text,true);
+ begin perform public.certificate_register();raise exception 'member read register';exception when insufficient_privilege then null;end;
+ perform set_config('request.jwt.claim.sub',staff::text,true);
  if public.verify_award(cert) is not null then raise exception 'revoked';end if;
  insert into public.audition_calls(id,show_slug,season_id,title,brief,deadline) values(r,'dance-plus',gen_random_uuid(),'Test','Test entry',now()+interval '1 day');
  perform set_config('request.jwt.claim.sub',m::text,true);
