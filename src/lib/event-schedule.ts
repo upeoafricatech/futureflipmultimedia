@@ -71,7 +71,7 @@ export const eventSchema = z
     const error = (message: string) =>
       ctx.addIssue({ code: "custom", message });
     if (v.ticket_tiers.some((t) => t.price > 0) && !v.ticket_methods.length)
-      error("Select a payment method");
+      error("Enable a payment method in Billing before adding paid tickets");
     if (
       v.ticket_tiers.some((t) => t.price > 0) &&
       v.ticket_methods.some((m) => m !== "Monime") &&

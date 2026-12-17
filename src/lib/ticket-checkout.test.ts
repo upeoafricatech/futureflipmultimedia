@@ -7,7 +7,7 @@ it("delegates wallet selection to hosted checkout for members and guests", () =>
   expect(ticketCheckoutMethods(mixed, true, false)).toEqual(mixed);
   expect(
     ticketCheckoutMethods(["Cash"], false, true, "Pay at the office"),
-  ).toEqual(["Cash"]);
+  ).toEqual(["Monime", "Cash"]);
 });
 
 it("requires instructions for manual payments and keeps demos separate", () => {

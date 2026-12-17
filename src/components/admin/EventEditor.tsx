@@ -40,21 +40,29 @@ import {
 } from "@/lib/event-schedule";
 import { Admission } from "./events/Admission";
 import type { Offline } from "@/lib/offline";
-import { tiers } from "@/lib/tickets";
+import { tiers, ticketCheckoutMethods } from "@/lib/tickets";
 const STEPS = ["Details", "Schedule", "Tickets", "Lineup", "Publish"];
 export function EventEditor({
   initial,
   offline,
+  online,
 }: {
   initial?: Event;
   offline: Offline;
+  online: boolean;
 }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [items, setItems] = useState(() => tiers(initial?.ticket_tiers));
-  const [methods, setMethods] = useState(initial?.ticket_methods ?? []);
-  const globalMethods = offline === null ? null : Object.keys(offline);
-  const [note, setNote] = useState(initial?.ticket_instructions ?? "");
+  const methods = initial?.ticket_methods ?? [];
+  const note = initial?.ticket_instructions ?? "";
+  const globalMethods = ticketCheckoutMethods(
+    methods,
+    !!initial?.ticket_demo,
+    online,
+    note,
+    offline,
+  );
   const [title, setTitle] = useState(initial?.title ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
   const [category, setCategory] = useState(initial?.category ?? "");
@@ -146,14 +154,12 @@ export function EventEditor({
       starts_at: start,
       ends_at: end,
       registration_closes_at: undated ? null : fromFreetownInput(regCloses),
-      ticket_methods: items.some((t) => t.price > 0)
-        ? globalMethods && !initial?.ticket_demo
-          ? [...methods.filter((m) => m === "Monime"), ...globalMethods]
-          : methods
-        : [],
+      ticket_methods: items.some((t) => t.price > 0) ? globalMethods : [],
       ticket_tiers: items,
       ticket_instructions: items.some((t) => t.price > 0)
-        ? globalMethods?.length && !initial?.ticket_demo
+        ? offline !== null &&
+          globalMethods.some((m) => m !== "Monime") &&
+          !initial?.ticket_demo
           ? "See payment instructions at checkout."
           : note
         : "",
@@ -349,10 +355,6 @@ export function EventEditor({
               globalMethods={globalMethods}
               items={items}
               onChange={setItems}
-              note={note}
-              methods={methods}
-              setMethods={setMethods}
-              setNote={setNote}
               demo={!!initial?.ticket_demo}
             />
           )}

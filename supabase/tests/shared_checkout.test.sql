@@ -1,4 +1,5 @@
 begin;
+update public.billing_methods set enabled=true where id='monime_sandbox';
 create extension if not exists pgtap;
 select plan(6);
 select ok((select relrowsecurity from pg_class where oid='private.hosted_checkouts'::regclass)
@@ -14,7 +15,7 @@ insert into public.enrollments(id,class_id,member_id,email,member_name,amount,cu
 values ('bf140000-0000-4000-8000-000000000005','bf140000-0000-4000-8000-000000000004','bf140000-0000-4000-8000-000000000003','learner@example.org','Test',15,'SLE','pending');
 insert into public.events(id,title,slug,starts_at,published_at,ticket_tiers,ticket_methods,ticket_demo)
 values ('40000000-0000-4000-8000-000000001450','Test','hosted-qa',now()+interval '1 day',now(),
- '[{"id":"40000000-0000-4000-8000-000000001455","name":"VIP","limit":2,"price":50}]',array['Monime'],false);
+ '[{"id":"40000000-0000-4000-8000-000000001455","name":"VIP","limit":2,"price":50}]',array['Cash'],false);
 do $$ declare req jsonb:='{"id":"40000000-0000-4000-8000-000000001451","email":"Guest@example.org","code":"digest","session":"token"}';
 begin perform public.guest_access('request',req);perform public.guest_access('verify',req);end $$;
 insert into public.contestants(id,show_slug,season_id,stage_name,act_type,bio,photo_src,photo_alt,consent,published)

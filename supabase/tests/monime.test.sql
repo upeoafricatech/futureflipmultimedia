@@ -1,4 +1,6 @@
 begin;
+set local futureflip.isolated_sandbox='on';
+update public.billing_methods set enabled=true where id='monime_sandbox';
 -- Transaction-local grant isolates the original business rules. verified_forms tests real API permissions.
 grant execute on function public.book_event_pass(uuid,uuid,numeric,text,text) to authenticated;
 create extension if not exists pgtap;

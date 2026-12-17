@@ -1,27 +1,17 @@
 "use client";
-import { PaymentMethod } from "@/components/billing/PaymentMethod";
 import { Plus, Trash2 } from "lucide-react";
 import { AdminBtn, Field, Panel, inputClass } from "@/components/admin/ui";
 import { toFreetownInput, fromFreetownInput } from "./time";
 import type { Tier } from "@/lib/tickets";
-import { paymentMethods } from "@/lib/tickets";
 export function Admission({
   globalMethods,
   items,
   onChange,
-  note,
-  methods,
-  setMethods,
-  setNote,
   demo,
 }: {
-  globalMethods: string[] | null;
+  globalMethods: string[];
   items: Tier[];
   onChange: (items: Tier[]) => void;
-  methods: string[];
-  setMethods: (m: string[]) => void;
-  note: string;
-  setNote: (s: string) => void;
   demo: boolean;
 }) {
   function add(name: string) {
@@ -153,57 +143,21 @@ export function Admission({
             ))}
         </div>
         {items.some((t) => t.price > 0) && !demo && (
-          <>
-            <fieldset>
-              <legend className="mb-2 text-sm font-semibold">
-                Accepted payment methods
-              </legend>
-              <div className="flex flex-wrap gap-4">
-                {paymentMethods
-                  .filter((m) => globalMethods === null || m === "Monime")
-                  .map((m) => (
-                    <label key={m} className="flex items-center gap-2 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={methods.includes(m)}
-                        onChange={(e) =>
-                          setMethods(
-                            e.target.checked
-                              ? [...methods, m]
-                              : methods.filter((v) => v !== m),
-                          )
-                        }
-                      />
-                      <PaymentMethod method={m} />
-                    </label>
-                  ))}
-              </div>
-            </fieldset>
-            {globalMethods !== null ? (
-              <p className="text-xs text-body">
-                Offline methods from Billing:{" "}
-                {globalMethods.join(", ") || "None enabled"}
-              </p>
-            ) : (
-              methods.includes("Monime") && (
-                <p className="text-xs text-body">
-                  Monime handles payment selection and confirmation. Other
-                  methods are read-only while Monime is selected. Configure
-                  checkout in Billing.
-                </p>
-              )
-            )}
-            {globalMethods === null && methods.some((m) => m !== "Monime") && (
-              <Field label="Manual payment instructions and reference">
-                <textarea
-                  className={inputClass}
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  maxLength={600}
-                />
-              </Field>
-            )}
-          </>
+          <div className="text-sm text-body">
+            Payment methods for paid tickets are managed in{" "}
+            <a
+              className="font-semibold text-brand-700 underline"
+              href="/console/billing"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Billing
+            </a>
+            .
+            <p className="mt-1 text-xs">
+              At checkout · {globalMethods.join(", ") || "None enabled"}
+            </p>
+          </div>
         )}
       </div>
     </Panel>

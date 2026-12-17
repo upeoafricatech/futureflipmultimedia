@@ -29,7 +29,10 @@ export function paymentMode(): Mode {
   return process.env.MONIME_MODE === "live" ? "live" : "sandbox";
 }
 export function accountOrigin() {
-  const value = process.env.MONIME_ACCOUNT_ORIGIN || "";
+  const host = process.env.NEXT_PUBLIC_ACCOUNT_HOST?.trim();
+  const value =
+    process.env.MONIME_ACCOUNT_ORIGIN?.trim() ||
+    (host && /^[a-z0-9.-]+$/i.test(host) ? "https://" + host : "");
   try {
     const url = new URL(value);
     if (
@@ -122,12 +125,24 @@ export async function saveGateway(
     .single();
   return error ? "Settings could not be saved." : null;
 }
+// The checkout RPC enforces exactly one mode per database. An environment
+// default for the diagnostics tab must never override the owner's switch.
+export const checkoutEnvironment = cache(async (): Promise<Mode | null> => {
+  if (!process.env.SUPABASE_SECRET_KEY) return null;
+  const { data, error } = await service().rpc("hosted_enabled", {
+    p_mode: "live",
+  });
+  if (error || typeof data !== "boolean") return null;
+  if (data) return "live";
+  const sandbox = await service().rpc("hosted_enabled", { p_mode: "sandbox" });
+  return !sandbox.error && sandbox.data === true ? "sandbox" : null;
+});
 export const availableGateway = cache(async () => {
-  const mode = paymentMode(),
-    g = await gateway(mode);
-  if (!g?.enabled || !g.keys || !accountOrigin()) return null;
-  const { data } = await service().rpc("hosted_enabled", { p_mode: mode });
-  return data === true ? g.keys : null;
+  if (!accountOrigin()) return null;
+  const mode = await checkoutEnvironment();
+  if (!mode) return null;
+  const g = await gateway(mode);
+  return g?.enabled ? g.keys : null;
 });
 export async function checkoutMode(guest = false) {
   if (guest && !originFor(true)) return null;

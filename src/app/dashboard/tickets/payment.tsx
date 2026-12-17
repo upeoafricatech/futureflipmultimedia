@@ -10,35 +10,21 @@ import { refreshCheckout } from "./refresh";
 export function Payment({
   offline = null,
   methods,
-  selectedMethods = methods,
   preview,
   sandbox,
   instructions,
 }: {
   offline?: Offline;
   methods: string[];
-  selectedMethods?: string[];
   preview: boolean;
   sandbox: boolean;
   instructions: string;
 }) {
-  const visible =
-    offline === null
-      ? selectedMethods
-      : [
-          ...new Set([
-            ...selectedMethods.filter((m) => m === "Monime"),
-            ...methods,
-          ]),
-        ];
   const [selected, choose] = useState("");
   const chosen = methods.includes(selected) ? selected : methods[0];
   if (!methods.length)
     return (
       <>
-        {visible.length > 0 && (
-          <PaymentChoices methods={visible} enabled={methods} />
-        )}
         <p
           role="status"
           className="rounded-control bg-surface-2 p-4 text-sm text-body"
@@ -53,7 +39,7 @@ export function Payment({
   return (
     <>
       <PaymentChoices
-        methods={visible}
+        methods={methods}
         enabled={methods}
         chosen={chosen}
         choose={choose}

@@ -1,4 +1,5 @@
 begin;
+update public.billing_methods set enabled=true where id='monime_sandbox';
 create extension if not exists pgtap;
 select plan(8);
 set local futureflip.isolated_sandbox='on';

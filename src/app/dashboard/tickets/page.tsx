@@ -108,10 +108,7 @@ export default async function Tickets({
   const now = scheduleTime();
   const paid = tier && tier.price > 0;
   const offline = paid && !event?.ticket_demo ? await offlineOptions() : null;
-  const online =
-    paid && !event?.ticket_demo && event?.ticket_methods.includes("Monime")
-      ? await availableGateway()
-      : null;
+  const online = paid && !event?.ticket_demo ? await availableGateway() : null;
   const { data: stock, error: stockError } =
     event && !existing
       ? await db.rpc("ticket_availability", { p_event: event.id })
@@ -304,7 +301,6 @@ export default async function Tickets({
                         offline,
                       )}
                       offline={offline}
-                      selectedMethods={event.ticket_methods}
                       instructions={event.ticket_instructions}
                       preview={false}
                       sandbox={online?.mode === "sandbox"}

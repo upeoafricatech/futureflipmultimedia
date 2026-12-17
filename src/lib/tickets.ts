@@ -6,7 +6,7 @@ export const paymentMethods = [
   "Afrimoney",
   "Cash",
 ] as const;
-// Preview and manual-only events use the organiser's explicit selection.
+// Only demos and legacy offline instructions use the event selection.
 export function ticketCheckoutMethods(
   configured: string[],
   demo: boolean,
@@ -15,11 +15,11 @@ export function ticketCheckoutMethods(
   offline: Offline = null,
 ) {
   if (demo) return configured;
-  if (offline !== null)
-    return paymentOptions(available && configured.includes("Monime"), offline);
-  if (!configured.includes("Monime"))
-    return instructions?.trim() ? configured : [];
-  return available ? ["Monime"] : [];
+  if (offline !== null) return paymentOptions(available, offline);
+  const legacy = instructions?.trim()
+    ? configured.filter((m) => m !== "Monime")
+    : [];
+  return available ? ["Monime", ...legacy] : legacy;
 }
 export const ticketTiers = z
   .array(

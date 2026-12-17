@@ -22,7 +22,9 @@ it("applies owner settings to real events and leaves demos alone", () => {
     "Orange Money",
     "Cash",
   ]);
-  expect(ticketCheckoutMethods(["Cash"], false, true, "old", {})).toEqual([]);
+  expect(ticketCheckoutMethods(["Cash"], false, true, "old", {})).toEqual([
+    "Monime",
+  ]);
   expect(ticketCheckoutMethods(["Monime"], true, false, "", offline)).toEqual([
     "Monime",
   ]);

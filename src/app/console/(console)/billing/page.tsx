@@ -8,6 +8,7 @@ import { getStaff } from "@/lib/cms";
 import {
   accountOrigin,
   checkoutMode,
+  checkoutEnvironment,
   gateway,
   paymentMode,
 } from "@/lib/ticket-gateway";
@@ -28,11 +29,25 @@ export default async function BillingPage({
       </AdminPage>
     );
   const params = await searchParams;
-  const active = paymentMode();
-  const mode = modes.catch(active).parse(params.mode);
+  const active = await checkoutEnvironment();
+  const mode = modes.catch(active ?? paymentMode()).parse(params.mode);
   const [cards, config] = await Promise.all([billingCards(), gateway(mode)]);
   const origin = accountOrigin();
-  const ready = mode === active && (await checkoutMode()) === mode;
+  const blocked = !config
+    ? "Cannot read Billing settings."
+    : !config.enabled
+      ? "Enable checkout and save to offer Monime."
+      : !config.keys
+        ? "Save valid credentials for this environment."
+        : !active
+          ? "Could not verify the checkout environment."
+          : mode !== active
+            ? "This database accepts " + active + " payments only."
+            : !origin
+              ? "Set a valid HTTPS account origin for payment returns."
+              : null;
+  const ready = !blocked;
+  const guestReady = ready && (await checkoutMode(true)) === mode;
   const label = mode === "sandbox" ? "Sandbox" : "Live";
   return (
     <AdminPage title="Billing">
@@ -92,9 +107,15 @@ export default async function BillingPage({
                     ? "Test checkout requires an isolated sandbox database. Test tickets cannot be used for admission."
                     : "Verified payments issue tickets, count votes and unlock Masterclasses."}
                 </p>
-                {!config && (
-                  <p className="text-xs">Editing is currently unavailable.</p>
-                )}
+                {blocked ? (
+                  <p className="text-sm font-semibold text-brand-700">
+                    {blocked}
+                  </p>
+                ) : !guestReady ? (
+                  <p className="text-xs">
+                    Guest payments need a public HTTPS site URL.
+                  </p>
+                ) : null}
               </div>
               <Diagnostics mode={mode} />
               {origin && (

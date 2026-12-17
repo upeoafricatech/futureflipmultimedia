@@ -51,10 +51,7 @@ export async function GuestTicketCheckout({
     );
   const [stock, mode] = await Promise.all([
     createPublicClient().rpc("ticket_availability", { p_event: event.id }),
-    guest &&
-    tier.price > 0 &&
-    !event.ticket_demo &&
-    event.ticket_methods.includes("Monime")
+    guest && tier.price > 0 && !event.ticket_demo
       ? checkoutMode(true).catch(() => null)
       : null,
   ]);
@@ -160,7 +157,6 @@ export async function GuestTicketCheckout({
               sandbox={mode === "sandbox"}
               methods={methods}
               offline={offline}
-              selectedMethods={event.ticket_methods}
               instructions={event.ticket_instructions}
             />
           </>

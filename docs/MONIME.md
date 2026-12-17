@@ -6,7 +6,7 @@ Use a separate Supabase project and Monime test Space for staging. Never paste k
 
 ## Guest tickets and voting
 
-Monime checkout supports paid SLE tickets and votes for members and verified guests. Classes require a member with a reserved place. Event tiers require Monime in the event methods. Paid SLE ballots and enrolments offer hosted checkout when the owner enables the gateway. Other currencies retain manual reference options. Guest returns use NEXT_PUBLIC_SITE_URL and member returns use MONIME_ACCOUNT_ORIGIN. Both must be trusted HTTPS origins where the corresponding session is available.
+Monime checkout supports paid SLE tickets and votes for members and verified guests. Classes require a member with a reserved place. Billing controls all paid ticket tiers, including existing events. Enabled offline options remain available alongside Monime. Paid SLE ballots and enrolments offer hosted checkout when the owner enables the gateway. Other currencies retain manual reference options. Guest returns use NEXT_PUBLIC_SITE_URL and member returns use MONIME_ACCOUNT_ORIGIN. Both must be trusted HTTPS origins where the corresponding session is available.
 
 The server snapshots the product price and binds each attempt to one Monime session. A browser return never proves payment. A signed webhook or an owner-scoped status check retrieves the canonical session before fulfilment. Returning buyers can resume under My payments or Guest orders. If session creation fails before a redirect is bound, the buyer can retry the same order or abandon it. Once bound, only provider confirmation can release the order.
 
@@ -54,6 +54,6 @@ Run supabase/tests/shared_checkout.test.sql and supabase/tests/monime.test.sql i
 
 ## Live rollout
 
-Only after sandbox acceptance, configure the separate live Space, token and secret with the /api/webhooks/monime/live endpoint on the live account host. The Live tab stores credentials independently. Activation requires both the server setting MONIME_MODE=live and the owner enable switch. Disabling checkout stops new sessions while verified callbacks for existing payments can still settle. Never use production credentials in staging.
+Only after sandbox acceptance, configure the separate live Space, token and secret with the /api/webhooks/monime/live endpoint on the live account host. The Live tab stores credentials independently. The database selects live or isolated sandbox checkout. The matching Billing switch, readable credentials and an HTTPS return origin are required. MONIME_MODE is a diagnostics default only. When MONIME_ACCOUNT_ORIGIN is empty, the server uses HTTPS with NEXT_PUBLIC_ACCOUNT_HOST. Guest returns require an HTTPS NEXT_PUBLIC_SITE_URL. Disabling checkout stops new sessions while verified callbacks for existing payments can still settle. Never use production credentials in staging.
 
 [Monime checkout](https://docs.monime.io/docs/developer-resources/guides/checkout-session/overview) · [Webhook setup](https://docs.monime.io/docs/developer-resources/guides/webhook/getting-started)

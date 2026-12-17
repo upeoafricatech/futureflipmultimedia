@@ -87,7 +87,6 @@ export function Booking({
   price,
   methods,
   offline,
-  selectedMethods,
   instructions,
   sandbox,
   demo,
@@ -97,7 +96,6 @@ export function Booking({
   price: number;
   methods: string[];
   offline: Offline;
-  selectedMethods: string[];
   instructions: string;
   sandbox: boolean;
   demo: boolean;
@@ -146,7 +144,6 @@ export function Booking({
           <Payment
             offline={offline}
             methods={methods}
-            selectedMethods={selectedMethods}
             instructions={instructions}
             sandbox={sandbox}
             preview={demo}
