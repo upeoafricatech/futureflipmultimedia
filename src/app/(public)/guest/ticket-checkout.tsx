@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BadgeCheck, CalendarDays, MapPin, Ticket } from "lucide-react";
 import { getEvent, scheduleTime } from "@/lib/events";
 import { createPublicClient } from "@/lib/console-supabase/server";
-import { checkoutMode } from "@/lib/ticket-gateway";
+import { checkoutOptions } from "@/lib/ticket-gateway";
 import {
   availability,
   ticketCheckoutMethods,
@@ -52,7 +52,7 @@ export async function GuestTicketCheckout({
   const [stock, mode] = await Promise.all([
     createPublicClient().rpc("ticket_availability", { p_event: event.id }),
     guest && tier.price > 0 && !event.ticket_demo
-      ? checkoutMode(true).catch(() => null)
+      ? checkoutOptions(true).catch(() => null)
       : null,
   ]);
   const offline =
@@ -62,7 +62,7 @@ export async function GuestTicketCheckout({
   const methods = ticketCheckoutMethods(
     event.ticket_methods,
     event.ticket_demo,
-    !!mode,
+    mode,
     event.ticket_instructions,
     offline,
   );
@@ -154,7 +154,7 @@ export async function GuestTicketCheckout({
               tier={tier.id}
               price={tier.price}
               demo={event.ticket_demo}
-              sandbox={mode === "sandbox"}
+              sandbox={mode?.mode === "sandbox"}
               methods={methods}
               offline={offline}
               instructions={event.ticket_instructions}

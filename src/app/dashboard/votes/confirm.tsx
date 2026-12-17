@@ -7,7 +7,7 @@ import { Thumb } from "@/components/admin/studio/Thumb";
 import { feeLabel, sessionTime } from "@/lib/programmes";
 import { CheckoutChoices } from "@/components/billing/CheckoutChoices";
 import { launchCheckout } from "@/components/billing/hosted-actions";
-import type { Mode } from "@/lib/monime";
+import { hosted, gatewayName, type Gateways } from "@/lib/offline";
 
 import { type Round } from "@/lib/voting";
 import { guestVote } from "@/app/(public)/guest/actions";
@@ -22,12 +22,12 @@ export function Confirmation({
 }: {
   guest?: boolean;
   offline: Offline;
-  mode: Mode | null;
+  mode: Gateways | null;
   round: Round;
   choice: Round["choices"][number];
 }) {
   const [manual, choose] = useState("");
-  const options = paymentOptions(!!mode, offline, r.currency !== "SLE");
+  const options = paymentOptions(mode, offline, r.currency !== "SLE");
   const chosen = options.includes(manual) ? manual : (options[0] ?? "");
   const [error, message] = useState("");
   const [busy, start] = useTransition();
@@ -50,8 +50,9 @@ export function Confirmation({
         const f = new FormData(e.currentTarget);
         start(async () => {
           try {
-            if (chosen === "Monime" && r.fee > 0) {
+            if (hosted(chosen) && r.fee > 0) {
               const res = await launchCheckout({
+                provider: chosen,
                 kind: "vote",
                 target: r.id,
                 pick: c.id,
@@ -90,7 +91,7 @@ export function Confirmation({
         <CheckoutChoices
           options={options}
           offline={offline}
-          mode={mode}
+          mode={mode?.mode ?? null}
           chosen={chosen}
           choose={choose}
           instructions={r.instructions}
@@ -110,8 +111,8 @@ export function Confirmation({
         </p>
       )}
       <AdminBtn pending={busy} type="submit" className="h-11">
-        {chosen === "Monime" && r.fee > 0
-          ? "Continue to Monime"
+        {hosted(chosen) && r.fee > 0
+          ? "Continue to " + gatewayName(chosen)
           : r.fee
             ? "Submit paid vote"
             : "Confirm vote"}

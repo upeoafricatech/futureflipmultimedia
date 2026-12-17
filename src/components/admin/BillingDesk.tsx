@@ -16,11 +16,6 @@ import { saveBilling } from "@/app/console/(console)/billing/actions";
 import type { BillingCard, BillingMethodId } from "@/lib/billing";
 
 const COPY: Record<BillingMethodId, { title: string; blurb: string }> = {
-  paypal: {
-    title: "PayPal",
-    blurb:
-      "PayPal Checkout. The secret stays on the server and is never shown again.",
-  },
   bank: {
     title: "Bank transfer",
     blurb: "Account details on the invoice and in the email. No API key.",
@@ -37,11 +32,10 @@ export function BillingDesk({ cards }: { cards: BillingCard[] }) {
   function save(form: FormData, enabled: boolean) {
     if (!current) return;
     const publicConfig: Record<string, string> = {};
-    const secrets: Record<string, string> = {};
+
     form.forEach((value, key) => {
       if (typeof value !== "string") return;
-      if (key.startsWith("secret.")) secrets[key.slice(7)] = value;
-      else if (key !== "enabled") publicConfig[key] = value;
+      if (key !== "enabled") publicConfig[key] = value;
     });
     setError(null);
     start(async () => {
@@ -49,7 +43,7 @@ export function BillingDesk({ cards }: { cards: BillingCard[] }) {
         id: current.id,
         enabled,
         publicConfig,
-        secrets,
+        secrets: {},
       });
       if (!result.ok) {
         setError(result.error);
@@ -111,45 +105,7 @@ export function BillingDesk({ cards }: { cards: BillingCard[] }) {
               save(form, form.get("enabled") === "on");
             }}
           >
-            <p className="text-sm text-body">
-              {COPY[current.id].blurb} Leave a secret blank to keep the one
-              already saved.
-            </p>
-            {current.id === "paypal" ? (
-              <>
-                <Field label="Mode">
-                  <select
-                    className={inputClass}
-                    name="mode"
-                    defaultValue={current.publicConfig.mode || "sandbox"}
-                  >
-                    <option value="sandbox">Sandbox</option>
-                    <option value="live">Live</option>
-                  </select>
-                </Field>
-                <Field label="Client ID">
-                  <input
-                    className={inputClass}
-                    name="client_id"
-                    defaultValue={current.publicConfig.client_id || ""}
-                    autoComplete="off"
-                  />
-                </Field>
-                <Field label="Secret">
-                  <input
-                    className={inputClass}
-                    name="secret.secret"
-                    type="password"
-                    autoComplete="new-password"
-                    placeholder={
-                      current.configured
-                        ? "Saved. Leave blank to keep it."
-                        : "PayPal secret"
-                    }
-                  />
-                </Field>
-              </>
-            ) : null}
+            <p className="text-sm text-body">{COPY[current.id].blurb}</p>
             {current.id === "bank" ? (
               <>
                 <Field label="Bank name">

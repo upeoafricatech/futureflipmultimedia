@@ -72,7 +72,7 @@ export function OperationButton({
               address.
             </>
           ) : (
-            "This checks the original session with Monime. A verified payment can issue a ticket, count a vote or unlock a class. The buyer will not be charged again."
+            "This checks the original session with the provider. A verified payment can issue a ticket, count a vote or unlock a class. The buyer will not be charged again."
           )}
         </p>
       </Modal>

@@ -49,6 +49,10 @@ export const checkoutId = z
   .string()
   .regex(/^(?:scs|cos|sps)-[a-zA-Z0-9_-]+$/)
   .max(128);
+export const hostedId = z.union([
+  checkoutId,
+  z.string().regex(/^om-[a-f0-9-]{36}$/),
+]);
 export const notification = z.object({
   event: z.object({ id: z.string().min(1).max(150), name: z.string() }),
   object: z.object({ type: z.string(), id: z.string() }),

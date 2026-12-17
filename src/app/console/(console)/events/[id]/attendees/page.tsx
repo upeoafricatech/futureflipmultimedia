@@ -67,13 +67,17 @@ export default async function AttendeesPage({
         capacity={e.capacity}
         stock={tiers(e.ticket_tiers).map((t) => ({
           name: t.name,
-          left: Math.max(
-            0,
-            t.limit -
-              Number(
-                inventory.data.find((i) => i.tier_id === t.id)?.reserved ?? 0,
-              ),
-          ),
+          left:
+            t.limit === null
+              ? null
+              : Math.max(
+                  0,
+                  t.limit -
+                    Number(
+                      inventory.data.find((i) => i.tier_id === t.id)
+                        ?.reserved ?? 0,
+                    ),
+                ),
           limit: t.limit,
         }))}
         rows={z.array(attendee).parse(roster.data)}

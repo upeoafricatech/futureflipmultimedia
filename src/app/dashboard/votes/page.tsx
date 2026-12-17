@@ -6,7 +6,7 @@ import { phase, shows } from "@/lib/voting";
 import { support, voteLabel } from "@/lib/vote-activity";
 import { feeLabel, sessionTime } from "@/lib/programmes";
 import { amount } from "@/lib/customer-payments";
-import { checkoutMode } from "@/lib/ticket-gateway";
+import { checkoutOptions } from "@/lib/ticket-gateway";
 import { AdminPage, AdminBtn, inputClass } from "@/components/admin/ui";
 import { VoteRoster } from "@/components/public/vote/vote-roster";
 import { Thumb } from "@/components/admin/studio/Thumb";
@@ -138,7 +138,7 @@ export default async function VoteHistory({
                     offline={await offlineOptions()}
                     mode={
                       r.fee > 0 && r.currency === "SLE"
-                        ? await checkoutMode()
+                        ? await checkoutOptions()
                         : null
                     }
                     key={r.id + choice.id}

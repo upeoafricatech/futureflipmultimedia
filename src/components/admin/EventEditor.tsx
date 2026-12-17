@@ -40,7 +40,7 @@ import {
 } from "@/lib/event-schedule";
 import { Admission } from "./events/Admission";
 import type { Offline } from "@/lib/offline";
-import { tiers, ticketCheckoutMethods } from "@/lib/tickets";
+import { ticketTiers, tiers, ticketCheckoutMethods } from "@/lib/tickets";
 const STEPS = ["Details", "Schedule", "Tickets", "Lineup", "Publish"];
 export function EventEditor({
   initial,
@@ -49,7 +49,7 @@ export function EventEditor({
 }: {
   initial?: Event;
   offline: Offline;
-  online: boolean;
+  online: import("@/lib/offline").Online;
 }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
@@ -113,6 +113,22 @@ export function EventEditor({
   const [busy, setBusy] = useState(false);
   const start = undated ? null : fromFreetownInput(startsAt),
     end = undated ? null : fromFreetownInput(endsAt);
+  function ticketsValid() {
+    const parsed = ticketTiers.safeParse(items);
+    if (parsed.success) return true;
+    const issue = parsed.error.issues[0];
+    const tier = items[Number(issue.path[0])];
+    setStep(2);
+    setError(
+      (tier?.name ? tier.name + " · " : "") +
+        (issue.path.includes("limit")
+          ? "Enter a whole ticket quantity between 1 and 1,000,000"
+          : issue.path.includes("price")
+            ? "Enter a price in SLE or zero for free entry"
+            : issue.message),
+    );
+    return false;
+  }
   function go(next: number) {
     setError("");
     if (next > step && (!title.trim() || !slug)) {
@@ -130,6 +146,7 @@ export function EventEditor({
       setError("Check the start and end times");
       return;
     }
+    if (next > 2 && !undated && !ticketsValid()) return;
     setStep(next);
     window.scrollTo(0, 0);
   }
@@ -139,6 +156,7 @@ export function EventEditor({
       setError("Set a start time or choose Date to be announced");
       return;
     }
+    if (!undated && !ticketsValid()) return;
     const parsed = eventSchema.safeParse({
       title,
       slug,
@@ -158,7 +176,7 @@ export function EventEditor({
       ticket_tiers: items,
       ticket_instructions: items.some((t) => t.price > 0)
         ? offline !== null &&
-          globalMethods.some((m) => m !== "Monime") &&
+          globalMethods.some((m) => m !== "Monime" && m !== "Orange Web") &&
           !initial?.ticket_demo
           ? "See payment instructions at checkout."
           : note

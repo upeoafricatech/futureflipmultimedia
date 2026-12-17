@@ -67,3 +67,5 @@ Moving the web server to a VPS does not move the database, authentication or sto
 ## Payment configuration
 
 See [Monime configuration and tests](docs/MONIME.md) for environment variables, webhook registration and sandbox verification. Checkout defaults to sandbox mode. Never use live credentials in local development or staging.
+
+See [Orange Money merchant onboarding](docs/ORANGE-MONEY.md) for direct Sierra Leone Web Payment setup, callback URLs and ticket inventory rules. Direct checkout stays disabled until configured and enabled in Billing.

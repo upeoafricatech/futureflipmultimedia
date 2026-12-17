@@ -56,7 +56,7 @@ export function AttendeesTable({
   eventTitle: string;
   slug: string;
   capacity: number | null;
-  stock: { name: string; left: number; limit: number }[];
+  stock: { name: string; left: number | null; limit: number | null }[];
   rows: Attendee[];
   closed: boolean;
   initial?: string;
@@ -189,7 +189,10 @@ export function AttendeesTable({
               key={t.name}
               className="rounded-md bg-brand-50 px-3 py-2 text-sm text-brand-700"
             >
-              {t.name} · {t.left} of {t.limit} left
+              {t.name} ·{" "}
+              {t.limit === null
+                ? "Unlimited"
+                : t.left + " of " + t.limit + " left"}
             </span>
           ))}
         </div>

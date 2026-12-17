@@ -74,7 +74,7 @@ export const eventSchema = z
       error("Enable a payment method in Billing before adding paid tickets");
     if (
       v.ticket_tiers.some((t) => t.price > 0) &&
-      v.ticket_methods.some((m) => m !== "Monime") &&
+      v.ticket_methods.some((m) => m !== "Monime" && m !== "Orange Web") &&
       !v.ticket_instructions
     )
       error("Add payment instructions for paid tickets");

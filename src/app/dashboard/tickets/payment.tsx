@@ -45,15 +45,18 @@ export function Payment({
         choose={choose}
       />
       {!preview &&
-        (chosen === "Monime" ? (
+        (chosen === "Monime" || chosen === "Orange Web" ? (
           <>
             <p className="text-sm text-body">
               {sandbox
                 ? "Sandbox checkout. Test payments produce preview tickets only."
-                : "Choose your wallet on Monime, then approve the payment on your phone. Your ticket will appear here after confirmation."}
+                : chosen === "Orange Web"
+                  ? "Complete payment on Orange Money. Your ticket appears after confirmation."
+                  : "Choose your wallet on Monime, then approve the payment on your phone. Your ticket will appear here after confirmation."}
             </p>
             <AdminBtn type="submit">
-              Continue to Monime <ArrowRight size={16} />
+              Continue to {chosen === "Orange Web" ? "Orange Money" : "Monime"}{" "}
+              <ArrowRight size={16} />
             </AdminBtn>
           </>
         ) : (
@@ -105,7 +108,7 @@ export function Checking({ id }: { id: string }) {
   return (
     <p role="status" className="text-sm text-body">
       {waiting
-        ? "Checking payment with Monime…"
+        ? "Checking payment with the provider…"
         : "Payment is still pending. If you already paid, check your tickets again shortly."}
     </p>
   );

@@ -1,7 +1,14 @@
-import { paymentOptions, type Offline } from "./offline";
+import {
+  hosted,
+  onlineMethods,
+  type Online,
+  paymentOptions,
+  type Offline,
+} from "./offline";
 import { z } from "zod";
 export const paymentMethods = [
   "Monime",
+  "Orange Web",
   "Orange Money",
   "Afrimoney",
   "Cash",
@@ -10,16 +17,16 @@ export const paymentMethods = [
 export function ticketCheckoutMethods(
   configured: string[],
   demo: boolean,
-  available: boolean,
+  available: Online,
   instructions?: string,
   offline: Offline = null,
 ) {
   if (demo) return configured;
   if (offline !== null) return paymentOptions(available, offline);
   const legacy = instructions?.trim()
-    ? configured.filter((m) => m !== "Monime")
+    ? configured.filter((m) => !hosted(m))
     : [];
-  return available ? ["Monime", ...legacy] : legacy;
+  return [...onlineMethods(available), ...legacy];
 }
 export const ticketTiers = z
   .array(
@@ -29,9 +36,13 @@ export const ticketTiers = z
         name: z.string().trim().min(1, "Name the ticket").max(50),
         description: z.string().trim().max(180),
         price: z.number().min(0).max(9999999).multipleOf(0.01),
-        limit: z.number().int().min(1).max(1000000),
+        limit: z.number().int().min(1).max(1000000).nullable(),
         opens: z.iso.datetime().nullable(),
         closes: z.iso.datetime().nullable(),
+      })
+      .refine((t) => t.price === 0 || t.limit !== null, {
+        path: ["limit"],
+        message: "Paid tickets require a sales quantity",
       })
       .refine(
         (t) => !t.opens || !t.closes || t.opens < t.closes,
@@ -62,7 +73,7 @@ export function ticketPrice(amount: number) {
 export function availability(t: Tier, reserved: number, now: number) {
   if (t.closes && Date.parse(t.closes) <= now) return "Sales ended";
   if (t.opens && Date.parse(t.opens) > now) return "Coming soon";
-  if (reserved >= t.limit) return "Sold out";
+  if (t.limit !== null && reserved >= t.limit) return "Sold out";
   return null;
 }
 

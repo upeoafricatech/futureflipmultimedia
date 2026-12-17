@@ -1,4 +1,4 @@
-import { checkoutMode } from "@/lib/ticket-gateway";
+import { checkoutOptions } from "@/lib/ticket-gateway";
 import { offlineOptions } from "@/lib/offline-server";
 import { getStaff } from "@/lib/cms";
 import { notFound } from "next/navigation";
@@ -8,10 +8,13 @@ import { EventEditor } from "@/components/admin/EventEditor";
 export default async function NewEventPage() {
   const staff = await getStaff();
   if (!staff || staff.role === "sales") notFound();
-  const [offline, mode] = await Promise.all([offlineOptions(), checkoutMode()]);
+  const [offline, mode] = await Promise.all([
+    offlineOptions(),
+    checkoutOptions(),
+  ]);
   return (
     <AdminPage title="New event">
-      <EventEditor offline={offline} online={!!mode} />
+      <EventEditor offline={offline} online={mode} />
     </AdminPage>
   );
 }

@@ -4,7 +4,7 @@ import { Celebration } from "@/app/dashboard/classes/celebration";
 import { ShareRound } from "@/app/dashboard/votes/confirm";
 import { TicketTools } from "@/app/dashboard/tickets/tools";
 import { GuestTicketCheckout } from "./ticket-checkout";
-import { checkoutMode } from "@/lib/ticket-gateway";
+import { checkoutOptions } from "@/lib/ticket-gateway";
 import { HostedPanel } from "@/components/billing/HostedPanel";
 import { PaymentPanel } from "@/components/billing/PaymentPanel";
 import Link from "next/link";
@@ -85,7 +85,7 @@ export default async function Guest({
     );
   const recovery = !q.round && !q.order && !q.checkout;
   const token = h ? await sessionDigest() : null;
-  const mode = h && q.round ? await checkoutMode(true) : null;
+  const mode = h && q.round ? await checkoutOptions(true) : null;
   const rounds = q.round || h?.votes.length ? await publicRounds() : null;
   const round = rounds?.find((r) => r.id === q.round);
   const vote = h?.votes.find((v) => v.round === q.round);

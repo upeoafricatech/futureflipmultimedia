@@ -7,30 +7,19 @@ import { getStaff } from "@/lib/cms";
 import { saveBillingMethod } from "@/lib/billing";
 
 const field = z.string().trim().max(200);
-const billing = z.discriminatedUnion("id", [
-  z.strictObject({
-    id: z.literal("paypal"),
-    enabled: z.boolean(),
-    publicConfig: z.strictObject({
-      mode: z.enum(["sandbox", "live"]),
-      client_id: field,
-    }),
-    secrets: z.strictObject({ secret: z.string().trim().max(4096).optional() }),
+const billing = z.strictObject({
+  id: z.literal("bank"),
+  enabled: z.boolean(),
+  publicConfig: z.strictObject({
+    bank_name: field,
+    account_name: field,
+    account_number: field,
+    branch: field,
+    swift: field,
+    note: z.string().trim().max(1000),
   }),
-  z.strictObject({
-    id: z.literal("bank"),
-    enabled: z.boolean(),
-    publicConfig: z.strictObject({
-      bank_name: field,
-      account_name: field,
-      account_number: field,
-      branch: field,
-      swift: field,
-      note: z.string().trim().max(1000),
-    }),
-    secrets: z.strictObject({}),
-  }),
-]);
+  secrets: z.strictObject({}),
+});
 
 export async function saveBilling(input: {
   id: string;

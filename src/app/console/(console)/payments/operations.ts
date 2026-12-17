@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getStaff } from "@/lib/cms";
 import { createClient } from "@/lib/console-supabase/server";
 import { formsService } from "@/lib/verified-forms";
-import { gateway, reconcile } from "@/lib/ticket-gateway";
+import { gateway, reconcile, reconcileOrange } from "@/lib/ticket-gateway";
 import { testGateway } from "@/lib/monime";
 import { sendHtml, escapeHtml } from "@/lib/notify";
 import { receiptPdf } from "@/lib/receipt";
@@ -15,7 +15,7 @@ const messages: Record<string, string> = {
   denied:
     "Monime denied access. Check the Space, token and checkout read permission.",
   unavailable:
-    "Monime could not be reached or returned an unexpected response.",
+    "The provider could not be reached or returned an unexpected response.",
   unconfigured: "Save valid credentials for this environment in Billing.",
   accepted: "Email accepted for delivery with the receipt attached.",
   pending: "Still awaiting payment. No changes made.",
@@ -78,6 +78,8 @@ export async function runOperation(raw: unknown) {
         });
         if (sent.id) result = "accepted";
       }
+    } else if (record.session?.startsWith("om-")) {
+      result = (await reconcileOrange(record.session.slice(3))) ?? "failed";
     } else if (record.mode) {
       const keys = (await gateway(record.mode))?.keys;
       if (!keys) result = "unconfigured";

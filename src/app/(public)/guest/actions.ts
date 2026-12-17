@@ -130,11 +130,15 @@ export async function book(_: string, form: FormData) {
   const parsed = order.safeParse(Object.fromEntries(form));
   if (!parsed.success) return "Check your details and payment reference.";
   const t = parsed.data;
-  if (t.method === "Monime" && t.demo === "false") {
+  if (
+    (t.method === "Monime" || t.method === "Orange Web") &&
+    t.demo === "false"
+  ) {
     const url = await beginHosted(
       { token },
       {
         kind: "ticket",
+        provider: t.method,
         target: t.event,
         tier: t.tier,
         price: t.price,

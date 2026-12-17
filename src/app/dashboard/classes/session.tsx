@@ -11,7 +11,7 @@ import {
 import { PaymentMethod } from "@/components/billing/PaymentMethod";
 import { CheckoutChoices } from "@/components/billing/CheckoutChoices";
 import { launchCheckout } from "@/components/billing/hosted-actions";
-import type { Mode } from "@/lib/monime";
+import { hosted, gatewayName, type Gateways } from "@/lib/offline";
 
 import { register } from "./actions";
 export function SessionCard({
@@ -22,11 +22,11 @@ export function SessionCard({
 }: {
   session: Session;
   offline: Offline;
-  mode: Mode | null;
+  mode: Gateways | null;
   entry?: Enrollment;
 }) {
   const [manual, choose] = useState("");
-  const options = paymentOptions(!!mode, offline, e?.currency !== "SLE");
+  const options = paymentOptions(mode, offline, e?.currency !== "SLE");
   const chosen = options.includes(manual) ? manual : (options[0] ?? "");
   const [busy, start] = useTransition();
   const [error, message] = useState("");
@@ -72,12 +72,12 @@ export function SessionCard({
                   pending: "Awaiting payment",
                   waitlisted: "On the waitlist",
                   submitted:
-                    e.method === "Monime"
-                      ? "Awaiting Monime confirmation"
+                    e.method === "Monime" || e.method === "Orange Web"
+                      ? "Awaiting payment confirmation"
                       : "Payment under review",
                   confirmed: "Enrolment confirmed",
                   rejected:
-                    e.method === "Monime"
+                    e.method === "Monime" || e.method === "Orange Web"
                       ? "Checkout closed. Try again."
                       : "Reference rejected. Check and resubmit.",
                   refunded: "Payment refunded",
@@ -93,9 +93,12 @@ export function SessionCard({
           )}
           {c.status === "archived" ? <p>Session archived</p> : null}
 
-          {e.status === "submitted" && e.method === "Monime" && (
-            <AdminBtn href="/dashboard/payments">Check payment status</AdminBtn>
-          )}
+          {e.status === "submitted" &&
+            (e.method === "Monime" || e.method === "Orange Web") && (
+              <AdminBtn href="/dashboard/payments">
+                Check payment status
+              </AdminBtn>
+            )}
           {c.status !== "archived" &&
             ["pending", "rejected"].includes(e.status) &&
             (e.amount > 0 && !options.length ? (
@@ -108,10 +111,11 @@ export function SessionCard({
                   className="grid gap-3 text-sm"
                   onSubmit={(event) => {
                     event.preventDefault();
-                    if (chosen === "Monime") {
+                    if (hosted(chosen)) {
                       start(async () => {
                         try {
                           const res = await launchCheckout({
+                            provider: chosen,
                             kind: "class",
                             target: e.id,
                             price: e.amount,
@@ -135,14 +139,14 @@ export function SessionCard({
                   <CheckoutChoices
                     options={options}
                     offline={offline}
-                    mode={mode}
+                    mode={mode?.mode ?? null}
                     chosen={chosen}
                     choose={choose}
                     instructions={c.instructions ?? ""}
                   />
                   <AdminBtn pending={busy} type="submit" className="h-11">
-                    {chosen === "Monime"
-                      ? "Continue to Monime"
+                    {hosted(chosen)
+                      ? "Continue to " + gatewayName(chosen)
                       : "Submit for review"}
                   </AdminBtn>
                 </form>

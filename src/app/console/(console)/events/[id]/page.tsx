@@ -1,4 +1,4 @@
-import { checkoutMode } from "@/lib/ticket-gateway";
+import { checkoutOptions } from "@/lib/ticket-gateway";
 import { offlineOptions } from "@/lib/offline-server";
 import { notFound } from "next/navigation";
 import { getStaff } from "@/lib/cms";
@@ -22,7 +22,10 @@ export default async function EditEventPage({
     .is("deleted_at", null)
     .maybeSingle();
   if (!data) notFound();
-  const [offline, mode] = await Promise.all([offlineOptions(), checkoutMode()]);
+  const [offline, mode] = await Promise.all([
+    offlineOptions(),
+    checkoutOptions(),
+  ]);
   return (
     <AdminPage
       title={data.title}
@@ -32,7 +35,7 @@ export default async function EditEventPage({
         </AdminBtn>
       }
     >
-      <EventEditor offline={offline} online={!!mode} initial={data} />
+      <EventEditor offline={offline} online={mode} initial={data} />
     </AdminPage>
   );
 }

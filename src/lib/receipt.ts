@@ -20,7 +20,8 @@ export async function receiptPdf(row: Payment) {
     gold = rgb(245 / 255, 184 / 255, 46 / 255);
   const refund = row.status === "refunded";
   const title =
-    row.method === "Monime" && row.reference?.startsWith("TEST-")
+    (row.method === "Monime" || row.method === "Orange Web") &&
+    row.reference?.startsWith("TEST-")
       ? "Sandbox · No charge"
       : refund
         ? "Refund receipt"

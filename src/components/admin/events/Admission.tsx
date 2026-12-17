@@ -21,8 +21,8 @@ export function Admission({
         id: crypto.randomUUID(),
         name,
         description: "",
-        price: 0,
-        limit: 1,
+        price: name === "Free" ? 0 : Number.NaN,
+        limit: name === "Free" ? null : Number.NaN,
         opens: null,
         closes: null,
       },
@@ -76,25 +76,67 @@ export function Admission({
                   <Trash2 size={18} />
                 </button>
               </div>
-              <Field label="Price (SLE)">
+              <Field label="Price (SLE) *">
                 <input
                   type="number"
+                  required
                   min={0}
                   step="0.01"
                   className={inputClass}
                   value={Number.isFinite(t.price) ? t.price : ""}
-                  onChange={(e) => change({ price: e.target.valueAsNumber })}
+                  onChange={(e) =>
+                    change({
+                      price: e.target.valueAsNumber,
+                      limit:
+                        e.target.valueAsNumber !== 0 && t.limit === null
+                          ? Number.NaN
+                          : t.limit,
+                    })
+                  }
                 />
               </Field>
-              <Field label="Available tickets">
-                <input
-                  type="number"
-                  min={1}
-                  className={inputClass}
-                  value={t.limit || ""}
-                  onChange={(e) => change({ limit: e.target.valueAsNumber })}
-                />
-              </Field>
+              <div className="space-y-2">
+                {t.price === 0 && (
+                  <label className="flex items-center gap-2 text-sm font-semibold">
+                    <input
+                      type="checkbox"
+                      checked={t.limit === null}
+                      onChange={(e) =>
+                        change({ limit: e.target.checked ? null : Number.NaN })
+                      }
+                    />
+                    Unlimited free tickets
+                  </label>
+                )}
+                {t.limit !== null && (
+                  <Field
+                    label={
+                      t.price === 0
+                        ? "Free ticket quantity *"
+                        : "Expected sales (ticket limit) *"
+                    }
+                  >
+                    <input
+                      required
+                      type="number"
+                      min={1}
+                      step={1}
+                      max={1000000}
+                      placeholder="Enter quantity"
+                      className={inputClass}
+                      value={Number.isFinite(t.limit) ? t.limit : ""}
+                      onChange={(e) =>
+                        change({ limit: e.target.valueAsNumber })
+                      }
+                    />
+                  </Field>
+                )}
+                {t.limit === 1 && (
+                  <p className="text-xs text-body">
+                    Only one ticket can be reserved at this limit.
+                  </p>
+                )}
+              </div>
               <Field label="Sales open (optional)">
                 <input
                   type="datetime-local"
@@ -129,7 +171,14 @@ export function Admission({
           );
         })}
         <div className="flex flex-wrap gap-2">
-          {["Free", "Early bird", "Standard", "VIP", "Custom"]
+          {[
+            "Free",
+            "Early bird",
+            "General admission",
+            "Standard",
+            "VIP",
+            "Custom",
+          ]
             .filter((n) => !items.some((t) => t.name === n))
             .map((n) => (
               <AdminBtn

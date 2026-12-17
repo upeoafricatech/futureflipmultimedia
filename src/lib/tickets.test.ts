@@ -82,3 +82,13 @@ it("only labels online events as online without a venue", () => {
   expect(ticketVenue({ venue: null })).toBe("Venue to be announced");
   expect(ticketVenue({ venue: " Hall ", mode: "hybrid" })).toBe("Hall");
 });
+
+it("requires a separate sales quantity per paid tier and permits explicit unlimited free entry", () => {
+  const start = Date.parse(tier.opens);
+  for (const limit of [null, undefined, 0, 1.5, 1000001])
+    expect(ticketTiers.safeParse([{ ...tier, limit }]).success).toBe(false);
+  const [free] = ticketTiers.parse([{ ...tier, price: 0, limit: null }]);
+  expect(availability(free, 2000000, start)).toBeNull();
+  expect(availability({ ...tier, limit: 150 }, 1, start)).toBeNull();
+  expect(availability({ ...tier, limit: 150 }, 150, start)).toBe("Sold out");
+});

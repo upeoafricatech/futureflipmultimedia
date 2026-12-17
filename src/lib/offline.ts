@@ -16,13 +16,35 @@ export const publishedOptions = z.partialRecord(
 );
 export type Offline = z.infer<typeof publishedOptions> | null;
 
+export type Gateways = {
+  mode: "live" | "sandbox";
+  monime: boolean;
+  orange: boolean;
+};
+export type Online = boolean | Gateways | null;
+export function hosted(
+  method?: string | null,
+): method is "Monime" | "Orange Web" {
+  return method === "Monime" || method === "Orange Web";
+}
+export function gatewayName(method: string) {
+  return method === "Orange Web" ? "Orange Money" : method;
+}
+export function onlineMethods(online: Online) {
+  if (!online) return [];
+  if (online === true) return ["Monime"];
+  return [
+    ...(online.orange ? ["Orange Web"] : []),
+    ...(online.monime ? ["Monime"] : []),
+  ];
+}
 export function paymentOptions(
-  online: boolean,
+  online: Online,
   offline: Offline,
   legacy = false,
 ) {
   return [
-    ...(online ? ["Monime"] : []),
+    ...onlineMethods(online),
     ...methods.filter(
       (m) => offline?.[m] || (offline === null && legacy && !online),
     ),

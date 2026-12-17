@@ -33,8 +33,8 @@ export function voteLabel(v: { status: string; method?: string | null }) {
     case "counted":
       return "Vote counted";
     case "pending":
-      return v.method === "Monime"
-        ? "Awaiting Monime confirmation"
+      return v.method === "Monime" || v.method === "Orange Web"
+        ? "Awaiting payment confirmation"
         : "Payment under review";
     case "unfulfilled":
       return "Payment received · Vote not counted";
@@ -43,7 +43,7 @@ export function voteLabel(v: { status: string; method?: string | null }) {
     default:
       return !v.method
         ? "Vote excluded after review"
-        : v.method === "Monime"
+        : v.method === "Monime" || v.method === "Orange Web"
           ? "Checkout closed"
           : "Payment declined";
   }

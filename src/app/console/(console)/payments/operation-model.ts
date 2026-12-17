@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { modes, checkoutId } from "@/lib/monime";
+import { modes, hostedId } from "@/lib/monime";
 import { receiptCode } from "@/lib/customer-payments";
 export const operationInput = z.discriminatedUnion("action", [
   z.object({ action: z.literal("test"), target: modes }),
@@ -13,7 +13,7 @@ export const operationInput = z.discriminatedUnion("action", [
 export type OperationInput = z.infer<typeof operationInput>;
 export const job = z.object({
   id: z.uuid(),
-  session: checkoutId.nullable(),
+  session: hostedId.nullable(),
   email: z.string().nullable(),
   mode: modes.nullable(),
 });
@@ -21,7 +21,7 @@ const outcome = z.object({ stamp: z.string(), result: z.string() });
 const item = z.object({
   id: z.uuid(),
   created_at: z.string(),
-  session_id: checkoutId.nullable(),
+  session_id: hostedId.nullable(),
   code: receiptCode.nullable(),
   title: z.string().nullable(),
   state: z.string().nullable(),
@@ -47,7 +47,7 @@ export const operations = z.record(
   receiptCode,
   z.object({
     attempt: z.uuid().nullable(),
-    session: checkoutId.nullable(),
+    session: hostedId.nullable(),
     state: z.string().nullable(),
     mode: modes.nullable(),
     resolved: z.string().nullable(),

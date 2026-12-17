@@ -10,7 +10,7 @@ export const memberTickets = cache(async (memberId: string) => {
     db
       .from("event_passes")
       .select(
-        "id,checked_at,voided_at,holder,created_at,event_id,tier_id,tier_name,price_sle,checkout_mode,checkout_session,state,issued_at,demo,event_title,event_start,event_end,event_venue,event_cover,event_cancelled",
+        "id,checked_at,voided_at,holder,created_at,event_id,tier_id,tier_name,price_sle,payment_method,checkout_mode,checkout_session,state,issued_at,demo,event_title,event_start,event_end,event_venue,event_cover,event_cancelled",
       )
       .eq("member_id", memberId)
       .order("created_at", { ascending: false }),

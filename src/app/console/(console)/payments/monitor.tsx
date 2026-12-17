@@ -72,7 +72,7 @@ export function PaymentViews({
     >
       {[
         ["transactions", "Transactions"],
-        ["sessions", "Monime sessions"],
+        ["sessions", "Online sessions"],
         ["webhooks", "Webhooks"],
       ].map(([id, label]) => (
         <Link
@@ -168,7 +168,7 @@ export async function Monitor({
         <PaymentViews view={view} mode={mode} />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-semibold">
-            {hooks ? "Webhook history" : "Monime sessions"}
+            {hooks ? "Webhook history" : "Online sessions"}
           </h2>
           <nav
             aria-label="Environment"
@@ -285,7 +285,7 @@ export async function Monitor({
                     ? "No matching activity."
                     : hooks
                       ? "No signed checkout webhooks received in this environment yet."
-                      : "No Monime checkout sessions in this environment yet."}
+                      : "No online checkout sessions in this environment yet."}
                 </p>
               )}
               {info.rows.slice(0, 20).map((r) => {

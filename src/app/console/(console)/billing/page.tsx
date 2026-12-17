@@ -1,3 +1,4 @@
+import { OrangePanel } from "./orange";
 import { OfflinePanel } from "./offline";
 import { Diagnostics } from "../payments/monitor";
 import { PaymentMethod } from "@/components/billing/PaymentMethod";
@@ -19,7 +20,7 @@ import { ArrowUpRight, ShieldCheck, Webhook } from "lucide-react";
 export default async function BillingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ offline?: string; mode?: string }>;
+  searchParams: Promise<{ orange?: string; offline?: string; mode?: string }>;
 }) {
   const staff = await getStaff();
   if (staff?.role !== "owner")
@@ -52,6 +53,7 @@ export default async function BillingPage({
   return (
     <AdminPage title="Billing">
       <div className="space-y-7">
+        <OrangePanel result={params.orange} />
         <OfflinePanel result={params.offline} />
         <Panel
           title={<PaymentMethod method="Monime" label="Monime checkout" />}

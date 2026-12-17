@@ -211,8 +211,20 @@ export default async function Payments({
               defaultValue={f.method}
             >
               <option value="">All methods</option>
-              {["Orange Money", "Afrimoney", "Cash", "Monime"].map((m) => (
-                <option key={m}>{m}</option>
+              {[
+                "Orange Web",
+                "Orange Money",
+                "Afrimoney",
+                "Cash",
+                "Monime",
+              ].map((m) => (
+                <option key={m} value={m}>
+                  {m === "Orange Web"
+                    ? "Orange Money online"
+                    : m === "Orange Money"
+                      ? "Orange Money offline"
+                      : m}
+                </option>
               ))}
             </select>
           </label>

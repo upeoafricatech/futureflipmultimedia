@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { gateway, reconcile } from "@/lib/ticket-gateway";
+import { gateway, reconcile, reconcileOrange } from "@/lib/ticket-gateway";
 import { modes } from "@/lib/monime";
 export async function refreshCheckout(id: string) {
   const member = await requireUser("/dashboard/tickets");
@@ -17,6 +17,8 @@ export async function refreshCheckout(id: string) {
   if (!data) return false;
   if (data.state !== "pending") return true;
   if (!data.checkout_session) return false;
+  if (data.checkout_session.startsWith("om-"))
+    return (await reconcileOrange(id)) !== "pending";
   const g = await gateway(modes.parse(data.checkout_mode));
   if (!g?.keys) return false;
   return (await reconcile(g.keys, data.checkout_session)) !== "pending";

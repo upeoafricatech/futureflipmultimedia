@@ -10,6 +10,7 @@ import {
   historyFor,
   openAttempt,
   reconcile,
+  reconcileOrange,
   type Buyer,
 } from "@/lib/ticket-gateway";
 import { revalidatePath } from "next/cache";
@@ -25,6 +26,7 @@ async function identity(guest: boolean): Promise<Buyer> {
 }
 const order = z.discriminatedUnion("kind", [
   z.object({
+    provider: z.enum(["Monime", "Orange Web"]).optional(),
     kind: z.literal("vote"),
     target: z.uuid(),
     pick: z.uuid(),
@@ -33,6 +35,7 @@ const order = z.discriminatedUnion("kind", [
     guest: z.boolean(),
   }),
   z.object({
+    provider: z.enum(["Monime", "Orange Web"]).optional(),
     kind: z.literal("class"),
     target: z.uuid(),
     price: z.number().positive().multipleOf(0.01),
@@ -70,13 +73,18 @@ export async function checkHosted(raw: unknown) {
       if (data.resume) return { url: await openAttempt(h) };
       if (!h.session_id)
         return { error: "Checkout did not open. Resume to try again." };
-      const keys = (await gateway(h.mode))?.keys;
-      if (!keys) throw Error();
-      if ((await reconcile(keys, h.session_id)) === "pending")
-        return {
-          error:
-            "Payment is still pending. If you’ve paid, check again shortly.",
-        };
+      if (h.provider === "Orange Web") {
+        if ((await reconcileOrange(h.id)) === "pending")
+          return { error: "Payment is still pending." };
+      } else {
+        const keys = (await gateway(h.mode))?.keys;
+        if (!keys) throw Error();
+        if ((await reconcile(keys, h.session_id)) === "pending")
+          return {
+            error:
+              "Payment is still pending. If you’ve paid, check again shortly.",
+          };
+      }
     }
     revalidatePath(data.guest ? "/guest" : "/dashboard/payments");
     return { updated: true };

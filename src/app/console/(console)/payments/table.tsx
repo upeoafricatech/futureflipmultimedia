@@ -317,7 +317,10 @@ export function PaymentTable({
                         {owner && op?.attempt && (
                           <div className="space-y-2 rounded-control border border-line bg-paper p-3 text-sm">
                             <p className="font-semibold capitalize">
-                              Monime · {op.mode} · {op.state}
+                              {r.method === "Orange Web"
+                                ? "Orange Money"
+                                : "Monime"}{" "}
+                              · {op.mode} · {op.state}
                             </p>
                             <p className="select-all text-xs">
                               {op.session ?? "No provider session yet"}
@@ -362,7 +365,7 @@ export function PaymentTable({
                           {op?.history.map((a, i) => (
                             <li key={"op" + i}>
                               {stamp(a.created_at)} ·{" "}
-                              {a.actor_email ?? "Monime"} ·{" "}
+                              {a.actor_email ?? "Provider"} ·{" "}
                               {a.category === "check"
                                 ? "Status check"
                                 : a.category === "receipt"

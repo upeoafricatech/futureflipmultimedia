@@ -8,7 +8,7 @@ import {
 import { company } from "@/lib/content";
 import { createServiceClient } from "@/lib/console-supabase/server";
 
-export const BILLING_METHODS = ["paypal", "bank"] as const;
+export const BILLING_METHODS = ["bank"] as const;
 export type BillingMethodId = (typeof BILLING_METHODS)[number];
 
 export type BillingCard = {
@@ -30,7 +30,6 @@ type MethodRow = {
   enabled: boolean;
   public_config: Record<string, string> | null;
 };
-type SecretRow = { method_id: string; ciphertext: string };
 
 type Db = {
   from: (table: string) => {
@@ -56,12 +55,10 @@ interface Query extends PromiseLike<{
 }
 
 const LABELS: Record<BillingMethodId, string> = {
-  paypal: "PayPal",
   bank: "Bank transfer",
 };
 
 const COLORS: Record<BillingMethodId, string> = {
-  paypal: "#003087",
   bank: "#0b0e14",
 };
 
@@ -126,62 +123,25 @@ export function isBillingMethod(value: string): value is BillingMethodId {
   return (BILLING_METHODS as readonly string[]).includes(value);
 }
 
-export async function readSecrets(methodId: string) {
-  const client = await db();
-  if (!client) return null;
-  const { data } = await client
-    .from("billing_secrets")
-    .select("ciphertext")
-    .eq("method_id", methodId)
-    .maybeSingle();
-  const ciphertext =
-    typeof data?.ciphertext === "string" ? data.ciphertext : "";
-  return ciphertext ? openSecrets(ciphertext) : null;
-}
-
-async function methodRows() {
-  const client = await db();
-  if (!client)
-    return {
-      client: null,
-      rows: [] as MethodRow[],
-      secrets: new Set<string>(),
-    };
-  const [methods, secretRows] = await Promise.all([
-    client.from("billing_methods").select("id, enabled, public_config"),
-    client.from("billing_secrets").select("method_id"),
-  ]);
-  const rows = ((methods.data as MethodRow[] | null) ?? []).map((row) => ({
-    ...row,
-    public_config: asConfig(row.public_config),
-  }));
-  const secrets = new Set(
-    ((secretRows.data as SecretRow[] | null) ?? []).map((row) => row.method_id),
-  );
-  return { client, rows, secrets };
-}
-
-function configured(
-  id: BillingMethodId,
-  config: Record<string, string>,
-  secrets: Set<string>,
-) {
-  if (id === "paypal")
-    return secrets.has("paypal") && Boolean(config.client_id);
+function bankReady(config: Record<string, string>) {
   return Boolean(
     config.bank_name && config.account_name && config.account_number,
   );
 }
-
 export async function billingCards(): Promise<BillingCard[]> {
-  const { rows, secrets } = await methodRows();
+  const client = await db();
+  const result = await client
+    ?.from("billing_methods")
+    .select("id, enabled, public_config")
+    .in("id", [...BILLING_METHODS]);
+  const rows = (result?.data ?? []) as MethodRow[];
   return BILLING_METHODS.map((id) => {
     const row = rows.find((item) => item.id === id);
-    const publicConfig = row?.public_config ?? {};
+    const publicConfig = asConfig(row?.public_config);
     return {
       id,
       enabled: Boolean(row?.enabled),
-      configured: configured(id, publicConfig, secrets),
+      configured: bankReady(publicConfig),
       publicConfig,
     };
   });
@@ -194,7 +154,7 @@ export async function saveBillingMethod(input: {
   secrets: Record<string, string>;
 }) {
   const client = await db();
-  if (!client || !key())
+  if (!client)
     return {
       ok: false as const,
       error: "Billing storage is not configured on this server.",
@@ -204,33 +164,11 @@ export async function saveBillingMethod(input: {
     const clean = value.trim().slice(0, 240);
     if (clean) publicConfig[name] = clean;
   }
-  const secretId = input.id;
-  const existing =
-    input.id === "bank" ? {} : ((await readSecrets(secretId)) ?? {});
-  const nextSecrets = { ...existing };
-  for (const [name, value] of Object.entries(input.secrets)) {
-    const clean = value.trim().slice(0, 500);
-    if (clean) nextSecrets[name] = clean;
-  }
-  if (publicConfig.client_id) nextSecrets.client_id = publicConfig.client_id;
-  if (publicConfig.mode) nextSecrets.mode = publicConfig.mode;
-
-  const ready =
-    input.id === "bank"
-      ? Boolean(
-          publicConfig.bank_name &&
-          publicConfig.account_name &&
-          publicConfig.account_number,
-        )
-      : Boolean(publicConfig.client_id && nextSecrets.secret);
-  if (input.enabled && !ready) {
-    const error =
-      input.id === "bank"
-        ? "Add the bank name, account name, and account number."
-        : "Add the PayPal client ID and secret.";
-    return { ok: false as const, error };
-  }
-
+  if (input.enabled && !bankReady(publicConfig))
+    return {
+      ok: false as const,
+      error: "Add the bank name, account name, and account number.",
+    };
   const saved = await client.from("billing_methods").upsert(
     {
       id: input.id,
@@ -241,21 +179,6 @@ export async function saveBillingMethod(input: {
     { onConflict: "id" },
   );
   if (saved.error) return { ok: false as const, error: saved.error.message };
-  if (input.id !== "bank" && Object.keys(nextSecrets).length) {
-    const ciphertext = sealSecrets(nextSecrets);
-    if (!ciphertext)
-      return { ok: false as const, error: "Could not store the credentials." };
-    const hidden = await client.from("billing_secrets").upsert(
-      {
-        method_id: secretId,
-        ciphertext,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "method_id" },
-    );
-    if (hidden.error)
-      return { ok: false as const, error: hidden.error.message };
-  }
   return { ok: true as const };
 }
 
@@ -268,20 +191,12 @@ export async function invoicePayLinks(
   for (const card of cards) {
     if (!card.enabled || !card.configured) continue;
     const label = `Pay with ${LABELS[card.id]}`;
-    if (card.id === "paypal")
-      links.push({
-        id: card.id,
-        label,
-        url: `${origin}/api/invoice/${invoiceId}/paypal`,
-        color: COLORS.paypal,
-      });
-    else
-      links.push({
-        id: card.id,
-        label,
-        url: `${origin}/invoice/${invoiceId}?pay=${card.id}`,
-        color: COLORS[card.id],
-      });
+    links.push({
+      id: card.id,
+      label,
+      url: `${origin}/invoice/${invoiceId}?pay=${card.id}`,
+      color: COLORS[card.id],
+    });
   }
   return links;
 }

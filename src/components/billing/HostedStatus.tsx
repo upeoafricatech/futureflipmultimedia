@@ -17,6 +17,7 @@ export function HostedStatus({
 }) {
   const [message, set] = useState(""),
     [busy, start] = useTransition();
+  const provider = r.provider === "Orange Web" ? "Orange Money" : "Monime";
   const router = useRouter();
   const paid = r.state === "completed",
     waiting = r.state === "pending",
@@ -53,7 +54,8 @@ export function HostedStatus({
         });
         if (result.url?.endsWith("&delayed=1")) {
           set(
-            "Monime could not open. Try again with this order or contact support.",
+            provider +
+              " could not open. Try again with this order or contact support.",
           );
           return;
         }
@@ -88,7 +90,9 @@ export function HostedStatus({
         )}
         <div>
           <p className="text-xs font-semibold text-brand-700">
-            {r.mode === "sandbox" ? "Monime sandbox · No charge" : "Monime"}
+            {r.mode === "sandbox"
+              ? provider + " sandbox · No charge"
+              : provider}
           </p>
           <h2 role="status" className="text-xl font-semibold">
             {title}
@@ -104,7 +108,7 @@ export function HostedStatus({
           <p>
             {bound
               ? "If you already paid, check the status before trying again. You can safely close this page."
-              : "Open Monime to choose your payment method and finish this order."}
+              : "Open " + provider + " to finish this order."}
           </p>
           <div className="flex flex-wrap gap-2">
             {bound ? (
@@ -125,7 +129,7 @@ export function HostedStatus({
               variant={bound ? "ghost" : "primary"}
               onClick={() => check(true)}
             >
-              {bound ? "Resume on Monime" : "Continue to Monime"}
+              {bound ? "Resume on " + provider : "Continue to " + provider}
             </AdminBtn>
           </div>
         </>

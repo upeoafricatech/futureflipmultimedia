@@ -3,7 +3,7 @@ import { Banknote } from "lucide-react";
 
 export function PaymentMethod({
   method,
-  label = method,
+  label = method === "Orange Web" ? "Orange Money" : method,
 }: {
   method: string;
   label?: string;
@@ -14,7 +14,7 @@ export function PaymentMethod({
         aria-hidden
         className="inline-grid h-7 w-8 shrink-0 place-items-center"
       >
-        {method === "Orange Money" ? (
+        {method === "Orange Money" || method === "Orange Web" ? (
           <span className="block h-4 w-8 overflow-hidden">
             <Image
               src="/icons/brands/orange-money.svg"
@@ -96,7 +96,9 @@ export function PaymentChoices({
             label={
               method === "Monime"
                 ? "Mobile money via Monime"
-                : method + " · Offline"
+                : method === "Orange Web"
+                  ? "Orange Money · Online"
+                  : method + " · Offline"
             }
           />
           {!enabled.includes(method) && (

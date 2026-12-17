@@ -40,7 +40,7 @@ export const getEvent = cache(async (slug: string) => {
 // Recheck the organiser's current selection on submission. Hosted orders
 // are checked separately by beginHosted and the reservation RPC.
 export async function manualTicketEnabled(id: string, method?: string) {
-  if (!method || method === "Monime") return false;
+  if (!method || method === "Monime" || method === "Orange Web") return false;
   const { data } = await createPublicClient()
     .from("events")
     .select("ticket_methods,ticket_instructions,ticket_demo")

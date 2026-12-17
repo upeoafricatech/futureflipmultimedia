@@ -1,6 +1,7 @@
+import { orangeSettings, openOrange, verifyOrange } from "./orange";
 import { z } from "zod";
 import { sendHtml, escapeHtml } from "./notify";
-import { modes, checkoutId } from "./monime";
+import { modes, hostedId } from "./monime";
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { openSecrets, sealSecrets } from "./billing";
@@ -148,6 +149,17 @@ export async function checkoutMode(guest = false) {
   if (guest && !originFor(true)) return null;
   return (await availableGateway())?.mode ?? null;
 }
+export const checkoutOptions = cache(async (guest = false) => {
+  const mode = await checkoutEnvironment();
+  if (!mode || !accountOrigin() || !originFor(guest)) return null;
+  const [monime, orange] = await Promise.all([
+    availableGateway(),
+    orangeSettings(mode),
+  ]);
+  return monime || (orange.enabled && orange.ready)
+    ? { mode, monime: !!monime, orange: orange.enabled && orange.ready }
+    : null;
+});
 export type Buyer =
   { member: string; token?: never } | { member?: never; token: string };
 type Order =
@@ -175,7 +187,8 @@ const attempt = z.object({
   minor: z.int().positive(),
   guest: z.boolean(),
   mode: modes,
-  session_id: checkoutId.nullable(),
+  session_id: hostedId.nullable(),
+  provider: z.enum(["Monime", "Orange Web"]).optional(),
   state: z.enum(["pending", "completed", "cancelled", "expired", "exception"]),
 });
 export type Attempt = z.infer<typeof attempt>;
@@ -213,7 +226,11 @@ function originFor(guest: boolean) {
   }
 }
 type Session = Awaited<ReturnType<typeof requestSession>>;
-async function settle(keys: Credentials, s: Session, event?: string) {
+async function settle(
+  keys: Pick<Credentials, "mode">,
+  s: Pick<Session, "reference" | "id" | "minor" | "status">,
+  event?: string,
+) {
   const { error, data } = await service().rpc("resolve_hosted", {
     p_id: s.reference,
     p_mode: keys.mode,
@@ -258,6 +275,11 @@ async function settle(keys: Credentials, s: Session, event?: string) {
   }
   return data.state as string;
 }
+export async function reconcileOrange(id: string, notification?: string) {
+  const verified = await verifyOrange(id, notification);
+  if (!verified) return null;
+  return settle(verified, verified);
+}
 export async function reconcile(
   keys: Credentials,
   id: string,
@@ -272,8 +294,20 @@ export async function reconcile(
 export async function openAttempt(h: Attempt) {
   const path = pathFor(h);
   if (h.state !== "pending") return path;
-  const keys = await availableGateway(),
-    origin = originFor(h.guest);
+  const origin = originFor(h.guest);
+  if (h.provider === "Orange Web") {
+    const account = accountOrigin();
+    if (!origin || !account || h.mode !== (await checkoutEnvironment()))
+      throw Error("Unavailable");
+    try {
+      if (h.session_id && (await reconcileOrange(h.id)) !== "pending")
+        return path;
+      return await openOrange(h.id, h.mode, origin + path, account);
+    } catch {
+      return path + "&delayed=1";
+    }
+  }
+  const keys = await availableGateway();
   if (!keys || h.mode !== keys.mode || !origin) throw Error("Unavailable");
   try {
     const s = await requestSession(
@@ -302,12 +336,19 @@ export async function openAttempt(h: Attempt) {
     return path + "&delayed=1";
   }
 }
-export async function beginHosted(buyer: Buyer, order: Order) {
-  const keys = await availableGateway();
-  if (!keys || !originFor(!!buyer.token)) throw Error("Unavailable");
+export async function beginHosted(
+  buyer: Buyer,
+  order: Order & { provider?: "Orange Web" | "Monime" },
+) {
+  const options = await checkoutOptions(!!buyer.token);
+  if (
+    !options ||
+    !(order.provider === "Orange Web" ? options.orange : options.monime)
+  )
+    throw Error("Unavailable");
   const { data, error } = await service().rpc("begin_hosted", {
     ...identity(buyer),
-    p_mode: keys.mode,
+    p_mode: options.mode,
     p_order: { ...order, minor: Math.round(order.price * 100) },
   });
   if (error) throw Error("Order unavailable");
@@ -315,13 +356,14 @@ export async function beginHosted(buyer: Buyer, order: Order) {
 }
 export async function startCheckout(
   member: string,
-  order: { event: string; tier: string; price: number },
+  order: { event: string; tier: string; price: number; method?: string },
 ) {
   return beginHosted(
     { member },
     {
       kind: "ticket",
       target: order.event,
+      provider: order.method === "Orange Web" ? "Orange Web" : "Monime",
       tier: order.tier,
       price: order.price,
     },

@@ -91,7 +91,7 @@ export function Registrations({
                 course?.status,
               );
               const financial =
-                row.method === "Monime"
+                row.method === "Monime" || row.method === "Orange Web"
                   ? owner
                   : options.some((a) =>
                       a === "refunded"
@@ -138,9 +138,13 @@ export function Registrations({
                     </td>
                     <td>
                       <Pill tone={tones[row.status]}>
-                        {row.method === "Monime" && row.status === "submitted"
-                          ? "Awaiting Monime"
-                          : row.method === "Monime" && row.status === "rejected"
+                        {(row.method === "Monime" ||
+                          row.method === "Orange Web") &&
+                        row.status === "submitted"
+                          ? "Awaiting payment"
+                          : (row.method === "Monime" ||
+                                row.method === "Orange Web") &&
+                              row.status === "rejected"
                             ? "Checkout closed"
                             : (statuses[row.status as keyof typeof statuses] ??
                               row.status)}
@@ -182,6 +186,7 @@ export function Registrations({
                               href={"/console/payments?source=" + row.id}
                             >
                               {row.method === "Monime" ||
+                              row.method === "Orange Web" ||
                               row.status === "confirmed"
                                 ? "View payment"
                                 : "Review payment"}

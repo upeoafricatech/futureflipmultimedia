@@ -1,5 +1,5 @@
 import { offlineOptions } from "@/lib/offline-server";
-import { checkoutMode } from "@/lib/ticket-gateway";
+import { checkoutOptions } from "@/lib/ticket-gateway";
 import { RefreshSchedule } from "@/components/live/refresh";
 import { scheduleTime } from "@/lib/events";
 import { Reveal } from "@/components/motion/reveal";
@@ -262,7 +262,7 @@ export default async function MyClasses({
             entry={entry}
             mode={
               entry?.currency === "SLE" && entry.amount > 0
-                ? await checkoutMode()
+                ? await checkoutOptions()
                 : null
             }
           />

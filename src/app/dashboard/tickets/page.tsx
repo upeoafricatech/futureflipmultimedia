@@ -11,7 +11,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getEvent, scheduleTime, manualTicketEnabled } from "@/lib/events";
 import { Payment, Checking } from "./payment";
-import { availableGateway, startCheckout } from "@/lib/ticket-gateway";
+import { checkoutOptions, startCheckout } from "@/lib/ticket-gateway";
 import {
   ticketCheckoutMethods,
   paymentMethods,
@@ -43,7 +43,7 @@ async function book(form: FormData) {
     .safeParse(Object.fromEntries(form));
   if (!parsed.success) redirect(path + "?error=invalid");
   const t = parsed.data;
-  if (t.method === "Monime") {
+  if (t.method === "Monime" || t.method === "Orange Web") {
     const destination = await startCheckout(member.sub, t).catch(
       () => path + "?error=gateway",
     );
@@ -105,7 +105,7 @@ export default async function Tickets({
   const now = scheduleTime();
   const paid = tier && tier.price > 0;
   const offline = paid && !event?.ticket_demo ? await offlineOptions() : null;
-  const online = paid && !event?.ticket_demo ? await availableGateway() : null;
+  const online = paid && !event?.ticket_demo ? await checkoutOptions() : null;
   const { data: stock, error: stockError } =
     event && !existing
       ? await db.rpc("ticket_availability", { p_event: event.id })
@@ -146,7 +146,7 @@ export default async function Tickets({
       {params.error && (
         <p className="mb-4 text-red-700" role="alert">
           {params.error === "gateway"
-            ? "Unable to open Monime. Check My tickets before trying again."
+            ? "Unable to open checkout. Check My tickets before trying again."
             : params.error === "reference"
               ? "This reference has already been submitted."
               : params.error === "sold"
@@ -202,7 +202,16 @@ export default async function Tickets({
                       name="price"
                       value={selected.price_sle}
                     />
-                    <input type="hidden" name="method" value="Monime" />
+                    <input
+                      type="hidden"
+                      name="method"
+                      value={
+                        selected.checkout_session?.startsWith("om-") ||
+                        selected.payment_method === "Orange Web"
+                          ? "Orange Web"
+                          : "Monime"
+                      }
+                    />
                     <AdminBtn type="submit">Resume checkout</AdminBtn>
                   </form>
                 </>
@@ -289,7 +298,7 @@ export default async function Tickets({
                       methods={ticketCheckoutMethods(
                         event.ticket_methods,
                         event.ticket_demo,
-                        !!online,
+                        online,
                         event.ticket_instructions,
                         offline,
                       )}

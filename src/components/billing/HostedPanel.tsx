@@ -25,6 +25,7 @@ export async function HostedPanel({
       guest,
       mode,
       destination,
+      provider,
       source_id,
     }) => (
       <HostedStatus
@@ -39,6 +40,7 @@ export async function HostedPanel({
           guest,
           mode,
           destination,
+          provider,
           source_id,
         }}
       />

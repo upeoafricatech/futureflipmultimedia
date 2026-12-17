@@ -21,11 +21,13 @@ export function CheckoutChoices({
   return (
     <>
       <PaymentChoices methods={options} chosen={chosen} choose={choose} />
-      {chosen === "Monime" ? (
+      {chosen === "Monime" || chosen === "Orange Web" ? (
         <p className="text-sm text-body">
           {mode === "sandbox"
             ? "Sandbox checkout. Test payments only."
-            : "Choose your payment method on Monime and follow the prompts. We’ll confirm your payment automatically."}
+            : chosen === "Orange Web"
+              ? "Complete payment on Orange Money. We’ll confirm it automatically."
+              : "Choose your payment method on Monime and follow the prompts. We’ll confirm your payment automatically."}
         </p>
       ) : (
         <>
