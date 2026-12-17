@@ -1,14 +1,18 @@
 "use client";
 import { PaymentChoices } from "./PaymentMethod";
-import { methods } from "@/lib/voting";
+import { paymentNote, type Offline } from "@/lib/offline";
 import { inputClass } from "@/components/admin/ui";
 import type { Mode } from "@/lib/monime";
 export function CheckoutChoices({
+  options,
+  offline,
   mode,
   chosen,
   choose,
   instructions,
 }: {
+  options: string[];
+  offline: Offline;
   mode: Mode | null;
   chosen: string;
   choose: (v: string) => void;
@@ -16,12 +20,8 @@ export function CheckoutChoices({
 }) {
   return (
     <>
-      <PaymentChoices
-        methods={mode ? ["Monime"] : methods}
-        chosen={chosen}
-        choose={choose}
-      />
-      {mode ? (
+      <PaymentChoices methods={options} chosen={chosen} choose={choose} />
+      {chosen === "Monime" ? (
         <p className="text-sm text-body">
           {mode === "sandbox"
             ? "Sandbox checkout. Test payments only."
@@ -30,7 +30,7 @@ export function CheckoutChoices({
       ) : (
         <>
           <p className="whitespace-pre-wrap rounded-control bg-surface-2 p-4 wrap-anywhere">
-            {instructions}
+            {paymentNote(offline, chosen, instructions)}
           </p>
           <label className="grid gap-1">
             Transaction or receipt reference

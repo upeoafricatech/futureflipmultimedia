@@ -1,3 +1,4 @@
+import { offlineOptions } from "@/lib/offline-server";
 import Link from "next/link";
 import { BadgeCheck, CalendarDays, MapPin, Ticket } from "lucide-react";
 import { getEvent, scheduleTime } from "@/lib/events";
@@ -57,11 +58,16 @@ export async function GuestTicketCheckout({
       ? checkoutMode(true).catch(() => null)
       : null,
   ]);
+  const offline =
+    guest && tier.price > 0 && !event.ticket_demo
+      ? await offlineOptions()
+      : null;
   const methods = ticketCheckoutMethods(
     event.ticket_methods,
     event.ticket_demo,
     !!mode,
     event.ticket_instructions,
+    offline,
   );
   const now = scheduleTime();
   const reason = event.cancelled
@@ -153,6 +159,7 @@ export async function GuestTicketCheckout({
               demo={event.ticket_demo}
               sandbox={mode === "sandbox"}
               methods={methods}
+              offline={offline}
               selectedMethods={event.ticket_methods}
               instructions={event.ticket_instructions}
             />

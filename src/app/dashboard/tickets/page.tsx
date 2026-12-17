@@ -1,3 +1,4 @@
+import { offlineOptions } from "@/lib/offline-server";
 import { TicketTools } from "./tools";
 import { DemoCheckout } from "./demo-checkout";
 import { latestDemo } from "@/lib/demo-ticket";
@@ -106,6 +107,7 @@ export default async function Tickets({
   const info = selected?.event;
   const now = scheduleTime();
   const paid = tier && tier.price > 0;
+  const offline = paid && !event?.ticket_demo ? await offlineOptions() : null;
   const online =
     paid && !event?.ticket_demo && event?.ticket_methods.includes("Monime")
       ? await availableGateway()
@@ -299,7 +301,9 @@ export default async function Tickets({
                         event.ticket_demo,
                         !!online,
                         event.ticket_instructions,
+                        offline,
                       )}
+                      offline={offline}
                       selectedMethods={event.ticket_methods}
                       instructions={event.ticket_instructions}
                       preview={false}

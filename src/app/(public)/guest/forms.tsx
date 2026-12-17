@@ -1,4 +1,5 @@
 "use client";
+import type { Offline } from "@/lib/offline";
 import { useActionState, useState } from "react";
 import { FormChallenge } from "@/components/security/TurnstileField";
 import { AdminBtn, inputClass } from "@/components/admin/ui";
@@ -85,6 +86,7 @@ export function Booking({
   tier,
   price,
   methods,
+  offline,
   selectedMethods,
   instructions,
   sandbox,
@@ -94,6 +96,7 @@ export function Booking({
   tier: string;
   price: number;
   methods: string[];
+  offline: Offline;
   selectedMethods: string[];
   instructions: string;
   sandbox: boolean;
@@ -141,6 +144,7 @@ export function Booking({
         </label>
         {price > 0 && (
           <Payment
+            offline={offline}
             methods={methods}
             selectedMethods={selectedMethods}
             instructions={instructions}

@@ -1,3 +1,4 @@
+import { offlineOptions } from "@/lib/offline-server";
 import { getStaff } from "@/lib/cms";
 import { notFound } from "next/navigation";
 import { AdminPage } from "@/components/admin/ui";
@@ -8,7 +9,7 @@ export default async function NewEventPage() {
   if (!staff || staff.role === "sales") notFound();
   return (
     <AdminPage title="New event">
-      <EventEditor />
+      <EventEditor offline={await offlineOptions()} />
     </AdminPage>
   );
 }

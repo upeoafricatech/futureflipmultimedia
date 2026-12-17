@@ -1,3 +1,4 @@
+import { offlineOptions } from "@/lib/offline-server";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { publicRounds, voteRecords } from "@/lib/voting-server";
@@ -134,6 +135,7 @@ export default async function VoteHistory({
               {canChoose && choice?.photo ? (
                 <div className="max-w-xl space-y-4">
                   <Confirmation
+                    offline={await offlineOptions()}
                     mode={
                       r.fee > 0 && r.currency === "SLE"
                         ? await checkoutMode()

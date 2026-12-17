@@ -6,6 +6,7 @@ import { toFreetownInput, fromFreetownInput } from "./time";
 import type { Tier } from "@/lib/tickets";
 import { paymentMethods } from "@/lib/tickets";
 export function Admission({
+  globalMethods,
   items,
   onChange,
   note,
@@ -14,6 +15,7 @@ export function Admission({
   setNote,
   demo,
 }: {
+  globalMethods: string[] | null;
   items: Tier[];
   onChange: (items: Tier[]) => void;
   methods: string[];
@@ -157,32 +159,41 @@ export function Admission({
                 Accepted payment methods
               </legend>
               <div className="flex flex-wrap gap-4">
-                {paymentMethods.map((m) => (
-                  <label key={m} className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={methods.includes(m)}
-                      onChange={(e) =>
-                        setMethods(
-                          e.target.checked
-                            ? [...methods, m]
-                            : methods.filter((v) => v !== m),
-                        )
-                      }
-                    />
-                    <PaymentMethod method={m} />
-                  </label>
-                ))}
+                {paymentMethods
+                  .filter((m) => globalMethods === null || m === "Monime")
+                  .map((m) => (
+                    <label key={m} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={methods.includes(m)}
+                        onChange={(e) =>
+                          setMethods(
+                            e.target.checked
+                              ? [...methods, m]
+                              : methods.filter((v) => v !== m),
+                          )
+                        }
+                      />
+                      <PaymentMethod method={m} />
+                    </label>
+                  ))}
               </div>
             </fieldset>
-            {methods.includes("Monime") && (
+            {globalMethods !== null ? (
               <p className="text-xs text-body">
-                Monime handles payment selection and confirmation. Other methods
-                are read-only while Monime is selected. Configure checkout in
-                Billing.
+                Offline methods from Billing:{" "}
+                {globalMethods.join(", ") || "None enabled"}
               </p>
+            ) : (
+              methods.includes("Monime") && (
+                <p className="text-xs text-body">
+                  Monime handles payment selection and confirmation. Other
+                  methods are read-only while Monime is selected. Configure
+                  checkout in Billing.
+                </p>
+              )
             )}
-            {methods.some((m) => m !== "Monime") && (
+            {globalMethods === null && methods.some((m) => m !== "Monime") && (
               <Field label="Manual payment instructions and reference">
                 <textarea
                   className={inputClass}

@@ -1,3 +1,4 @@
+import { offlineOptions } from "@/lib/offline-server";
 import "server-only";
 import { cache } from "react";
 import { connection } from "next/server";
@@ -55,6 +56,7 @@ export async function manualTicketEnabled(id: string, method?: string) {
       false,
       false,
       data.ticket_instructions,
+      await offlineOptions(),
     ).includes(method)
   );
 }

@@ -1,3 +1,4 @@
+import { offlineOptions } from "@/lib/offline-server";
 import { notFound } from "next/navigation";
 import { getStaff } from "@/lib/cms";
 import { createClient } from "@/lib/console-supabase/server";
@@ -29,7 +30,7 @@ export default async function EditEventPage({
         </AdminBtn>
       }
     >
-      <EventEditor initial={data} />
+      <EventEditor offline={await offlineOptions()} initial={data} />
     </AdminPage>
   );
 }

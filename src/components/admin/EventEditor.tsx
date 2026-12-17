@@ -39,13 +39,21 @@ import {
   type EventInput,
 } from "@/lib/event-schedule";
 import { Admission } from "./events/Admission";
+import type { Offline } from "@/lib/offline";
 import { tiers } from "@/lib/tickets";
 const STEPS = ["Details", "Schedule", "Tickets", "Lineup", "Publish"];
-export function EventEditor({ initial }: { initial?: Event }) {
+export function EventEditor({
+  initial,
+  offline,
+}: {
+  initial?: Event;
+  offline: Offline;
+}) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [items, setItems] = useState(() => tiers(initial?.ticket_tiers));
   const [methods, setMethods] = useState(initial?.ticket_methods ?? []);
+  const globalMethods = offline === null ? null : Object.keys(offline);
   const [note, setNote] = useState(initial?.ticket_instructions ?? "");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [slug, setSlug] = useState(initial?.slug ?? "");
@@ -138,9 +146,17 @@ export function EventEditor({ initial }: { initial?: Event }) {
       starts_at: start,
       ends_at: end,
       registration_closes_at: undated ? null : fromFreetownInput(regCloses),
-      ticket_methods: items.some((t) => t.price > 0) ? methods : [],
+      ticket_methods: items.some((t) => t.price > 0)
+        ? globalMethods && !initial?.ticket_demo
+          ? [...methods.filter((m) => m === "Monime"), ...globalMethods]
+          : methods
+        : [],
       ticket_tiers: items,
-      ticket_instructions: items.some((t) => t.price > 0) ? note : "",
+      ticket_instructions: items.some((t) => t.price > 0)
+        ? globalMethods?.length && !initial?.ticket_demo
+          ? "See payment instructions at checkout."
+          : note
+        : "",
       action_url: actionUrl,
       cancelled,
       meta_title: metaTitle,
@@ -330,6 +346,7 @@ export function EventEditor({ initial }: { initial?: Event }) {
           )}
           {step === 2 && !undated && (
             <Admission
+              globalMethods={globalMethods}
               items={items}
               onChange={setItems}
               note={note}

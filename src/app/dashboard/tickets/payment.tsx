@@ -1,4 +1,5 @@
 "use client";
+import { paymentNote, type Offline } from "@/lib/offline";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PaymentChoices } from "@/components/billing/PaymentMethod";
@@ -7,25 +8,36 @@ import { AdminBtn, Field, inputClass } from "@/components/admin/ui";
 import { refreshCheckout } from "./refresh";
 
 export function Payment({
+  offline = null,
   methods,
   selectedMethods = methods,
   preview,
   sandbox,
   instructions,
 }: {
+  offline?: Offline;
   methods: string[];
   selectedMethods?: string[];
   preview: boolean;
   sandbox: boolean;
   instructions: string;
 }) {
+  const visible =
+    offline === null
+      ? selectedMethods
+      : [
+          ...new Set([
+            ...selectedMethods.filter((m) => m === "Monime"),
+            ...methods,
+          ]),
+        ];
   const [selected, choose] = useState("");
   const chosen = methods.includes(selected) ? selected : methods[0];
   if (!methods.length)
     return (
       <>
-        {selectedMethods.length > 0 && (
-          <PaymentChoices methods={selectedMethods} enabled={methods} />
+        {visible.length > 0 && (
+          <PaymentChoices methods={visible} enabled={methods} />
         )}
         <p
           role="status"
@@ -41,7 +53,7 @@ export function Payment({
   return (
     <>
       <PaymentChoices
-        methods={selectedMethods}
+        methods={visible}
         enabled={methods}
         chosen={chosen}
         choose={choose}
@@ -60,8 +72,8 @@ export function Payment({
           </>
         ) : (
           <>
-            <p className="whitespace-pre-wrap rounded-md bg-surface-2 p-4 text-sm">
-              {instructions}
+            <p className="whitespace-pre-wrap wrap-anywhere rounded-md bg-surface-2 p-4 text-sm">
+              {paymentNote(offline, chosen, instructions)}
             </p>
             <Field label="Payment reference">
               <input

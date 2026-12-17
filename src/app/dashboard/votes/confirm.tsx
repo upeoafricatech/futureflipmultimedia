@@ -1,5 +1,6 @@
 "use client";
 import { TurnstileField } from "@/components/security/TurnstileField";
+import { paymentOptions, type Offline } from "@/lib/offline";
 import { useState, useTransition } from "react";
 import { Share2 } from "lucide-react";
 import { AdminBtn } from "@/components/admin/ui";
@@ -16,21 +17,24 @@ import { submitVote } from "./actions";
 
 export function Confirmation({
   guest = false,
+  offline,
   mode,
   round: r,
   choice: c,
 }: {
   guest?: boolean;
+  offline: Offline;
   mode: Mode | null;
   round: Round;
   choice: Round["choices"][number];
 }) {
   const [manual, choose] = useState("");
-  const chosen = mode && r.fee > 0 ? "Monime" : manual;
+  const options = paymentOptions(!!mode, offline, r.currency !== "SLE");
+  const chosen = options.includes(manual) ? manual : (options[0] ?? "");
   const [error, message] = useState("");
   const [token, setToken] = useState("");
   const [busy, start] = useTransition();
-  if (r.fee > 0 && r.currency === "SLE" && !mode)
+  if (r.fee > 0 && !options.length)
     return (
       <div className="space-y-3">
         <p>
@@ -38,7 +42,7 @@ export function Confirmation({
         </p>
         <PaymentChoices methods={["Monime"]} enabled={[]} />
         <p role="status">
-          Online voting payments are unavailable. Please try again later.
+          Voting payments are unavailable. Please try again later.
         </p>
       </div>
     );
@@ -94,6 +98,8 @@ export function Confirmation({
       </div>
       {r.fee > 0 && (
         <CheckoutChoices
+          options={options}
+          offline={offline}
           mode={mode}
           chosen={chosen}
           choose={choose}

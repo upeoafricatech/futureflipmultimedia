@@ -1,3 +1,4 @@
+import { offlineOptions } from "@/lib/offline-server";
 import { checkoutMode } from "@/lib/ticket-gateway";
 import { RefreshSchedule } from "@/components/live/refresh";
 import { scheduleTime } from "@/lib/events";
@@ -255,6 +256,7 @@ export default async function MyClasses({
         </header>
         {(!playable || c.format === "live") && (
           <SessionCard
+            offline={await offlineOptions()}
             key={entry?.status ?? c.id}
             session={c}
             entry={entry}

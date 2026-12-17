@@ -18,6 +18,7 @@ export type Database = {
   }
   public: {
     Tables: {
+      billing_methods:{Row:{id:string;enabled:boolean;public_config:Json;updated_at:string};Insert:{id:string;enabled:boolean;public_config:Json;updated_at?:string};Update:{enabled?:boolean;public_config?:Json;updated_at?:string};Relationships:[]}
       profiles: {
         Row: {
           id: string
@@ -1815,6 +1816,8 @@ export type Database = {
       correct_free_vote:{Args:{p_id:string;p_count:boolean};Returns:undefined}
       audition_action:{Args:{p_id:string;p_action:string;p_data:Json};Returns:undefined}
       completion_awards:{Args:{p_staff:boolean};Returns:Json}
+      offline_options:{Args:Record<PropertyKey,never>;Returns:Json}
+      save_offline_options:{Args:{p_options:Json};Returns:undefined}
       certificate_register:{Args:{p_query?:string;p_status?:string;p_page?:number;p_id?:string};Returns:Json}
       manage_award:{Args:{p_id:string;p_issue:boolean};Returns:undefined}
       verify_award:{Args:{p_code:string};Returns:Json}

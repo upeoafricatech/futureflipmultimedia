@@ -1,3 +1,4 @@
+import { offlineOptions } from "@/lib/offline-server";
 import { InvoiceEditor } from "@/components/admin/InvoiceEditor";
 import { createClient } from "@/lib/console-supabase/server";
 import { getSettings } from "@/lib/cms";
@@ -24,9 +25,21 @@ export default async function NewInvoicePage({
       .is("deleted_at", null)
       .order("name"),
   ]);
+  const notes = Object.entries((await offlineOptions()) ?? {})
+    .map(([m, n]) => m + ": " + n)
+    .join("\n");
   return (
     <InvoiceEditor
-      settings={settings}
+      settings={
+        settings && notes
+          ? {
+              ...settings,
+              payment_note: [settings.payment_note, notes]
+                .filter(Boolean)
+                .join("\n"),
+            }
+          : settings
+      }
       lead={lead}
       clients={clients ?? []}
       defaultClientId={clientId}

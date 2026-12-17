@@ -93,7 +93,11 @@ export function PaymentChoices({
         >
           <PaymentMethod
             method={method}
-            label={method === "Monime" ? "Mobile money via Monime" : method}
+            label={
+              method === "Monime"
+                ? "Mobile money via Monime"
+                : method + " · Offline"
+            }
           />
           {!enabled.includes(method) && (
             <span className="ml-auto text-xs font-medium">Unavailable</span>

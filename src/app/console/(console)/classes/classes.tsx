@@ -577,7 +577,7 @@ function Editor({
               />
             </label>
             <label className="col-span-full">
-              Payment instructions
+              Fallback payment instructions
               <textarea
                 name="instructions"
                 className={inputClass}
@@ -585,7 +585,10 @@ function Editor({
                 maxLength={1200}
                 required
                 placeholder="Specify the accepted methods, recipient and payment steps."
-                defaultValue={item?.instructions}
+                defaultValue={
+                  item?.instructions ||
+                  "Choose a payment method at checkout and follow the instructions shown."
+                }
               />
             </label>
           </>

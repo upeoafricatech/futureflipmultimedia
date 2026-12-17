@@ -1,3 +1,4 @@
+import { OfflinePanel } from "./offline";
 import { Diagnostics } from "../payments/monitor";
 import { PaymentMethod } from "@/components/billing/PaymentMethod";
 import {
@@ -51,7 +52,7 @@ async function save(form: FormData) {
 export default async function BillingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ mode?: string; message?: string }>;
+  searchParams: Promise<{ offline?: string; mode?: string; message?: string }>;
 }) {
   const staff = await getStaff();
   if (staff?.role !== "owner")
@@ -70,6 +71,7 @@ export default async function BillingPage({
   return (
     <AdminPage title="Billing">
       <div className="space-y-7">
+        <OfflinePanel result={params.offline} />
         <Panel
           title={<PaymentMethod method="Monime" label="Monime checkout" />}
         >

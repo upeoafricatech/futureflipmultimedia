@@ -1,3 +1,4 @@
+import { paymentOptions, type Offline } from "./offline";
 import { z } from "zod";
 export const paymentMethods = [
   "Monime",
@@ -11,8 +12,11 @@ export function ticketCheckoutMethods(
   demo: boolean,
   available: boolean,
   instructions?: string,
+  offline: Offline = null,
 ) {
   if (demo) return configured;
+  if (offline !== null)
+    return paymentOptions(available && configured.includes("Monime"), offline);
   if (!configured.includes("Monime"))
     return instructions?.trim() ? configured : [];
   return available ? ["Monime"] : [];

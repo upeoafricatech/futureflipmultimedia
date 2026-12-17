@@ -1,5 +1,6 @@
 "use client";
 import { TurnstileField } from "@/components/security/TurnstileField";
+import { paymentOptions, type Offline } from "@/lib/offline";
 import { useState, useTransition } from "react";
 import { AdminBtn } from "@/components/admin/ui";
 import {
@@ -16,15 +17,18 @@ import type { Mode } from "@/lib/monime";
 import { register } from "./actions";
 export function SessionCard({
   session: c,
+  offline,
   mode,
   entry: e,
 }: {
   session: Session;
+  offline: Offline;
   mode: Mode | null;
   entry?: Enrollment;
 }) {
   const [manual, choose] = useState("");
-  const chosen = mode && e && e.amount > 0 ? "Monime" : manual;
+  const options = paymentOptions(!!mode, offline, e?.currency !== "SLE");
+  const chosen = options.includes(manual) ? manual : (options[0] ?? "");
   const [token, setToken] = useState("");
   const [busy, start] = useTransition();
   const [error, message] = useState("");
@@ -101,12 +105,12 @@ export function SessionCard({
           )}
           {c.status !== "archived" &&
             ["pending", "rejected"].includes(e.status) &&
-            (e.currency === "SLE" && e.amount > 0 && !mode ? (
+            (e.amount > 0 && !options.length ? (
               <p role="status">
-                Online payments are unavailable. Please try again later.
+                Payments are unavailable. Please try again later.
               </p>
             ) : (
-              (c.instructions || mode) && (
+              (c.instructions || options.length) && (
                 <form
                   className="grid gap-3 text-sm"
                   onSubmit={(event) => {
@@ -139,6 +143,8 @@ export function SessionCard({
                   }}
                 >
                   <CheckoutChoices
+                    options={options}
+                    offline={offline}
                     mode={mode}
                     chosen={chosen}
                     choose={choose}

@@ -1,3 +1,4 @@
+import { offlineOptions } from "@/lib/offline-server";
 import { voteLabel } from "@/lib/vote-activity";
 import { Celebration } from "@/app/dashboard/classes/celebration";
 import { ShareRound } from "@/app/dashboard/votes/confirm";
@@ -158,6 +159,7 @@ export default async function Guest({
                   </div>
                 ) : round && phase(round) === "Open" && choice?.photo ? (
                   <Confirmation
+                    offline={await offlineOptions()}
                     mode={round.currency === "SLE" ? mode : null}
                     guest
                     key={choice.id}
