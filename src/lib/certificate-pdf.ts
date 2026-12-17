@@ -15,15 +15,20 @@ type Certificate = {
 export async function certificatePdf(row: Certificate, inline = false) {
   const pdf = await PDFDocument.create();
   pdf.registerFontkit(fontkit);
+  // Serverless bundles can omit the pnpm font symlinks. Keep printable PDF fonts available.
   const [regular, bold] = await Promise.all([
     readFile(
       process.cwd() +
         "/node_modules/@fontsource/outfit/files/outfit-latin-400-normal.woff",
-    ).then((bytes) => pdf.embedFont(bytes, { subset: true })),
+    )
+      .then((bytes) => pdf.embedFont(bytes, { subset: true }))
+      .catch(() => pdf.embedFont(StandardFonts.Helvetica)),
     readFile(
       process.cwd() +
         "/node_modules/@fontsource/outfit/files/outfit-latin-700-normal.woff",
-    ).then((bytes) => pdf.embedFont(bytes, { subset: true })),
+    )
+      .then((bytes) => pdf.embedFont(bytes, { subset: true }))
+      .catch(() => pdf.embedFont(StandardFonts.HelveticaBold)),
   ]);
   const page = pdf.addPage([842, 595]);
   const plum = rgb(30 / 255, 0, 33 / 255),

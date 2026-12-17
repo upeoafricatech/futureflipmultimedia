@@ -4,7 +4,9 @@ import { certificatePdf } from "@/lib/certificate-pdf";
 import { readRegister } from "../register";
 
 export async function GET(request: Request) {
-  const id = new URL(request.url).searchParams.get("id");
+  const params = new URL(request.url).searchParams;
+  const id = params.get("id");
+  const inline = params.get("download") !== "1";
   if (id === null) {
     await access(true, "certificates");
     return certificatePdf(
@@ -15,7 +17,7 @@ export async function GET(request: Request) {
         issued: null,
         revoked: null,
       },
-      true,
+      inline,
     );
   }
   const parsed = z.uuid().safeParse(id);
@@ -23,5 +25,5 @@ export async function GET(request: Request) {
   const row = (await readRegister({ p_id: parsed.data }))?.rows[0];
   if (!row || row.id !== parsed.data)
     return new Response(null, { status: 404 });
-  return certificatePdf(row, true);
+  return certificatePdf(row, inline);
 }
