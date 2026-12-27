@@ -42,7 +42,7 @@ const DEFAULT_SLIDES: AuthBenefitSlide[] = [
     id: "voting",
     title: "Vote and keep your history",
     description:
-      "When a round opens, cast one vote and revisit what you backed as a member.",
+      "When a round opens, vote and revisit what you backed as a member.",
     imageSrc: "/images/rap-rampage/cypher-03.jpg",
     imageAlt: "Rap Rampage cypher crowd holding up their votes",
     imagePosition: "object-center",

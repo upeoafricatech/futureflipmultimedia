@@ -31,6 +31,8 @@ export async function sendTicketLink(
     ).active
   )
     return "Ticket unavailable.";
+  if (p.guest_id && p.email.endsWith("@guest.invalid"))
+    return "This browser guest has no email address.";
   if (!rateLimit("ticket-link:" + p.id, 3))
     return "Please wait ten minutes before requesting another link.";
   const heading = "Your ticket for " + e.title;

@@ -1,5 +1,12 @@
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
-import { access, book, guestVote, leave, resendTicket } from "./actions";
+import {
+  access,
+  startBrowser,
+  book,
+  guestVote,
+  leave,
+  resendTicket,
+} from "./actions";
 import { digest, guestHistory } from "@/lib/guest";
 
 const mocks = vi.hoisted(() => ({
@@ -11,6 +18,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({
+  headers: async () => new Headers(),
   cookies: async () => ({
     get: (k: string) => ({ value: mocks.jar.get(k) }),
     set: (k: string, v: string) => mocks.jar.set(k, v),
@@ -185,7 +193,70 @@ it("blocks an unavailable manual option before creating an order", async () => {
     }),
   );
   expect(result).toMatch(/unavailable/);
-  expect(mocks.rpc.mock.calls.some(([name]) => name === "guest_ticket")).toBe(
-    false,
+  expect(
+    mocks.rpc.mock.calls.some(([name]) => name === "guest_group_ticket"),
+  ).toBe(false);
+});
+
+it("opens browser access without email and only sends a digest to the database", async () => {
+  expect(await startBrowser("", form({ challenge: "ok", email }))).toBe("");
+  const value = mocks.jar.get("ff-guest-access")!;
+  expect(value).toMatch(/^[0-9a-f]{64}$/);
+  expect(mocks.rpc).toHaveBeenCalledWith("guest_access", {
+    p_action: "browser",
+    p: { session: digest(value), bucket: expect.any(String) },
+  });
+  expect(mocks.send).not.toHaveBeenCalled();
+  const guest = {
+    email: "id@guest.invalid",
+    tickets: [],
+    votes: [],
+    samples: [],
+  };
+  mocks.rpc.mockResolvedValueOnce({ data: guest });
+  expect((await guestHistory())?.email).toBeNull();
+  mocks.rpc
+    .mockResolvedValueOnce({ data: tier })
+    .mockResolvedValueOnce({
+      data: { email: guest.email, title: "QA", status: "issued" },
+    });
+  await expect(
+    book(
+      "",
+      form({
+        event,
+        tier,
+        price: "0",
+        quantity: "3",
+        demo: "false",
+        holder: "Alex",
+      }),
+    ),
+  ).rejects.toThrow(/^\/guest\?order=FF-4000-0000-1455$/);
+  expect(mocks.rpc).toHaveBeenCalledWith(
+    "guest_group_ticket",
+    expect.objectContaining({ p_quantity: 3, p_price: 0 }),
   );
+  expect(mocks.send).not.toHaveBeenCalled();
+});
+it("rejects unverified browser access and invalid group sizes", async () => {
+  mocks.verify.mockResolvedValue(false);
+  expect(await startBrowser("", form({}))).toMatch(/security/);
+  expect(mocks.jar.size).toBe(0);
+  mocks.jar.set("ff-guest-access", "browser");
+  for (const quantity of ["0", "-1", "2.5", "21"])
+    expect(
+      await book(
+        "",
+        form({
+          event,
+          tier,
+          price: "0",
+          quantity,
+          demo: "false",
+          holder: "Alex",
+        }),
+      ),
+    ).toMatch(/Check/);
+  expect(mocks.rpc).not.toHaveBeenCalled();
 });

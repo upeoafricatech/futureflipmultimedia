@@ -6,15 +6,22 @@ Use a separate Supabase project and Monime test Space for staging. Never paste k
 
 ## Guest tickets and voting
 
-Monime checkout supports paid SLE tickets and votes for members and verified guests. Classes require a member with a reserved place. Billing controls all paid ticket tiers, including existing events. Enabled offline options remain available alongside Monime. Paid SLE ballots and enrolments offer hosted checkout when the owner enables the gateway. Other currencies retain manual reference options. Guest returns use NEXT_PUBLIC_SITE_URL and member returns use MONIME_ACCOUNT_ORIGIN. Both must be trusted HTTPS origins where the corresponding session is available.
+Monime checkout supports paid SLE tickets and votes for members, browser guests and email-verified guests. Classes require a member with a reserved place. Billing controls all paid ticket tiers, including existing events. Enabled offline options remain available alongside Monime. Paid SLE ballots and enrolments offer hosted checkout when the owner enables the gateway. Other currencies retain manual reference options. Guest returns use NEXT_PUBLIC_SITE_URL and member returns use MONIME_ACCOUNT_ORIGIN. Both must be trusted HTTPS origins where the corresponding session is available.
 
 The server snapshots the product price and binds each attempt to one Monime session. A browser return never proves payment. A signed webhook or an owner-scoped status check retrieves the canonical session before fulfilment. Returning buyers can resume under My payments or Guest orders. If session creation fails before a redirect is bound, the buyer can retry the same order or abandon it. Once bound, only provider confirmation can release the order.
 
-A completed payment for a closed round, cancelled event or unavailable class goes to Finance → Payments → Flagged only for reconciliation. Contact the buyer before making any adjustment. No automatic refund is issued. A late vote stays outside the tally. The first completed transition attempts one transactional email. Automatic email redelivery is not included.
+A completed payment for a closed round, cancelled event or unavailable class goes to Finance → Payments → Flagged only for reconciliation. Contact the buyer before making any adjustment. No automatic refund is issued. A late vote stays outside the tally. The first completed transition attempts one transactional email when the buyer has a delivery address. Automatic email redelivery is not included.
 
-Guest access uses the public site at `/guest`. Configure `NEXT_PUBLIC_SITE_URL` for the public origin, the existing Supabase and Turnstile settings, and `RESEND_API_KEY` and `RESEND_FROM` for transactional mail. The guest code expires in ten minutes. Each challenge allows five attempts. A verified session lasts an hour and can be ended from the page. Recovery requires access to the same mailbox. Guest records stay separate from member history.
+Guest access uses the public site at `/guest`. Configure `NEXT_PUBLIC_SITE_URL` for the public origin, the existing Supabase and Turnstile settings, and `RESEND_API_KEY` and `RESEND_FROM` for transactional mail. For optional email recovery the guest code expires in ten minutes. Each challenge allows five attempts. A verified session lasts an hour and can be ended from the page. Email recovery requires access to the same mailbox. Guest records stay separate from member history.
+
+Apply `20261227000000_browser_guests_and_group_passes.sql` before releasing the matching web code. The default guest path needs no inbox. A host-only HttpOnly cookie grants access for up to 365 days. Clearing it, switching browsers or losing the device removes that access. The server stores only the session digest. Browser guests use a reserved `@guest.invalid` identifier internally. Never send mail to it or treat it as a recovery address. A browser session cannot establish one person per free vote.
+
+A real order holds 1–20 places up to remaining stock. Each buyer can hold one active order per event and tier. The whole group uses one pass at one check-in. The unit price comes from the event and the order total is used for settlement, review and refunds. Demo tickets remain individual previews.
 
 ### Staging checks
+
+- Choose Continue without email, buy a group pass and check the total before paying. Return in the same browser to download it. Check stock, the number admitted, and that a second browser cannot access the order.
+- Submit two paid votes with separate confirmed payments. Verify replaying either callback adds no votes. Try a second free vote in the same session and verify it is blocked.
 
 1. Use a test inbox. Choose a demo VIP tier, verify the code, confirm the holder, review and simulate payment. Check the ticket email opens the matching receipt after verification. Confirm the demo consumes no inventory and cannot be checked in.
 2. End the session and return via Events or Vote. Verify the same email to retrieve history. Try a different verified mailbox and confirm it cannot see the first guest’s orders. Test resending an issued ticket link.

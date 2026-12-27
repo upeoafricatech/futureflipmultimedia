@@ -102,17 +102,21 @@ export async function GuestTicketCheckout({
         <div className="space-y-2 rounded-control bg-surface-2 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
             <span className="flex items-center gap-2">
-              <Ticket size={19} aria-hidden />1 × {tier.name}
+              <Ticket size={19} aria-hidden />
+              {tier.name}
             </span>
             <span>{ticketPrice(tier.price)}</span>
           </div>
           <p className="text-sm text-body">
             {event.ticket_demo
               ? "Demo only. No charge or admission."
-              : "One ticket per email per category for this event. You can book another category separately."}
+              : "Price per person. Choose how many people will enter together."}
           </p>
         </div>
-        {guest && (
+        {guest && !guest.email && (
+          <p>Saved in this browser. Download your pass after booking.</p>
+        )}
+        {guest?.email && (
           <form
             action={leave}
             className="flex flex-wrap items-center justify-between gap-x-3 border-b border-line pb-2 text-sm"
@@ -150,6 +154,13 @@ export async function GuestTicketCheckout({
             </h3>
             <Booking
               key={tier.id}
+              available={
+                tier.limit === null
+                  ? 20
+                  : tier.limit -
+                    (stock.data?.find((i) => i.tier_id === tier.id)?.reserved ??
+                      0)
+              }
               event={event.id}
               tier={tier.id}
               price={tier.price}
@@ -162,7 +173,7 @@ export async function GuestTicketCheckout({
           </>
         ) : (
           <>
-            <Access checkout />
+            <Access checkout quick />
             <Link
               className={link}
               href={"/login?next=" + encodeURIComponent(next)}

@@ -62,7 +62,7 @@ begin
  perform public.finance_decide((select code from private.customer_payments where source_id=v),2,'approve',1000,null,null);
  end if;
  if public.guest_notice('vote',v)->>'status' is distinct from 'counted' then raise exception 'missing vote';end if;
- begin perform public.guest_vote('second',r,c.id,1,'Cash','other');raise exception 'duplicate';exception when raise_exception then if sqlerrm<>'You have already voted in this round.' then raise;end if;end;
+ if cost=0 then begin perform public.guest_vote('second',r,c.id,1,'Cash','other');raise exception 'duplicate';exception when raise_exception then if sqlerrm<>'You have already voted in this round.' then raise;end if;end; end if;
  end loop;
  insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values(member,'guest@example.org',now(),'{}');
  begin insert into public.votes(round_id,contestant_id,voter_id,status) values(r,c.id,member,'counted');raise exception 'member duplicate';exception when raise_exception then if sqlerrm<>'This email has already voted in this round.' then raise;end if;end;

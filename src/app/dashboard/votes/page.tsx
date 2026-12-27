@@ -41,7 +41,9 @@ export default async function VoteHistory({
   const canChoose =
     r &&
     phase(r) === "Open" &&
-    (!mine || (mine.status === "rejected" && !!mine.method));
+    (!mine ||
+      (r.fee > 0 && mine.status === "counted") ||
+      (mine.status === "rejected" && !!mine.method));
   const source =
     tab === "history"
       ? history
@@ -103,7 +105,10 @@ export default async function VoteHistory({
               </p>
               <h2 className="text-2xl font-semibold">{r.title}</h2>
               <p>
-                {feeLabel(r.fee, r.currency)} · One vote per email in this round
+                {feeLabel(r.fee, r.currency)} ·{" "}
+                {r.fee
+                  ? "Each additional vote needs a separate payment."
+                  : "One free vote per member."}
               </p>
               {phase(r) === "Open" && <p>Closes {sessionTime(r.closes_at)}</p>}
               {phase(r) === "Scheduled" && (
@@ -323,7 +328,11 @@ export default async function VoteHistory({
                           {ballot.show_results
                             ? "View results"
                             : record
-                              ? "View vote"
+                              ? record.status === "counted" &&
+                                ballot.fee > 0 &&
+                                state === "Open"
+                                ? "Vote again"
+                                : "View vote"
                               : state === "Open"
                                 ? "Vote now"
                                 : "View round"}

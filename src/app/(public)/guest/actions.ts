@@ -2,7 +2,7 @@
 import { manualTicketEnabled } from "@/lib/events";
 import { beginHosted } from "@/lib/ticket-gateway";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -19,6 +19,37 @@ import { sendHtml, rateLimit } from "@/lib/notify";
 import { formVerified } from "@/lib/turnstile";
 import { paymentMethods, ticketReference } from "@/lib/tickets";
 import { ballotInput } from "@/lib/voting";
+
+export async function startBrowser(_: string, form: FormData) {
+  if (await getClaims()) return "Use your member dashboard to continue.";
+  if (!(await formVerified(form.get("challenge"), "guest")))
+    return "Complete the security check.";
+  try {
+    if (await guestHistory()) return "";
+    const value = randomBytes(32).toString("hex");
+    const request = await headers();
+    const ip =
+      request.get("x-real-ip") ||
+      request.get("x-forwarded-for")?.split(",")[0] ||
+      "unknown";
+    const { data, error } = await guestDB().rpc("guest_access", {
+      p_action: "browser",
+      p: { session: digest(value), bucket: digest("browser:" + ip) },
+    });
+    if (error || data !== true)
+      return "Unable to start guest access. Please try again later.";
+    (await cookies()).set(guestCookie, value, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 365 * 86400,
+    });
+    return "";
+  } catch {
+    return "Guest access is unavailable. Please try again later.";
+  }
+}
 
 export async function access(_: { id: string; error: string }, form: FormData) {
   const fail = (error: string, id = "") => ({ error, id });
@@ -63,7 +94,8 @@ export async function access(_: { id: string; error: string }, form: FormData) {
       .toLowerCase()
       .pipe(z.email().max(254))
       .safeParse(form.get("email"));
-    if (!parsed.success) return fail("Enter a valid email address.");
+    if (!parsed.success || parsed.data.endsWith("@guest.invalid"))
+      return fail("Enter a valid email address.");
     if (!(await formVerified(form.get("challenge"), "guest")))
       return fail("Complete the security check.");
     const email = parsed.data,
@@ -110,6 +142,7 @@ export async function leave(form?: FormData) {
   redirect("/guest");
 }
 const order = z.object({
+  quantity: z.coerce.number().int().min(1).max(20).default(1),
   event: z.uuid(),
   tier: z.uuid(),
   price: z.coerce.number().nonnegative(),
@@ -126,7 +159,7 @@ const order = z.object({
 export async function book(_: string, form: FormData) {
   const token = await sessionDigest();
   if (!token || (await getClaims()))
-    return "Your session changed. Refresh and verify your email.";
+    return "Your session changed. Refresh and continue as a guest.";
   const parsed = order.safeParse(Object.fromEntries(form));
   if (!parsed.success) return "Check your details and payment reference.";
   const t = parsed.data;
@@ -143,6 +176,7 @@ export async function book(_: string, form: FormData) {
         tier: t.tier,
         price: t.price,
         holder: t.holder,
+        quantity: t.quantity,
       },
     ).catch(() => null);
     if (!url)
@@ -155,7 +189,8 @@ export async function book(_: string, form: FormData) {
     !(await manualTicketEnabled(t.event, t.method))
   )
     return "This payment method is unavailable. Refresh to check your options.";
-  const { data, error } = await guestDB().rpc("guest_ticket", {
+  const { data, error } = await guestDB().rpc("guest_group_ticket", {
+    p_quantity: t.quantity,
     token,
     p_event: t.event,
     p_tier: t.tier,
@@ -166,11 +201,13 @@ export async function book(_: string, form: FormData) {
     p_reference: t.reference ?? null,
   });
   if (error || !data)
-    return error?.message === "already_booked"
-      ? "You already have this order. Refresh this page to view it."
-      : error?.code === "23505"
-        ? "This payment reference is already in use."
-        : "Unable to book. Refresh to check availability, payment details and guest access.";
+    return error?.message === "sold_out"
+      ? "Not enough tickets left. Refresh and choose a smaller group."
+      : error?.message === "already_booked"
+        ? "You already have this order. Refresh this page to view it."
+        : error?.code === "23505"
+          ? "This payment reference is already in use."
+          : "Unable to book. Refresh to check availability, payment details and guest access.";
   revalidatePath("/console/events", "layout");
   const sent = await notifyGuest(t.demo === "true" ? "demo" : "ticket", data);
   redirect(
@@ -180,7 +217,7 @@ export async function book(_: string, form: FormData) {
 export async function guestVote(input: unknown) {
   const token = await sessionDigest();
   if (!token || (await getClaims()))
-    return "Refresh and verify your email again.";
+    return "Refresh to verify your guest session.";
   const parsed = ballotInput.safeParse(input);
   if (!parsed.success) return "Check your selection and payment details.";
   const { data, error } = await guestDB().rpc("guest_vote", {
@@ -200,7 +237,7 @@ export async function guestVote(input: unknown) {
 export async function resendTicket(_: string, form: FormData) {
   const id = z.uuid().safeParse(form.get("id"));
   const guest = await guestHistory();
-  if (!guest || !id.success) return "Verify your email again.";
+  if (!guest?.email || !id.success) return "Verify your email again.";
   const demo = guest.samples.some((t) => t.id === id.data);
   if (
     !demo &&

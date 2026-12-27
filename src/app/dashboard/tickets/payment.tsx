@@ -7,6 +7,45 @@ import { ArrowRight } from "lucide-react";
 import { AdminBtn, Field, inputClass } from "@/components/admin/ui";
 import { refreshCheckout } from "./refresh";
 
+import { ticketPrice } from "@/lib/tickets";
+export function TicketQuantity({
+  price,
+  available,
+}: {
+  price: number;
+  available: number;
+}) {
+  const [count, setCount] = useState(1);
+  const max = Math.min(20, Math.max(1, available));
+  const quantity = Math.min(count, max);
+  return (
+    <div className="space-y-2">
+      <label className="grid gap-2 font-semibold">
+        Number of tickets
+        <select
+          name="quantity"
+          className={inputClass}
+          value={quantity}
+          onChange={(e) => setCount(Number(e.target.value))}
+        >
+          {Array.from({ length: max }, (_, i) => (
+            <option key={i + 1} value={i + 1}>
+              {i + 1}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p aria-live="polite" className="font-semibold">
+        Total · {ticketPrice((Math.round(price * 100) * quantity) / 100)}
+      </p>
+      {quantity > 1 && (
+        <p className="text-sm text-body">
+          One pass admits all {quantity} people. Everyone must enter together.
+        </p>
+      )}
+    </div>
+  );
+}
 export function Payment({
   offline = null,
   methods,

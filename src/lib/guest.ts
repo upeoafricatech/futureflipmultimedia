@@ -33,7 +33,11 @@ const base = z.object({
   issued: z.string().nullable(),
 });
 const history = z.object({
-  email: z.email(),
+  email: z
+    .email()
+    .transform((address) =>
+      address.endsWith("@guest.invalid") ? null : address,
+    ),
   samples: z.array(base),
   tickets: z.array(
     base.extend({
@@ -95,6 +99,7 @@ export async function notifyGuest(
         ]),
       })
       .parse(data);
+    if (email.endsWith("@guest.invalid")) return true;
     const heading = {
       issued: "Your ticket is ready",
       demo: "Your demo ticket is ready",

@@ -18,8 +18,7 @@ import { revalidatePath } from "next/cache";
 async function identity(guest: boolean): Promise<Buyer> {
   if (guest) {
     const token = await sessionDigest();
-    if (!token || (await getClaims()))
-      throw Error("Verify your guest email again");
+    if (!token || (await getClaims())) throw Error("Reopen guest checkout");
     return { token };
   }
   return { member: (await requireUser("/dashboard/payments")).sub };

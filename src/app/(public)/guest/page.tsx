@@ -89,7 +89,15 @@ export default async function Guest({
   const rounds = q.round || h?.votes.length ? await publicRounds() : null;
   const round = rounds?.find((r) => r.id === q.round);
   const vote = h?.votes.find((v) => v.round === q.round);
-  const choice = round?.choices.find((c) => c.id === (vote?.pick ?? q.pick));
+  const repeat = !!(
+    round?.fee &&
+    vote?.status === "counted" &&
+    q.pick &&
+    phase(round) === "Open"
+  );
+  const choice = round?.choices.find(
+    (c) => c.id === (repeat ? q.pick : (vote?.pick ?? q.pick)),
+  );
   return (
     <div className="mx-auto max-w-2xl space-y-5 px-4 py-10 text-paper">
       <h1 className="text-3xl font-semibold">
@@ -106,13 +114,30 @@ export default async function Guest({
           action={leave}
           className="flex flex-wrap justify-between gap-3 text-sm wrap-anywhere"
         >
-          <span>{h.email}</span>
+          <span>{h.email ?? "Guest orders saved in this browser"}</span>
           {recovery && (
             <a href="#payments" className="underline">
               My payments
             </a>
           )}
-          <button className="underline">End guest session</button>
+          {h.email ? (
+            <button className="underline">End guest session</button>
+          ) : (
+            recovery && (
+              <details className="basis-full">
+                <summary className="cursor-pointer underline">
+                  Using a shared device?
+                </summary>
+                <p className="my-2">
+                  Download your tickets first. Removing access means you cannot
+                  reopen these orders, pending payments or votes here.
+                </p>
+                <button className="underline">
+                  Remove access from this browser
+                </button>
+              </details>
+            )
+          )}
         </form>
       )}
       {token && (recovery || q.checkout) && (
@@ -128,6 +153,7 @@ export default async function Guest({
               {!h && choice && <p>Vote for {choice.name}</p>}
               {h &&
                 (vote &&
+                !repeat &&
                 !(
                   vote.status === "rejected" &&
                   vote.method &&
@@ -140,6 +166,16 @@ export default async function Guest({
                     <p>
                       {vote.artist} · {voteLabel(vote)}
                     </p>
+                    {vote.status === "counted" &&
+                      !!round?.fee &&
+                      phase(round) === "Open" && (
+                        <Link
+                          className={link + " block"}
+                          href={"/vote/" + round.id}
+                        >
+                          Vote again
+                        </Link>
+                      )}
                     {vote.method && (
                       <Link className={link} href="/guest#payments">
                         Check payment
@@ -176,16 +212,19 @@ export default async function Guest({
           {!h ? (
             <>
               {q.order || q.checkout ? (
-                <p>Verify your email to view this order.</p>
+                <p>
+                  Open this order in the browser you used to pay, or verify your
+                  email if you chose email access.
+                </p>
               ) : (
                 !next && (
                   <p>
-                    Verify the email you used to retrieve your tickets, votes
-                    and payment receipts.
+                    Browser orders appear automatically on the device you used.
+                    For email orders, verify the original address.
                   </p>
                 )
               )}
-              <Access />
+              <Access quick={!!q.round && !!choice} />
               {next && (
                 <Link
                   className={"block " + link}
@@ -254,7 +293,7 @@ function History({
         {!tickets.length && (
           <p>
             {order
-              ? "Order not found for this email."
+              ? "Order not found in this session."
               : "No guest tickets yet."}
           </p>
         )}
@@ -350,7 +389,7 @@ function History({
                       venue={t.venue}
                     />
                   )}
-                  <SendTicket id={t.id} />
+                  {h.email && <SendTicket id={t.id} />}
                 </>
               )}
             </details>
@@ -362,7 +401,10 @@ function History({
           <h2 className="text-xl font-semibold">My votes</h2>
           {!h.votes.length && <p>No guest votes yet.</p>}
           {h.votes.map((v) => (
-            <div key={v.round} className="border-t border-line pt-4">
+            <div
+              key={v.round + v.created}
+              className="border-t border-line pt-4"
+            >
               <h3 className="font-semibold">
                 {v.artist} · {v.title}
               </h3>
@@ -373,6 +415,15 @@ function History({
                   View results
                 </Link>
               )}
+              {v.status === "counted" &&
+                v.method &&
+                rounds?.some(
+                  (r) => r.id === v.round && phase(r) === "Open",
+                ) && (
+                  <Link className={link} href={"/vote/" + v.round}>
+                    Vote again
+                  </Link>
+                )}
               {v.status === "rejected" &&
                 v.method &&
                 rounds?.some(

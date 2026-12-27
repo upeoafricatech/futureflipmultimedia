@@ -71,6 +71,7 @@ export async function sendHtml(opts: {
   replyNote?: string;
   receipt?: { filename: string; content: Buffer };
 }): Promise<{ id: string | null; error: string | null }> {
+  if (opts.to.toLowerCase().endsWith("@guest.invalid")) return { id: null, error: "Browser guest" };
   const key = process.env.RESEND_API_KEY;
   if (!key) return { id: null, error: "Email is not configured on this deployment." };
   try {

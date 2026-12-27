@@ -18,7 +18,7 @@ const steps = [
   },
   {
     title: "Confirm your vote",
-    body: "Verify your email as a guest or sign in. Your choice is final. For a paid round, complete payment before voting closes.",
+    body: "Continue without email or sign in. Each choice is final. For a paid round, complete payment before voting closes.",
   },
   {
     title: "Check the results",
@@ -104,7 +104,10 @@ export async function VoteShell({ id }: { id?: string }) {
                         : "Voting " + status?.toLowerCase()}
                     </p>
                     <p className="mt-1 text-mic-gold">
-                      {feeLabel(r.fee, r.currency)} · One vote per email
+                      {feeLabel(r.fee, r.currency)} ·{" "}
+                      {r.fee
+                        ? "Vote again after each confirmed payment"
+                        : "One free vote per member or guest browser"}
                     </p>
                   </div>
                 </div>
@@ -205,8 +208,8 @@ export async function VoteShell({ id }: { id?: string }) {
           </div>
           <VoteSteps steps={steps} />
           <p className="mt-10 text-muted">
-            Voting requires a connection. Votes cannot be queued offline. One
-            email per person cannot be guaranteed.
+            Voting requires a connection. Votes cannot be queued offline. Keep
+            this browser to check your guest votes.
           </p>
         </div>
       </section>

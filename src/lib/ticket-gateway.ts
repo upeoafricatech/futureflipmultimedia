@@ -169,6 +169,7 @@ type Order =
       tier: string;
       price: number;
       holder?: string;
+      quantity?: number;
     }
   | {
       kind: "vote";
@@ -241,7 +242,7 @@ async function settle(
   });
   if (error || !data?.state) throw Error("Payment reconciliation failed");
   // Only the first terminal transition returns a delivery address.
-  if (data.email) {
+  if (data.email && !data.email.endsWith("@guest.invalid")) {
     const exception = data.state === "exception";
     const heading =
       (keys.mode === "sandbox" ? "Sandbox · " : "") +
@@ -349,14 +350,25 @@ export async function beginHosted(
   const { data, error } = await service().rpc("begin_hosted", {
     ...identity(buyer),
     p_mode: options.mode,
-    p_order: { ...order, minor: Math.round(order.price * 100) },
+    p_order: {
+      ...order,
+      minor:
+        Math.round(order.price * 100) *
+        (order.kind === "ticket" ? (order.quantity ?? 1) : 1),
+    },
   });
   if (error) throw Error("Order unavailable");
   return openAttempt(attempt.parse(data));
 }
 export async function startCheckout(
   member: string,
-  order: { event: string; tier: string; price: number; method?: string },
+  order: {
+    event: string;
+    tier: string;
+    price: number;
+    quantity?: number;
+    method?: string;
+  },
 ) {
   return beginHosted(
     { member },
@@ -365,6 +377,7 @@ export async function startCheckout(
       target: order.event,
       provider: order.method === "Orange Web" ? "Orange Web" : "Monime",
       tier: order.tier,
+      quantity: order.quantity,
       price: order.price,
     },
   );

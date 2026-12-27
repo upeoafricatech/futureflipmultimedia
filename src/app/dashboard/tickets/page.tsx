@@ -10,7 +10,7 @@ import { TicketList } from "./ticket-card";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getEvent, scheduleTime, manualTicketEnabled } from "@/lib/events";
-import { Payment, Checking } from "./payment";
+import { Payment, Checking, TicketQuantity } from "./payment";
 import { checkoutOptions, startCheckout } from "@/lib/ticket-gateway";
 import {
   ticketCheckoutMethods,
@@ -34,6 +34,7 @@ async function book(form: FormData) {
   const member = await requireUser(path);
   const parsed = z
     .object({
+      quantity: z.coerce.number().int().min(1).max(20).default(1),
       event: z.uuid(),
       tier: z.uuid(),
       price: z.coerce.number().nonnegative(),
@@ -53,6 +54,7 @@ async function book(form: FormData) {
   if (t.price > 0 && !(await manualTicketEnabled(t.event, t.method)))
     redirect(path + "?error=gateway");
   const { data, error } = await memberForm(member.sub, "book_event_pass", {
+    p_quantity: t.quantity,
     p_event: t.event,
     p_tier: t.tier,
     p_price: t.price,
@@ -199,8 +201,17 @@ export default async function Tickets({
                     <input type="hidden" name="tier" value={selected.tier_id} />
                     <input
                       type="hidden"
+                      name="quantity"
+                      value={selected.quantity}
+                    />
+                    <input
+                      type="hidden"
                       name="price"
-                      value={selected.price_sle}
+                      value={
+                        Math.round(
+                          (selected.price_sle * 100) / selected.quantity,
+                        ) / 100
+                      }
                     />
                     <input
                       type="hidden"
@@ -292,6 +303,17 @@ export default async function Tickets({
                   <input type="hidden" name="event" value={event.id} />
                   <input type="hidden" name="tier" value={tier.id} />
                   <input type="hidden" name="price" value={tier.price} />
+                  <TicketQuantity
+                    key={"quantity-" + tier.id}
+                    price={tier.price}
+                    available={
+                      tier.limit === null
+                        ? 20
+                        : tier.limit -
+                          (stock?.find((i) => i.tier_id === tier.id)
+                            ?.reserved ?? 0)
+                    }
+                  />
                   {paid ? (
                     <Payment
                       key={tier.id}

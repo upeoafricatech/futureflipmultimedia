@@ -3,13 +3,52 @@ import type { Offline } from "@/lib/offline";
 import { useActionState, useState } from "react";
 import { FormChallenge } from "@/components/security/TurnstileField";
 import { AdminBtn, inputClass } from "@/components/admin/ui";
-import { Payment } from "@/app/dashboard/tickets/payment";
-import { access, book, resendTicket } from "./actions";
+import { Payment, TicketQuantity } from "@/app/dashboard/tickets/payment";
+import { access, book, resendTicket, startBrowser } from "./actions";
 
-export function Access({ checkout = false }: { checkout?: boolean }) {
+export function Access({
+  checkout = false,
+  quick = false,
+}: {
+  checkout?: boolean;
+  quick?: boolean;
+}) {
+  const [error, start, busy] = useActionState(startBrowser, "");
   const [reset, set] = useState(0);
+  const [emailOpen, showEmail] = useState(!quick);
   return (
-    <Challenge checkout={checkout} key={reset} reset={() => set(reset + 1)} />
+    <>
+      {quick && (
+        <form action={start} className="space-y-3">
+          <p className="font-semibold">No account or email needed</p>
+          <p className="text-sm text-body">
+            Find your tickets and votes in Guest orders on this browser for up
+            to a year. Download tickets before clearing site data or switching
+            phones.
+          </p>
+          <FormChallenge action="guest" />
+          {error && <p role="alert">{error}</p>}
+          <AdminBtn pending={busy} type="submit">
+            Continue without email
+          </AdminBtn>
+        </form>
+      )}
+      <details
+        open={emailOpen}
+        onToggle={(event) => showEmail(event.currentTarget.open)}
+      >
+        <summary className="cursor-pointer py-3 font-semibold text-brand-700">
+          Use email for access on other devices
+        </summary>
+        {emailOpen && (
+          <Challenge
+            checkout={checkout}
+            key={reset}
+            reset={() => set(reset + 1)}
+          />
+        )}
+      </details>
+    </>
   );
 }
 function Challenge({
@@ -83,6 +122,7 @@ function Challenge({
 
 export function Booking({
   event,
+  available,
   tier,
   price,
   methods,
@@ -91,6 +131,7 @@ export function Booking({
   sandbox,
   demo,
 }: {
+  available: number;
   event: string;
   tier: string;
   price: number;
@@ -140,6 +181,7 @@ export function Booking({
             maxLength={80}
           />
         </label>
+        {!demo && <TicketQuantity price={price} available={available} />}
         {price > 0 && (
           <Payment
             offline={offline}
@@ -168,7 +210,7 @@ export function Booking({
             ? review
               ? "Simulate payment"
               : "Review ticket"
-            : "Get free ticket"}
+            : "Get free pass"}
         </AdminBtn>
       )}
     </form>

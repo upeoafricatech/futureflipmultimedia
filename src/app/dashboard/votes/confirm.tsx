@@ -103,7 +103,9 @@ export function Confirmation({
           required
           className="size-5 shrink-0 accent-brand-500"
         />
-        I confirm this choice is final and I can vote only once in this round.
+        {r.fee
+          ? "I confirm this choice. Each vote needs a separate payment."
+          : "I confirm my one free vote for this round. My choice is final."}
       </label>
       {error && (
         <p role="alert" className="text-red-700">

@@ -415,11 +415,11 @@ Users must not be able to change `suspended_at` on their own profile; grant upda
 
 ### 13.1 Voting
 
-Default rule: free, one vote per Google account per round, no changing a vote. The client must confirm this.
+Members and guests may vote. Guests can continue without email using a browser session, or choose email verification for recovery. Free rounds allow one vote per member or guest identity. Paid rounds allow another vote after the preceding vote counts. Each requires a separate payment. Confirmed choices are final.
 
-Flow: open `/vote`, pick a contestant, sign in if needed, return to the same choice, confirm, see success and a share button.
+Open `/vote`, pick a contestant, continue as a guest or member, confirm the choice and check the result or payment status.
 
-A second attempt shows “You have already voted in this round”.
+Pending paid votes must be resolved before a new vote can be submitted. Rejected payment references can be corrected.
 
 Rate limit vote attempts and add Turnstile if abuse appears. One account per person cannot be guaranteed, so say so in the voting rules.
 
@@ -432,6 +432,8 @@ Owners and editors publish ordered lessons using unlisted YouTube videos. Confir
 For the live phase, use private Daily rooms with short-lived access for confirmed learners and authorised hosts. Keep attendance metadata only. Disable recording, transcription, streaming and replay generation. Public entertainment streams remain on YouTube. See [the phase plan](MASTERCLASS_PHASE_5.md).
 
 ### 13.3 Registration and payment
+
+Event tickets support a single pass for a group entering together. Each person consumes one place in the selected tier. Browser guests use the same device and browser to reopen Guest orders. Email access is optional for tickets and voting. Masterclasses still require membership.
 
 Member reserves a seat; status is `pending`.
 
@@ -544,14 +546,14 @@ MONIME_WEBHOOK_SECRET=
 
 - A visitor browses every public page signed out.
 - Google sign-in works on Android Chrome, iPhone Safari and from a TikTok link.
-- One vote succeeds; the second and a late vote fail.
+- Check free vote uniqueness, repeated paid votes, payment replay and late vote rejection.
 - A member cannot read another member’s data through the API.
 - A pending student cannot open class sessions or get a playback token.
 - Admin changes the On Air strip and it appears without a redeploy.
 
 ## 18. Questions for the client
 
-- Is voting free? One vote per round, per day, or more?
+- Which rounds will be free and which will charge per vote?
 - Which figures in section 2 are correct, and are the prizes in new leones?
 - What are the Dance Plus status, Awards Night date and Season 4 finale date?
 - Will the first masterclass be free or paid, online, in person or both? Is two-way video needed?
