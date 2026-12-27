@@ -157,6 +157,43 @@ export async function signUpWithEmail(
   });
 
   if (error) {
+    // Keep provider details (which can include the email) out of the response.
+    switch (error.code) {
+      case "unexpected_failure":
+        // Supabase also uses this code for other server failures.
+        return {
+          status: "error",
+          message:
+            "We couldn’t finish email signup. Please try again later or contact support.",
+        };
+      case "captcha_failed":
+        return verificationError;
+      case "weak_password":
+        return {
+          status: "error",
+          message:
+            "Choose a different password with at least 10 characters, upper and lowercase letters, a number and a symbol.",
+        };
+      case "email_address_invalid":
+        return {
+          status: "error",
+          message: "Check your email address and try again.",
+        };
+      case "over_email_send_rate_limit":
+      case "over_request_rate_limit":
+        return {
+          status: "error",
+          message: "Too many requests. Please wait before trying again.",
+        };
+      case "email_address_not_authorized":
+      case "email_provider_disabled":
+      case "signup_disabled":
+        return {
+          status: "error",
+          message:
+            "Email signup is temporarily unavailable. Please contact support.",
+        };
+    }
     return {
       status: "error",
       message: "Could not create your account. Try again.",

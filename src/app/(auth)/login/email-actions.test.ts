@@ -72,6 +72,28 @@ it("returns the address for code entry without returning a password", async () =
   expect(result).not.toHaveProperty("password");
   expect(auth.signUp.mock.calls[0][0].options.data.first_name).toBe("Alex");
 });
+it.each([
+  ["captcha_failed", "security check"],
+  ["weak_password", "different password"],
+  ["email_address_invalid", "Check your email"],
+  ["over_email_send_rate_limit", "Please wait"],
+  ["over_request_rate_limit", "Please wait"],
+  ["email_address_not_authorized", "contact support"],
+  ["email_provider_disabled", "contact support"],
+  ["signup_disabled", "contact support"],
+  ["user_already_exists", "Could not create"],
+  ["unexpected_failure", "contact support"],
+])("handles %s without exposing account details", async (code, hint) => {
+  form.set("fullName", "Alex Smith");
+  form.set("password", "Test#9142875Z");
+  form.set("confirmPassword", "Test#9142875Z");
+  auth.signUp.mockResolvedValue({ error: { code, message: email } });
+  const result = await signUpWithEmail(idle, form);
+  expect(result.status).toBe("error");
+  expect(result.message).toContain(hint);
+  expect(JSON.stringify(result)).not.toContain(email);
+});
+
 it("preserves leading zeroes and redirects only with a session", async () => {
   auth.verifyOtp
     .mockResolvedValueOnce({ data: { session: null } })
