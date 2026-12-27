@@ -3,7 +3,7 @@ import { paymentNote, type Offline } from "@/lib/offline";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PaymentChoices } from "@/components/billing/PaymentMethod";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Minus, Plus } from "lucide-react";
 import { AdminBtn, Field, inputClass } from "@/components/admin/ui";
 import { refreshCheckout } from "./refresh";
 
@@ -18,23 +18,49 @@ export function TicketQuantity({
   const [count, setCount] = useState(1);
   const max = Math.min(20, Math.max(1, available));
   const quantity = Math.min(count, max);
+  const stepButton =
+    "grid size-11 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-full disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-body disabled:opacity-50";
   return (
     <div className="space-y-2">
-      <label className="grid gap-2 font-semibold">
-        Number of tickets
-        <select
-          name="quantity"
-          className={inputClass}
-          value={quantity}
-          onChange={(e) => setCount(Number(e.target.value))}
-        >
-          {Array.from({ length: max }, (_, i) => (
-            <option key={i + 1} value={i + 1}>
-              {i + 1}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div
+        role="group"
+        aria-label="Number of tickets"
+        className="flex flex-wrap items-center justify-between gap-3"
+      >
+        <span className="font-semibold">Number of tickets</span>
+        <div className="inline-flex items-center rounded-full border border-line bg-paper p-1">
+          <button
+            type="button"
+            aria-label="Remove one ticket"
+            disabled={quantity <= 1}
+            onClick={() => setCount(quantity - 1)}
+            className={
+              stepButton +
+              " bg-surface-2 text-brand-700 enabled:hover:bg-brand-100"
+            }
+          >
+            <Minus size={20} aria-hidden />
+          </button>
+          <output
+            aria-label="Ticket quantity"
+            className="w-12 text-center text-lg font-semibold tabular-nums"
+          >
+            {quantity}
+          </output>
+          <button
+            type="button"
+            aria-label="Add one ticket"
+            disabled={quantity >= max}
+            onClick={() => setCount(quantity + 1)}
+            className={
+              stepButton + " bg-brand-600 text-paper enabled:hover:bg-brand-700"
+            }
+          >
+            <Plus size={20} aria-hidden />
+          </button>
+        </div>
+        <input type="hidden" name="quantity" value={quantity} />
+      </div>
       <p aria-live="polite" className="font-semibold">
         Total · {ticketPrice((Math.round(price * 100) * quantity) / 100)}
       </p>
